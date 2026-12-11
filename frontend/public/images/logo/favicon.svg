@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shop Niliya">
+<defs><linearGradient id="gNiliya" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#BCA2E6"/><stop offset="52%" stop-color="#A488D8"/><stop offset="100%" stop-color="#E879A8"/></linearGradient>
+<linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F7EEF6"/>
+</linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#gBg)"/>
+<g transform="translate(256,262)"><ellipse cx="0" cy="-106.6" rx="61.5" ry="102.5" opacity="1.0" transform="rotate(0 0 0)" fill="url(#gNiliya)"/><ellipse cx="0" cy="-106.6" rx="61.5" ry="102.5" opacity="0.82" transform="rotate(72 0 0)" fill="url(#gNiliya)"/><ellipse cx="0" cy="-106.6" rx="61.5" ry="102.5" opacity="1.0" transform="rotate(144 0 0)" fill="url(#gNiliya)"/><ellipse cx="0" cy="-106.6" rx="61.5" ry="102.5" opacity="0.82" transform="rotate(216 0 0)" fill="url(#gNiliya)"/><ellipse cx="0" cy="-106.6" rx="61.5" ry="102.5" opacity="1.0" transform="rotate(288 0 0)" fill="url(#gNiliya)"/><circle cx="0" cy="0" r="23.6" fill="#FDF8F6"/></g>
+</svg>

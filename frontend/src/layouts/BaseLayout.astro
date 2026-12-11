@@ -1,0 +1,131 @@
+---
+import '../styles/global.css';
+import { API_BASE } from '../lib/config';
+import u, { img } from '../lib/config';
+import fontRegular from '../assets/fonts/Vazirmatn-Regular.woff2?url';
+import fontMedium from '../assets/fonts/Vazirmatn-Medium.woff2?url';
+import fontSemi from '../assets/fonts/Vazirmatn-SemiBold.woff2?url';
+import fontBold from '../assets/fonts/Vazirmatn-Bold.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;      // مسیر داخلی مانند /product/x
+  ogImage?: string;
+  jsonLd?: object[];       // اسکیماهای JSON-LD صفحه
+  noindex?: boolean;
+}
+
+const { title, description = 'شاپ نیلیا — فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی با ارسال به تمام نقاط ایران', canonical = '/', ogImage = 'images/logo/og-image.png', jsonLd = [], noindex = false } = Astro.props;
+
+const site = 'https://bahadran-fullstack.github.io/shop-niliya';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonicalUrl = canonical.startsWith('http') ? canonical : `${site}${base}${canonical.startsWith('/') ? canonical : '/' + canonical}`;
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${site}${base}/${ogImage.replace(/^\//, '')}`;
+const connected = API_BASE !== '';
+---
+
+<!doctype html>
+<html lang="fa" dir="rtl" data-base={base}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | شاپ نیلیا</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#A488D8" />
+    {!noindex ? <meta name="robots" content="index, follow" /> : <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={img('favicon.svg')} />
+    <link rel="apple-touch-icon" href={img('images/logo/favicon-512.png')} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="شاپ نیلیا" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="fa_IR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline define:vars={{ site, base, canonicalUrl }}>
+      // Organization schema (سایت‌مانند مشترک)
+      const org = {
+        '@context': 'https://schema.org',
+        '@type': 'OnlineStore',
+        name: 'شاپ نیلیا',
+        alternateName: 'Shop Niliya',
+        url: canonicalUrl,
+        logo: site + base + '/images/logo/logo-mark.png',
+        contactPoint: [{ '@type': 'ContactPoint', telephone: '+989050870367', contactType: 'customer service', availableLanguage: 'Persian' }],
+        sameAs: ['https://instagram.com/shopniliya', 'https://ble.ir/shopniliya'],
+      };
+      const head = document.head;
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.textContent = JSON.stringify(org);
+      head.appendChild(s);
+    </script>
+
+    {jsonLd.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+  </head>
+  <body>
+    <slot />
+
+    <!-- دکمه‌های شناور ارتباطی: واتساپ و اینستاگرام و بله -->
+    <nav class="contact-float" aria-label="راه‌های ارتباطی">
+      <a class="cf-wa" href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="واتساپ شاپ نیلیا">✆</a>
+      <a class="cf-ig" href="https://instagram.com/shopniliya" target="_blank" rel="noopener" aria-label="اینستاگرام شاپ نیلیا">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="cf-bale" href="https://ble.ir/shopniliya" target="_blank" rel="noopener" aria-label="بله شاپ نیلیا">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6 2 11c0 3 1.6 5.6 4.1 7.3L5 22l3.9-1.9c1 .3 2 .4 3.1.4 5.5 0 10-4 10-9S17.5 2 12 2z"/></svg>
+      </a>
+    </nav>
+
+    <style is:global set:html={`
+      @font-face { font-family:'Vazirmatn'; src:url('${fontRegular}') format('woff2'); font-weight:400; font-display:swap; }
+      @font-face { font-family:'Vazirmatn'; src:url('${fontMedium}') format('woff2'); font-weight:500; font-display:swap; }
+      @font-face { font-family:'Vazirmatn'; src:url('${fontSemi}') format('woff2'); font-weight:600; font-display:swap; }
+      @font-face { font-family:'Vazirmatn'; src:url('${fontBold}') format('woff2'); font-weight:700; font-display:swap; }
+    `} />
+
+    {!connected && (
+      <div id="demo-mode-flag" data-demo="1" style="display:none" aria-hidden="true"></div>
+    )}
+
+    <script>
+      // مدیریت سراسری سبد خرید: افزودن از کارت‌ها + به‌روزرسانی نشان تعداد
+      import { addToCart, cartCount } from '../lib/cart';
+      import { u } from '../lib/config';
+
+      function updateBadge() {
+        const n = cartCount();
+        document.querySelectorAll<HTMLElement>('#cartCount').forEach((el) => {
+          el.textContent = String(n);
+          el.style.display = n === 0 ? 'none' : '';
+        });
+      }
+      window.addEventListener('niliya:add-to-cart', (e) => {
+        const p = (e as CustomEvent).detail;
+        addToCart(p, p.qty ?? 1, p.variant_id ?? null, p.variant_name ?? null);
+        updateBadge();
+        toast('محصول به سبد اضافه شد');
+      });
+      updateBadge();
+
+      // اعلان ظریف (بدون کتابخانه)
+      function toast(msg: string) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText =
+          'position:fixed;bottom:24px;right:24px;z-index:99;background:#3A3348;color:#fff;padding:12px 20px;' +
+          'border-radius:14px;font-family:Vazirmatn,sans-serif;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);' +
+          'animation:fadeUp .3s ease both';
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2600);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+---
+import { img, u } from '../lib/config';
+import { price, discountPercent, stockLabel } from '../lib/format';
+import type { Product } from '../lib/types';
+
+interface Props { product: Product; eager?: boolean }
+const { product: p, eager = false } = Astro.props;
+const off = discountPercent(p.price, p.sale_price);
+const finalPrice = p.sale_price && p.sale_price > 0 ? p.sale_price : p.price;
+const outOfStock = p.stock_status === 'out_of_stock';
+---
+
+<article class:list={['product-card', outOfStock && 'out-of-stock']}>
+  <a class="product-media" href={u(`/product/${p.slug}`)} aria-label={p.name}>
+    <img
+      src={img(p.thumb)}
+      alt={p.name + ' — شاپ نیلیا'}
+      loading={eager ? 'eager' : 'lazy'}
+      width="400" height="500"
+      fetchpriority={eager ? 'high' : undefined}
+    />
+    <div class="product-badges">
+      {off > 0 && <span class="badge badge-discount">{off}٪ تخفیف</span>}
+      {p.is_bestseller && <span class="badge badge-new">پرفروش</span>}
+      {p.is_demo && <span class="badge badge-demo">محصول نمایشی</span>}
+    </div>
+  </a>
+  <div class="product-body">
+    <p class="product-title"><a href={u(`/product/${p.slug}`)}>{p.name}</a></p>
+    {p.rating && p.rating.count > 0 && (
+      <span class="product-rating">★ {p.rating.avg} <span style="color:var(--ink-300)">(۹ نظر)</span></span>
+    )}
+    <div class="product-price">
+      <span class="price-final">{price(finalPrice)}</span>
+      <span class="price-unit">تومان</span>
+      {off > 0 && <del class="price-old">{price(p.price)}</del>}
+    </div>
+    {outOfStock && <span class="badge badge-muted">ناموجود</span>}
+  </div>
+  <div class="product-actions">
+    {outOfStock
+      ? <button class="btn btn-outline" disabled>ناموجود</button>
+      : <button class="btn btn-primary btn-add" data-product={JSON.stringify(p).replace(/"/g, '&quot;')}>افزودن به سبد</button>}
+  </div>
+</article>
+
+<script>
+  document.querySelectorAll('.btn-add').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const raw = (btn as HTMLElement).dataset.product || '';
+      const p = JSON.parse(raw.replace(/&quot;/g, '"'));
+      window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: p }));
+    });
+  });
+</script>

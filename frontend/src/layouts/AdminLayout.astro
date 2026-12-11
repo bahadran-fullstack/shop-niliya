@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import '../styles/admin.css';
+import { img, u } from '../lib/config';
+import { API_BASE, DEMO_MODE } from '../lib/admin';
+
+interface Props { title: string; active?: string }
+const { title, active = '' } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const nav = [
+  { group: 'مدیریت فروشگاه' },
+  { href: '/admin', label: 'داشبورد', icon: '📊' },
+  { href: '/admin/products', label: 'محصولات', icon: '🧴' },
+  { href: '/admin/orders', label: 'سفارش‌ها', icon: '🧾' },
+  { href: '/admin/customers', label: 'مشتریان', icon: '👥' },
+  { href: '/admin/reviews', label: 'نظرات', icon: '💬' },
+  { group: 'کاتالوگ' },
+  { href: '/admin/categories', label: 'دسته‌بندی‌ها', icon: '🗂' },
+  { href: '/admin/brands', label: 'برندها', icon: '🏷' },
+  { href: '/admin/coupons', label: 'کدهای تخفیف', icon: '🎁' },
+  { group: 'محتوا و تنظیمات' },
+  { href: '/admin/content', label: 'صفحات و بنرها', icon: '📄' },
+  { href: '/admin/blog', label: 'وبلاگ', icon: '✍️' },
+  { href: '/admin/settings', label: 'تنظیمات', icon: '⚙️' },
+];
+---
+
+<!doctype html>
+<html lang="fa" dir="rtl" data-base={base}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | پنل مدیریت شاپ نیلیا</title>
+    <link rel="icon" type="image/svg+xml" href={img('favicon.svg')} />
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body class="admin-body">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-logo">
+        <img src={img('images/logo/logo-full.svg')} alt="شاپ نیلیا" />
+      </div>
+      <nav class="admin-nav" aria-label="منوی پنل مدیریت">
+        {nav.map((item) =>
+          'group' in item ? (
+            <span class="nav-label">{item.group}</span>
+          ) : (
+            <a href={u(item.href)} class:list={[active === item.href && 'active']}>{item.icon} {item.label}</a>
+          )
+        )}
+        <span class="nav-label">امنیت</span>
+        <a href={u('/admin/settings#recovery')} style="color:var(--warn)">🔑 کدهای بازیابی</a>
+      </nav>
+      <div class="side-foot">
+        <span id="adminVersion">پنل مدیریت نیلیا v1.0</span>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="نمایش منو">☰</button>
+          <h1>{title}</h1>
+        </div>
+        <div class="admin-user">
+          {DEMO_MODE && <span class="badge badge-warn">حالت نمایشی — بدون اتصال به سرور</span>}
+          <span id="adminName">مدیر فروشگاه</span>
+          <span class="avatar" id="adminAvatar">ن</span>
+          <button class="btn btn-sm btn-outline" id="logoutBtn">خروج</button>
+        </div>
+      </header>
+      <main class="admin-content">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      import { getAdmin, getToken, clearToken } from '../lib/admin';
+      import { u } from '../lib/config';
+
+      // محافظت ساده سمت کلاینت: بدون توکن، هدایت به ورود
+      const admin = getAdmin();
+      if (admin) {
+        document.getElementById('adminName').textContent = admin.full_name || admin.username || 'مدیر';
+        document.getElementById('adminAvatar').textContent = (admin.full_name || admin.username || 'ن').trim().charAt(0);
+      }
+      document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+        try {
+          await fetch(import.meta.env.PUBLIC_API_BASE + '/api/v1/admin/auth/logout', {
+            method: 'POST',
+            headers: getToken() ? { Authorization: 'Bearer ' + getToken() } : {},
+          });
+        } catch { /* حالت نمایشی */ }
+        clearToken();
+        location.href = u('/admin/login');
+      });
+      document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+        document.getElementById('adminSidebar')?.classList.toggle('open');
+      });
+    </script>
+  </body>
+</html>

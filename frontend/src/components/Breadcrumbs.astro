@@ -1,0 +1,18 @@
+---
+import u from '../lib/config';
+
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="مسیر صفحه">
+  <a href={u('/')}>خانه</a>
+  {items.map((it) => (
+    <>
+      <span class="sep">/</span>
+      {it.href ? <a href={u(it.href)}>{it.label}</a> : <span>{it.label}</span>}
+    </>
+  ))}
+</nav>

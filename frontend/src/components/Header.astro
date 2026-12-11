@@ -1,0 +1,74 @@
+---
+import u, { img } from '../lib/config';
+import { cartCount } from '../lib/cart';
+
+interface Props { active?: string }
+const { active = '' } = Astro.props;
+
+const logo = img('images/logo/logo-full.svg');
+const links = [
+  { href: '/', label: 'صفحه اصلی' },
+  { href: '/shop', label: 'فروشگاه' },
+  { href: '/category/makeup-lips', label: 'آرایشی لب' },
+  { href: '/category/skincare', label: 'مراقبت پوست' },
+  { href: '/blog', label: 'وبلاگ' },
+  { href: '/contact', label: 'تماس با ما' },
+];
+---
+
+<div class="topbar">
+  <div class="container">
+    <span>ارسال به <strong>تمام نقاط ایران</strong> — پشتیبانی واتساپ ۰۹۰۵۰۸۷۰۳۶۷</span>
+    <span class="muted-hide">هر روز ۹ صبح تا ۹ شب · <a href={u('/contact')}>تماس با ما</a></span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-row">
+    <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="منو" aria-expanded="false">☰</button>
+
+    <a class="logo-link" href={u('/')} aria-label="شاپ نیلیا — صفحه اصلی">
+      <img src={logo} alt="لوگوی شاپ نیلیا" width="auto" height="42" />
+    </a>
+
+    <form class="header-search" role="search" action={u('/shop')} method="get">
+      <input class="input" type="search" name="q" placeholder="جست‌وجوی محصولات…" aria-label="جست‌وجوی محصولات" />
+    </form>
+
+    <div class="header-actions">
+      <a class="icon-btn" href={u('/track')} aria-label="پیگیری سفارش">🚚</a>
+      <a class="icon-btn" href={u('/admin/login')} aria-label="ورود مدیر فروشگاه">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      </a>
+      <a class="icon-btn" href={u('/cart')} aria-label="سبد خرید" id="cartBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        <span class="cart-count" id="cartCount" data-count={cartCount()} style={cartCount() === 0 ? 'display:none' : ''}>{cartCount()}</span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="main-nav" aria-label="منوی اصلی">
+    <div class="container">
+      <ul>
+        {links.map((l) => (
+          <li><a href={u(l.href)} class:list={[active === l.href && 'active']}>{l.label}</a></li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="منوی موبایل">
+    <ul>
+      {links.map((l) => <li><a href={u(l.href)}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('mobileMenuBtn');
+  const nav = document.getElementById('mobileNav');
+  btn?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(!!open));
+  });
+</script>

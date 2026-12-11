@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /payment/
+
+Sitemap: https://bahadran-fullstack.github.io/shop-niliya/sitemap-index.xml
