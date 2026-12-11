@@ -1,0 +1,24 @@
+# وابستگی‌ها و خروجی build
+node_modules/
+frontend/dist/
+frontend/.astro/
+
+# پیکربندی محیطی — هرگز commit نمی‌شود
+.env
+backend/.env
+frontend/.env
+*.local
+
+# لاگ‌ها و فایل‌های سیستمی
+*.log
+.DS_Store
+Thumbs.db
+
+# رسانه‌های آپلودشده در زمان اجرا (محتوای سرور)
+backend/uploads/*
+!backend/uploads/.htaccess
+!backend/uploads/.gitkeep
+
+# فایل‌های محلی ویرایشگرها
+.vscode/
+.idea/
