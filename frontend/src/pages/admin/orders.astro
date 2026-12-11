@@ -1,0 +1,175 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="مدیریت سفارش‌ها" active="/admin/orders">
+  <div class="admin-toolbar">
+    <input class="input" id="search" type="search" placeholder="کد سفارش / مشتری / موبایل / رهگیری…" />
+    <select class="input" id="fStatus">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="pending_payment">در انتظار پرداخت</option>
+      <option value="paid">پرداخت شده</option>
+      <option value="processing">در حال پردازش</option>
+      <option value="shipped">ارسال شده</option>
+      <option value="delivered">تحویل شده</option>
+      <option value="cancelled">لغو شده</option>
+      <option value="returned">مرجوع شده</option>
+    </select>
+    <select class="input" id="fPay">
+      <option value="">همه پرداخت‌ها</option>
+      <option value="paid">پرداخت شده</option>
+      <option value="unpaid">پرداخت نشده</option>
+      <option value="failed">ناموفق</option>
+      <option value="refunded">بازگشتی</option>
+    </select>
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+
+  <!-- مودال جزئیات سفارش -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="orderDetail"></div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  const statusLabels = {
+    pending_payment: 'در انتظار پرداخت', paid: 'پرداخت شده', processing: 'در حال پردازش',
+    shipped: 'ارسال شده', delivered: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوع شده',
+  };
+  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function badge(status) {
+    const cls = status === 'pending_payment' ? 'badge-warn' : status === 'cancelled' || status === 'returned' ? 'badge-danger'
+      : status === 'delivered' ? 'badge-ok' : 'badge-info';
+    return `<span class="badge ${cls}">${statusLabels[status] || status}</span>`;
+  }
+
+  const demoOrders = [
+    { id: 5, order_code: 'NIL-DEMO05', customer_name: 'مشتری نمایشی ۵', customer_mobile: '09120000005', province: 'مشهد', city: 'مشهد', address_line: 'خیابان نمایشی ۵ (دیتای نمایشی)', total: 289000, status: 'pending_payment', payment_status: 'unpaid', tracking_code: null, created_at: 'نمایشی', items: [{ product_name: 'رژ لب جامد مات فلورمار', qty: 1, unit_price: 289000, line_total: 289000 }], history: [{ old_status: null, new_status: 'pending_payment', note: 'ثبت سفارش نمایشی', created_at: 'نمایشی' }] },
+    { id: 4, order_code: 'NIL-DEMO04', customer_name: 'مشتری نمایشی ۴', customer_mobile: '09120000004', province: 'تهران', city: 'کرج', address_line: 'میدان نمایشی، واحد ۲ (دیتای نمایشی)', total: 480000, status: 'paid', payment_status: 'paid', tracking_code: null, created_at: 'نمایشی', items: [{ product_name: 'سرم ویتامین C روشن‌کننده', qty: 1, unit_price: 480000, line_total: 480000 }], history: [{ old_status: 'pending_payment', new_status: 'paid', note: 'پرداخت موفق نمایشی', created_at: 'نمایشی' }] },
+    { id: 3, order_code: 'NIL-DEMO03', customer_name: 'مشتری نمایشی ۳', customer_mobile: '09120000003', province: 'شیراز', city: 'شیراز', address_line: 'بلوار نمونه (دیتای نمایشی)', total: 390000, status: 'processing', payment_status: 'paid', tracking_code: null, created_at: 'نمایشی', items: [{ product_name: 'ضدآفتاب SPF50', qty: 1, unit_price: 390000, line_total: 390000 }], history: [] },
+    { id: 2, order_code: 'NIL-DEMO02', customer_name: 'مشتری نمایشی ۲', customer_mobile: '09120000002', province: 'اصفهان', city: 'اصفهان', address_line: 'خیابان نمایشی ۲ (دیتای نمایشی)', total: 468000, status: 'shipped', payment_status: 'paid', tracking_code: 'TRK-DEMO-002', created_at: 'نمایشی', items: [{ product_name: 'کرم پودر گلدن رز', qty: 1, unit_price: 468000, line_total: 468000 }], history: [] },
+    { id: 1, order_code: 'NIL-DEMO01', customer_name: 'مشتری نمایشی ۱', customer_mobile: '09120000001', province: 'تهران', city: 'تهران', address_line: 'خیابان نمونه (دیتای نمایشی)', total: 448000, status: 'delivered', payment_status: 'paid', tracking_code: 'TRK-DEMO-001', created_at: 'نمایشی', items: [{ product_name: 'رژ لب مات فلورمار', qty: 1, unit_price: 249000, line_total: 249000 }, { product_name: 'ریمل حجم‌دهنده فلورمار', qty: 1, unit_price: 245000, line_total: 245000 }], history: [] },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/orders?' + new URLSearchParams({
+          q: document.getElementById('search').value || '',
+          status: document.getElementById('fStatus').value || '',
+          payment_status: document.getElementById('fPay').value || '',
+        }), { headers: headers() });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        items = json.data.items;
+      } catch (e) {
+        document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>';
+        return;
+      }
+    } else {
+      const q = (document.getElementById('search').value || '').trim();
+      const st = document.getElementById('fStatus').value;
+      items = demoOrders.filter((o) => (!q || o.order_code.includes(q) || o.customer_name.includes(q) || o.customer_mobile.includes(q)) && (!st || o.status === st));
+    }
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی — پس از اتصال به سرور، سفارش‌های واقعی نمایش داده می‌شوند.</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>کد سفارش</th><th>مشتری</th><th>مقصد</th><th>مبلغ</th><th>وضعیت</th><th>پرداخت</th><th>رهگیری</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((o) => `<tr>
+            <td dir="ltr"><strong>${esc(o.order_code)}</strong></td>
+            <td>${esc(o.customer_name)}<br><small dir="ltr" style="color:var(--ink-300)">${esc(o.customer_mobile)}</small></td>
+            <td>${esc(o.city || '')}</td>
+            <td>${money(o.total)}</td>
+            <td>${badge(o.status)}</td>
+            <td><span class="badge ${o.payment_status === 'paid' ? 'badge-ok' : o.payment_status === 'failed' ? 'badge-danger' : 'badge-muted'}">${o.payment_status === 'paid' ? '✓ پرداخت شده' : o.payment_status === 'failed' ? 'ناموفق' : 'پرداخت نشده'}</span></td>
+            <td dir="ltr">${esc(o.tracking_code || '—')}</td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-view="${o.id}">جزئیات</button>
+              ${o.status === 'paid' || o.status === 'processing' ? `<button class="btn btn-sm btn-outline" data-ship="${o.id}">ارسال</button>` : ''}
+            </td>
+          </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-300)">سفارشی یافت نشد.</td></tr>'}
+        </tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => viewOrder(Number(b.dataset.view))));
+    document.querySelectorAll('[data-ship]').forEach((b) => b.addEventListener('click', () => viewOrder(Number(b.dataset.ship), true)));
+  }
+
+  async function viewOrder(id, promptShip) {
+    let o;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/orders/' + id, { headers: headers() });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        o = json.data;
+      } catch (e) { alert(e.message); return; }
+    } else {
+      o = demoOrders.find((x) => x.id === id);
+    }
+    document.getElementById('orderDetail').innerHTML = `
+      <h3>سفارش <span dir="ltr">${esc(o.order_code)}</span> ${badge(o.status)}</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;font-size:13.5px">
+        <div><strong>مشتری:</strong> ${esc(o.customer_name)}<br><strong>موبایل:</strong> <span dir="ltr">${esc(o.customer_mobile)}</span></div>
+        <div><strong>مقصد:</strong> ${esc(o.province)} / ${esc(o.city)}<br><strong>نشانی:</strong> ${esc(o.address_line)}</div>
+      </div>
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>کالا</th><th>تعداد</th><th>مبلغ واحد</th><th>جمع</th></tr></thead>
+        <tbody>${(o.items || []).map((it) => `<tr><td>${esc(it.product_name)}</td><td>${it.qty}</td><td>${money(it.unit_price)}</td><td>${money(it.line_total)}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <p style="margin-top:12px"><strong>مبلغ کل:</strong> ${money(o.total)} تومان · <strong>پرداخت:</strong> ${o.payment_status}</p>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-head"><h3>تغییر وضعیت و کد رهگیری</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <select class="input" id="newStatus">
+            ${Object.entries(statusLabels).map(([k, v]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+          <input class="input" id="trackInput" dir="ltr" placeholder="کد رهگیری پستی" value="${esc(o.tracking_code || '')}">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+          <button class="btn btn-outline" onclick="window.print()">🖨 چاپ فاکتور</button>
+          <button class="btn btn-primary" id="saveStatus">ذخیره تغییرات</button>
+        </div>
+      </div>
+
+      ${(o.history && o.history.length) ? `
+      <div class="panel"><div class="panel-head"><h3>تاریخچه وضعیت</h3></div>
+        <table class="admin-table"><tbody>
+          ${o.history.map((h) => `<tr><td>${statusLabels[h.new_status] || h.new_status}</td><td>${esc(h.note || '')}</td><td>${esc(h.created_at || '')}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+    `;
+    document.getElementById('orderModal').classList.add('open');
+    document.getElementById('saveStatus').addEventListener('click', async () => {
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/orders/' + id + '/status', {
+            method: 'POST', headers: headers(),
+            body: JSON.stringify({ status: document.getElementById('newStatus').value, tracking_code: document.getElementById('trackInput').value || null }),
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error);
+          toast('وضعیت سفارش به‌روزرسانی شد ✓');
+        } else {
+          toast('به‌روزرسانی نمایشی — پس از اتصال به سرور ثبت می‌شود.');
+        }
+        document.getElementById('orderModal').classList.remove('open');
+        load();
+      } catch (e) { toast(e.message, 'err'); }
+    });
+  }
+
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('orderModal').classList.remove('open'));
+  ['change', 'input'].forEach((ev) => {
+    document.getElementById('search').addEventListener(ev, () => { clearTimeout(window.__t); window.__t = setTimeout(load, 350); });
+  });
+  document.getElementById('fStatus').addEventListener('change', load);
+  document.getElementById('fPay').addEventListener('change', load);
+  load();
+</script>

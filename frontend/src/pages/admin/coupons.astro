@@ -1,0 +1,130 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="کدهای تخفیف" active="/admin/coupons">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">کدهای تخفیف (کوپن) — در تسویه حساب قابل استفاده است.</span>
+    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ کد تخفیف جدید</button>
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+
+  <div class="modal-overlay" id="editModal"><div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h3 id="mTitle">کد تخفیف جدید</h3>
+    <form id="editForm">
+      <div class="form-grid">
+        <div class="field"><label>کد (لاتین) *</label><input class="input" name="code" dir="ltr" required /></div>
+        <div class="field"><label>نوع *</label>
+          <select class="input" name="type"><option value="percent">درصدی</option><option value="fixed">مبلغ ثابت (تومان)</option></select>
+        </div>
+        <div class="field"><label>مقدار *</label><input class="input" name="value" type="number" min="0" required /></div>
+        <div class="field"><label>حداقل مبلغ سفارش</label><input class="input" name="min_order_amount" type="number" min="0" /></div>
+        <div class="field"><label>حداکثر تخفیف</label><input class="input" name="max_discount" type="number" min="0" /></div>
+        <div class="field"><label>سقف تعداد استفاده</label><input class="input" name="usage_limit" type="number" min="0" /></div>
+        <div class="field"><label>تاریخ شروع</label><input class="input" name="starts_at" type="datetime-local" /></div>
+        <div class="field"><label>تاریخ پایان</label><input class="input" name="ends_at" type="datetime-local" /></div>
+      </div>
+      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" checked /> فعال</label>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+      </div>
+    </form>
+  </div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+
+  const demoCoupons = [
+    { id: 1, code: 'NILIYA10', type: 'percent', value: 10, min_order_amount: 300000, max_discount: 100000, usage_limit: 100, used_count: 0, starts_at: null, ends_at: null, is_active: 1 },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/coupons', { headers: headers() });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        items = json.data;
+      } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else { items = demoCoupons; }
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>کد</th><th>نوع</th><th>مقدار</th><th>حداقل خرید</th><th>سقف تخفیف</th><th>استفاده</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((c) => `<tr>
+            <td dir="ltr"><strong>${esc(c.code)}</strong></td>
+            <td>${c.type === 'percent' ? 'درصدی' : 'مبلغ ثابت'}</td>
+            <td>${c.type === 'percent' ? esc(c.value) + '٪' : money(c.value)}</td>
+            <td>${c.min_order_amount ? money(c.min_order_amount) : '—'}</td>
+            <td>${c.max_discount ? money(c.max_discount) : '—'}</td>
+            <td>${c.used_count || 0}${c.usage_limit ? ' / ' + c.usage_limit : ''}</td>
+            <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${c.id}">حذف</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-300)">کدی ثبت نشده است.</td></tr>'}
+        </tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
+      const c = JSON.parse(decodeURIComponent(b.dataset.edit));
+      const f = document.getElementById('editForm');
+      document.getElementById('mTitle').textContent = 'ویرایش کد تخفیف';
+      f.code.value = c.code; f.type.value = c.type; f.value.value = c.value;
+      f.min_order_amount.value = c.min_order_amount || ''; f.max_discount.value = c.max_discount || '';
+      f.usage_limit.value = c.usage_limit || ''; f.starts_at.value = c.starts_at || '';
+      f.ends_at.value = c.ends_at || ''; f.is_active.checked = !!Number(c.is_active);
+      f.dataset.id = c.id;
+      document.getElementById('editModal').classList.add('open');
+    }));
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('حذف کد تخفیف؟')) return;
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/coupons/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      }
+      toast('حذف شد (نمایشی)'); load();
+    }));
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const f = document.getElementById('editForm');
+    document.getElementById('mTitle').textContent = 'کد تخفیف جدید';
+    f.reset(); delete f.dataset.id; f.is_active.checked = true;
+    document.getElementById('editModal').classList.add('open');
+  });
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('cancelBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('editForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target; const id = f.dataset.id;
+    const payload = {
+      code: f.code.value.trim().toUpperCase(), type: f.type.value, value: Number(f.value.value) || 0,
+      min_order_amount: f.min_order_amount.value || null, max_discount: f.max_discount.value || null,
+      usage_limit: f.usage_limit.value || null, starts_at: f.starts_at.value || null, ends_at: f.ends_at.value || null,
+      is_active: f.is_active.checked ? 1 : 0,
+    };
+    try {
+      if (apiBase) {
+        const res = await fetch(apiBase + '/api/v1/admin/coupons' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        toast('ذخیره شد ✓');
+      } else toast('ذخیره نمایشی');
+      document.getElementById('editModal').classList.remove('open'); load();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  load();
+</script>

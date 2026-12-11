@@ -1,0 +1,386 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="مدیریت محصولات" active="/admin/products">
+  <div class="admin-toolbar">
+    <input class="input" id="search" type="search" placeholder="جست‌وجوی محصول…" />
+    <select class="input" id="fStatus">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="published">منتشرشده</option>
+      <option value="draft">پیش‌نویس</option>
+    </select>
+    <select class="input" id="fStock">
+      <option value="">همه موجودی‌ها</option>
+      <option value="in_stock">موجود</option>
+      <option value="out_of_stock">ناموجود</option>
+    </select>
+    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ محصول جدید</button>
+  </div>
+
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+
+  <!-- مودال ویرایش محصول -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal modal-lg">
+      <button class="modal-close" id="modalClose">✕</button>
+      <h3 id="modalTitle">محصول جدید</h3>
+      <form id="productForm">
+        <div class="form-grid">
+          <div class="field" style="grid-column:1/-1">
+            <label>نام محصول *</label>
+            <input class="input" name="name" required />
+          </div>
+          <div class="field">
+            <label>اسلاگ (URL) *</label>
+            <input class="input" name="slug" dir="ltr" required placeholder="product-slug" />
+          </div>
+          <div class="field">
+            <label>کد محصول (SKU)</label>
+            <input class="input" name="sku" dir="ltr" />
+          </div>
+          <div class="field">
+            <label>دسته‌بندی</label>
+            <select class="input" name="category_id" id="catSel"></select>
+          </div>
+          <div class="field">
+            <label>برند</label>
+            <select class="input" name="brand_id" id="brandSel"></select>
+          </div>
+          <div class="field">
+            <label>قیمت (تومان) *</label>
+            <input class="input" name="price" type="number" min="0" required inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>قیمت پس از تخفیف</label>
+            <input class="input" name="sale_price" type="number" min="0" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>موجودی انبار (تعداد)</label>
+            <input class="input" name="qty" type="number" min="0" inputmode="numeric" value="0" />
+          </div>
+          <div class="field">
+            <label>وضعیت موجودی</label>
+            <select class="input" name="stock_status">
+              <option value="in_stock">موجود</option>
+              <option value="out_of_stock">ناموجود</option>
+              <option value="preorder">پیش‌خرید</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>وضعیت انتشار</label>
+            <select class="input" name="status">
+              <option value="published">منتشرشده</option>
+              <option value="draft">پیش‌نویس</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>توضیح کوتاه</label>
+          <input class="input" name="short_description" />
+        </div>
+        <div class="field">
+          <label>توضیحات کامل</label>
+          <textarea class="input" name="description" rows="4"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>نحوه استفاده</label>
+            <textarea class="input" name="usage_guide" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>هشدارها و نکات مصرف</label>
+            <textarea class="input" name="warnings" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>عنوان SEO</label>
+            <input class="input" name="meta_title" />
+          </div>
+          <div class="field">
+            <label>توضیح SEO (۱۵۵ نویسه)</label>
+            <input class="input" name="meta_description" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px">
+          <label class="filter-check"><input type="checkbox" name="is_featured" /> محصول ویژه</label>
+          <label class="filter-check"><input type="checkbox" name="is_bestseller" /> پرفروش</label>
+        </div>
+
+        <div class="panel" style="padding:14px;margin-bottom:14px">
+          <div class="panel-head"><h3>🎨 رنگ‌بندی / تنوع محصول</h3>
+            <button type="button" class="btn btn-sm btn-soft" id="addVariant">＋ افزودن رنگ</button>
+          </div>
+          <div id="variantsList" style="display:grid;gap:8px"></div>
+        </div>
+
+        <div class="panel" style="padding:14px;margin-bottom:14px">
+          <div class="panel-head"><h3>📋 مشخصات فنی</h3>
+            <button type="button" class="btn btn-sm btn-soft" id="addAttr">＋ افزودن مشخصه</button>
+          </div>
+          <div id="attrsList" style="display:grid;gap:8px"></div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button type="button" class="btn btn-outline" id="cancelEdit">انصراف</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">ذخیره محصول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  const base = document.documentElement.getAttribute('data-base') || '';
+  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function fa(n) { return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function toast(msg, kind) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (kind === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s ease both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+
+  // ---------- داده نمایشی ----------
+  const demoProducts = [
+    { id: 1, slug: 'flormar-matte-lipstick-n01', sku: 'NLY-001', name: 'رژ لب جامد مات فلورمار Flormar', brand_name: 'Flormar', category_name: 'آرایشی لب', price: 289000, sale_price: 249000, qty: 14, stock_status: 'in_stock', status: 'published', is_demo: 1, thumb: base + '/images/products/p01-thumb.webp' },
+    { id: 7, slug: 'eyeshadow-palette-9', sku: 'NLY-007', name: 'پالت سایه چشم ۹ رنگ', brand_name: 'Golden Rose', category_name: 'آرایشی چشم', price: 420000, sale_price: 365000, qty: 5, stock_status: 'in_stock', status: 'published', is_demo: 1, thumb: base + '/images/products/p07-thumb.webp' },
+    { id: 15, slug: 'argan-hair-oil', sku: 'NLY-015', name: 'روغن آرگان مغذی مو', brand_name: 'Flormar', category_name: 'مراقبت مو', price: 285000, sale_price: 259000, qty: 2, stock_status: 'in_stock', status: 'published', is_demo: 1, thumb: base + '/images/products/p15-thumb.webp' },
+    { id: 18, slug: 'golden-rose-nail-polish-set', sku: 'NLY-018', name: 'ست لاک ناخن گلدن رز (۳ عدد)', brand_name: 'Golden Rose', category_name: 'آرایشی صورت', price: 345000, sale_price: 299000, qty: 0, stock_status: 'out_of_stock', status: 'published', is_demo: 1, thumb: base + '/images/products/p18-thumb.webp' },
+  ];
+  const demoCategories = [{ id: 1, name: 'آرایشی لب' }, { id: 2, name: 'آرایشی صورت' }, { id: 3, name: 'آرایشی چشم' }, { id: 4, name: 'مراقبت پوست' }, { id: 5, name: 'مراقبت مو' }, { id: 6, name: 'بهداشت بدن' }, { id: 7, name: 'عطر و اسپلش' }];
+  const demoBrands = [{ id: 1, name: 'Flormar' }, { id: 2, name: 'Golden Rose' }];
+
+  const variantsList = document.getElementById('variantsList');
+  const attrsList = document.getElementById('attrsList');
+
+  document.getElementById('addVariant').addEventListener('click', () => {
+    variantsList.insertAdjacentHTML('beforeend',
+      '<div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px">' +
+      '<input class="input" name="v_name" placeholder="نام رنگ (مثال: صورتی گلی)">' +
+      '<input class="input" name="v_hex" dir="ltr" placeholder="#E879A8">' +
+      '<input class="input" name="v_size" placeholder="سایز/حجم">' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="this.parentNode.remove()">حذف</button></div>');
+  });
+  document.getElementById('addAttr').addEventListener('click', () => {
+    attrsList.insertAdjacentHTML('beforeend',
+      '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px">' +
+      '<input class="input" name="a_key" placeholder="نام مشخصه (مثال: حجم)">' +
+      '<input class="input" name="a_val" placeholder="مقدار (مثال: ۳۰ میل)">' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="this.parentNode.remove()">حذف</button></div>');
+  });
+
+  // ---------- جدول ----------
+  let items = [];
+  async function load() {
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/products?' + new URLSearchParams({
+          q: document.getElementById('search').value || '',
+          status: document.getElementById('fStatus').value || '',
+          stock: document.getElementById('fStock').value || '',
+        }), { headers: headers() });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        items = json.data.items;
+        render();
+        return;
+      } catch (e) {
+        document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>';
+        return;
+      }
+    }
+    const q = (document.getElementById('search').value || '').trim();
+    items = demoProducts.filter((p) => !q || p.name.includes(q));
+    render();
+  }
+
+  function render() {
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 نمایش با دیتای نمایشی — پس از اتصال به سرور، محصولات واقعی دیتابیس نمایش داده می‌شوند.</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th></th><th>محصول</th><th>برند</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((p) => `<tr>
+            <td>${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : ''}</td>
+            <td><strong>${esc(p.name)}</strong><br><small style="color:var(--ink-300)" dir="ltr">${esc(p.sku)}</small>${p.is_demo ? ' <span class="badge badge-demo">نمایشی</span>' : ''}</td>
+            <td>${esc(p.brand_name || '—')}</td>
+            <td>${esc(p.category_name || '—')}</td>
+            <td>${money(p.price)}${p.sale_price ? '<br><del style="color:var(--ink-300);font-size:11px">' + money(p.price) + '</del>' : ''}</td>
+            <td><span class="badge ${p.qty === 0 ? 'badge-danger' : p.qty <= 3 ? 'badge-warn' : 'badge-ok'}">${fa(p.qty)}</span></td>
+            <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-edit="${p.id}">ویرایش</button>
+              <button class="btn btn-sm btn-outline" data-tgl="${p.id}" data-cur="${p.status}">${p.status === 'published' ? 'پیش‌نویس' : 'انتشار'}</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${p.id}">حذف</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-300)">محصولی یافت نشد.</td></tr>'}
+        </tbody>
+      </table></div>`;
+    bind();
+  }
+
+  function bind() {
+    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(Number(b.dataset.edit))));
+    document.querySelectorAll('[data-tgl]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.dataset.tgl;
+      const next = b.dataset.cur === 'published' ? 'draft' : 'published';
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/products/' + id + '/toggle', {
+            method: 'POST', headers: headers(), body: JSON.stringify({ field: 'status', value: next }),
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      }
+      toast('وضعیت تغییر کرد (نمایشی)');
+      load();
+    }));
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.dataset.del;
+      if (!confirm('حذف محصول؟ این عملیات با تأیید صریح انجام می‌شود.')) return;
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/products/' + id, {
+            method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }),
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      }
+      toast('محصول حذف شد (نمایشی)');
+      load();
+    }));
+  }
+
+  // ---------- ویرایش ----------
+  async function openEditor(id) {
+    const form = document.getElementById('productForm');
+    form.reset();
+    document.getElementById('modalTitle').textContent = id ? 'ویرایش محصول' : 'محصول جدید';
+
+    // پر کردن دسته/برند
+    let cats = demoCategories, brands = demoBrands, p = null;
+    if (apiBase) {
+      try {
+        const [c1, c2] = await Promise.all([
+          fetch(apiBase + '/api/v1/admin/categories', { headers: headers() }).then((r) => r.json()),
+          fetch(apiBase + '/api/v1/admin/brands', { headers: headers() }).then((r) => r.json()),
+        ]);
+        if (c1.ok) cats = c1.data;
+        if (c2.ok) brands = c2.data;
+        if (id) {
+          const res = await fetch(apiBase + '/api/v1/admin/products/' + id, { headers: headers() });
+          const json = await res.json();
+          if (json.ok) p = json.data;
+        }
+      } catch (e) { /* نمایشی */ }
+    }
+    document.getElementById('catSel').innerHTML = '<option value="">— بدون دسته —</option>' + cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    document.getElementById('brandSel').innerHTML = '<option value="">— بدون برند —</option>' + brands.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    variantsList.innerHTML = '';
+    attrsList.innerHTML = '';
+
+    if (p) {
+      form.name.value = p.name || ''; form.slug.value = p.slug || ''; form.sku.value = p.sku || '';
+      form.price.value = p.price || 0; form.sale_price.value = p.sale_price || '';
+      form.qty.value = p.qty ?? 0;
+      form.stock_status.value = p.stock_status || 'in_stock';
+      form.status.value = p.status || 'draft';
+      form.short_description.value = p.short_description || '';
+      form.description.value = (p.description || '').replace(/<[^>]+>/g, '');
+      form.usage_guide.value = (p.usage_guide || '').replace(/<[^>]+>/g, '');
+      form.warnings.value = (p.warnings || '').replace(/<[^>]+>/g, '');
+      form.meta_title.value = p.meta_title || '';
+      form.meta_description.value = p.meta_description || '';
+      form.is_featured.checked = !!Number(p.is_featured);
+      form.is_bestseller.checked = !!Number(p.is_bestseller);
+      if (p.category_id) form.category_id.value = p.category_id;
+      if (p.brand_id) form.brand_id.value = p.brand_id;
+      (p.variants || []).forEach((v) => {
+        document.getElementById('addVariant').click();
+        const rows = variantsList.querySelectorAll('div');
+        const last = rows[rows.length - 1];
+        last.querySelector('[name=v_name]').value = v.color_name || '';
+        last.querySelector('[name=v_hex]').value = v.color_hex || '';
+        last.querySelector('[name=v_size]').value = v.size || '';
+      });
+      (p.attributes || []).forEach((a) => {
+        document.getElementById('addAttr').click();
+        const rows = attrsList.querySelectorAll('div');
+        const last = rows[rows.length - 1];
+        last.querySelector('[name=a_key]').value = a.attribute_key || a.k || '';
+        last.querySelector('[name=a_val]').value = a.attribute_val || a.v || '';
+      });
+    }
+    document.getElementById('productModal').classList.add('open');
+    form.dataset.id = id || '';
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => openEditor(null));
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('productModal').classList.remove('open'));
+  document.getElementById('cancelEdit').addEventListener('click', () => document.getElementById('productModal').classList.remove('open'));
+
+  document.getElementById('productForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const id = form.dataset.id;
+    const variants = [...variantsList.querySelectorAll('div')].map((row) => ({
+      color_name: row.querySelector('[name=v_name]')?.value || '',
+      color_hex: row.querySelector('[name=v_hex]')?.value || '',
+      size: row.querySelector('[name=v_size]')?.value || '',
+      is_active: 1,
+    })).filter((v) => v.color_name);
+    const attributes = [...attrsList.querySelectorAll('div')].map((row) => ({
+      attribute_key: row.querySelector('[name=a_key]')?.value || '',
+      attribute_val: row.querySelector('[name=a_val]')?.value || '',
+    })).filter((a) => a.attribute_key);
+    const payload = {
+      name: form.name.value.trim(), slug: form.slug.value.trim(), sku: form.sku.value.trim(),
+      category_id: form.category_id.value || null, brand_id: form.brand_id.value || null,
+      price: Number(form.price.value) || 0, sale_price: form.sale_price.value ? Number(form.sale_price.value) : null,
+      qty: Number(form.qty.value) || 0,
+      stock_status: form.stock_status.value, status: form.status.value,
+      short_description: form.short_description.value.trim(),
+      description: form.description.value.trim(),
+      usage_guide: form.usage_guide.value.trim(),
+      warnings: form.warnings.value.trim(),
+      meta_title: form.meta_title.value.trim(), meta_description: form.meta_description.value.trim(),
+      is_featured: form.is_featured.checked ? 1 : 0, is_bestseller: form.is_bestseller.checked ? 1 : 0,
+      variants, attributes,
+    };
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true; btn.textContent = 'در حال ذخیره…';
+    try {
+      if (apiBase) {
+        const res = await fetch(apiBase + '/api/v1/admin/products' + (id ? '/' + id : ''), {
+          method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        toast('محصول ذخیره شد ✓');
+      } else {
+        toast('ذخیره نمایشی — پس از اتصال به سرور در دیتابیس ثبت می‌شود.');
+      }
+      document.getElementById('productModal').classList.remove('open');
+      load();
+    } catch (err) {
+      toast(err.message, 'err');
+    }
+    btn.disabled = false; btn.textContent = 'ذخیره محصول';
+  });
+
+  ['change', 'input'].forEach((ev) => {
+    document.getElementById('search').addEventListener(ev, () => { clearTimeout(window.__t); window.__t = setTimeout(load, 350); });
+  });
+  document.getElementById('fStatus').addEventListener('change', load);
+  document.getElementById('fStock').addEventListener('change', load);
+  load();
+</script>

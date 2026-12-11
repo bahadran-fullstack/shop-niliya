@@ -1,0 +1,82 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="مشتریان" active="/admin/customers">
+  <div class="admin-toolbar">
+    <input class="input" id="search" type="search" placeholder="جست‌وجوی نام یا موبایل…" />
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+  <div class="modal-overlay" id="histModal"><div class="modal"><button class="modal-close" id="modalClose">✕</button><div id="histBody"></div></div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+
+  const demoCustomers = [
+    { customer_name: 'مشتری نمایشی ۱', customer_mobile: '09120000001', province: 'تهران', city: 'تهران', orders_count: 1, total_paid: 448000, last_order_at: 'نمایشی' },
+    { customer_name: 'مشتری نمایشی ۲', customer_mobile: '09120000002', province: 'اصفهان', city: 'اصفهان', orders_count: 1, total_paid: 468000, last_order_at: 'نمایشی' },
+    { customer_name: 'مشتری نمایشی ۳', customer_mobile: '09120000003', province: 'شیراز', city: 'شیراز', orders_count: 1, total_paid: 390000, last_order_at: 'نمایشی' },
+    { customer_name: 'مشتری نمایشی ۵', customer_mobile: '09120000005', province: 'مشهد', city: 'مشهد', orders_count: 1, total_paid: 0, last_order_at: 'نمایشی' },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/customers?q=' + encodeURIComponent(document.getElementById('search').value || ''), { headers: headers() });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        items = json.data.items;
+      } catch (e) {
+        document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>';
+        return;
+      }
+    } else {
+      const q = (document.getElementById('search').value || '').trim();
+      items = demoCustomers.filter((c) => !q || c.customer_name.includes(q) || c.customer_mobile.includes(q));
+    }
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>مشتری</th><th>موبایل</th><th>استان/شهر</th><th>تعداد سفارش</th><th>مجموع خرید</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((c) => `<tr>
+            <td><strong>${esc(c.customer_name)}</strong></td>
+            <td dir="ltr">${esc(c.customer_mobile)}</td>
+            <td>${esc(c.province)} / ${esc(c.city)}</td>
+            <td>${c.orders_count}</td>
+            <td>${money(c.total_paid)} تومان</td>
+            <td><button class="btn btn-sm btn-soft" data-hist="${esc(c.customer_mobile)}">سوابق سفارش</button></td>
+          </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--ink-300)">مشتری‌ای یافت نشد.</td></tr>'}
+        </tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => showHistory(b.dataset.hist)));
+  }
+
+  async function showHistory(mobile) {
+    let rows = [];
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/customers/' + encodeURIComponent(mobile) + '/orders', { headers: headers() });
+        const json = await res.json();
+        if (json.ok) rows = json.data;
+      } catch { /* نمایشی */ }
+    }
+    if (!apiBase || rows.length === 0) {
+      rows = [{ order_code: 'NIL-DEMO01', total: 448000, status_label: 'تحویل شده', created_at: 'نمایشی' }];
+    }
+    document.getElementById('histBody').innerHTML = `
+      <h3>سوابق سفارش — <span dir="ltr">${esc(mobile)}</span></h3>
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>کد سفارش</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td dir="ltr"><strong>${esc(r.order_code)}</strong></td><td>${money(r.total)}</td><td>${esc(r.status_label || r.status || '')}</td><td>${esc(r.created_at || '')}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+    document.getElementById('histModal').classList.add('open');
+  }
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('histModal').classList.remove('open'));
+  document.getElementById('search').addEventListener('input', () => { clearTimeout(window.__t); window.__t = setTimeout(load, 350); });
+  load();
+</script>

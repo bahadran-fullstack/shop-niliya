@@ -1,0 +1,106 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="مدیریت وبلاگ" active="/admin/blog">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">مقالات آموزشی فروشگاه</span>
+    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ مقاله جدید</button>
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+  <div class="modal-overlay" id="editModal"><div class="modal modal-lg">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h3 id="mTitle">مقاله جدید</h3>
+    <form id="editForm">
+      <div class="field"><label>عنوان *</label><input class="input" name="title" required /></div>
+      <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
+      <div class="field"><label>خلاصه</label><textarea class="input" name="excerpt" rows="2"></textarea></div>
+      <div class="field"><label>محتوا (HTML)</label><textarea class="input" name="content" rows="9"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label>تصویر کاور (مسیر)</label><input class="input" name="cover_image" dir="ltr" /></div>
+        <div class="field"><label>وضعیت</label><select class="input" name="status"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+      </div>
+    </form>
+  </div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+  const demoPosts = [
+    { id: 1, slug: 'choosing-lipstick-shade', title: 'چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟', status: 'published', excerpt: 'راهنمای انتخاب رنگ رژ لب', cover_image: '/images/products/p01.webp' },
+    { id: 2, slug: 'daily-skincare-routine', title: 'روتین ساده و مؤثر مراقبت پوست در ۵ قدم', status: 'published', excerpt: 'روتین پایه مراقبت پوست', cover_image: '/images/products/p11.webp' },
+    { id: 3, slug: 'shop-niliya-launch', title: 'شاپ نیلیا راه‌اندازی شد؛ داستان ما', status: 'published', excerpt: 'معرفی فروشگاه', cover_image: '/images/products/p10.webp' },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try { const j = await (await fetch(apiBase + '/api/v1/admin/blog', { headers: headers() })).json(); if (!j.ok) throw new Error(j.error); items = j.data; }
+      catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else items = demoPosts;
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>عنوان</th><th>اسلاگ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody>${items.map((p) => `<tr>
+          <td><strong>${esc(p.title)}</strong></td><td dir="ltr">${esc(p.slug)}</td>
+          <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(p))}'>ویرایش</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${p.id}">حذف</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ink-300)">مقاله‌ای نیست.</td></tr>'}</tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(JSON.parse(decodeURIComponent(b.dataset.edit)))));
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('حذف مقاله؟')) return;
+      if (apiBase) {
+        try { const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) })).json(); if (!j.ok) throw new Error(j.error); } catch (e) { toast(e.message, 'err'); return; }
+      }
+      toast('حذف شد (نمایشی)'); load();
+    }));
+  }
+
+  async function openEditor(p) {
+    const f = document.getElementById('editForm');
+    document.getElementById('mTitle').textContent = p ? 'ویرایش مقاله' : 'مقاله جدید';
+    f.reset(); delete f.dataset.id;
+    f.title.value = p?.title || ''; f.slug.value = p?.slug || ''; f.excerpt.value = p?.excerpt || '';
+    f.cover_image.value = p?.cover_image || ''; f.status.value = p?.status || 'published';
+    if (p && apiBase) {
+      try { const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + p.id, { headers: headers() })).json(); if (j.ok) f.content.value = (j.data.content || '').replace(/<[^>]+>/g, ''); } catch {}
+    }
+    if (p) f.dataset.id = p.id;
+    document.getElementById('editModal').classList.add('open');
+  }
+  document.getElementById('addBtn').addEventListener('click', () => openEditor(null));
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('cancelBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('editForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target; const id = f.dataset.id;
+    const payload = {
+      title: f.title.value.trim(), slug: f.slug.value.trim(), excerpt: f.excerpt.value.trim(),
+      content: f.content.value, cover_image: f.cover_image.value.trim(), status: f.status.value,
+    };
+    try {
+      if (apiBase) {
+        const res = await fetch(apiBase + '/api/v1/admin/blog' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        toast('ذخیره شد ✓');
+      } else toast('ذخیره نمایشی');
+      document.getElementById('editModal').classList.remove('open'); load();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  load();
+</script>

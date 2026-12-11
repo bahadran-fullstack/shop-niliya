@@ -1,0 +1,123 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+const kind = 'category';
+---
+
+<AdminLayout title="دسته‌بندی‌ها" active="/admin/categories">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">دسته‌بندی‌های فروشگاه — تغییرات بلافاصله در فروشگاه اعمال می‌شود.</span>
+    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ دسته جدید</button>
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+
+  <div class="modal-overlay" id="editModal"><div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h3 id="mTitle">دسته جدید</h3>
+    <form id="editForm">
+      <div class="field"><label>نام دسته *</label><input class="input" name="name" required /></div>
+      <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
+      <div class="field"><label>توضیح</label><textarea class="input" name="description" rows="2"></textarea></div>
+      <div class="field"><label>ترتیب نمایش</label><input class="input" name="sort_order" type="number" value="0" /></div>
+      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" checked /> فعال</label>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
+        <button type="submit" class="btn btn-primary">ذخیره</button>
+      </div>
+    </form>
+  </div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+
+  const demoCats = [
+    { id: 1, slug: 'makeup-lips', name: 'آرایشی لب', description: 'رژ لب جامد، مایع، براق‌کننده', is_active: 1, sort_order: 10, products_count: 3 },
+    { id: 2, slug: 'makeup-face', name: 'آرایشی صورت', description: 'پنکیک، کرم پودر، رژگونه', is_active: 1, sort_order: 20, products_count: 4 },
+    { id: 3, slug: 'makeup-eyes', name: 'آرایشی چشم', description: 'ریمل، خط چشم، سایه', is_active: 1, sort_order: 30, products_count: 3 },
+    { id: 4, slug: 'skincare', name: 'مراقبت پوست', description: 'سرم، کرم، ضدآفتاب، ماسک', is_active: 1, sort_order: 40, products_count: 4 },
+    { id: 5, slug: 'haircare', name: 'مراقبت مو', description: 'شامپو، ماسک، روغن', is_active: 1, sort_order: 50, products_count: 3 },
+    { id: 6, slug: 'body-care', name: 'بهداشت و مراقبت بدن', description: 'فوم شست‌وشو', is_active: 1, sort_order: 60, products_count: 1 },
+    { id: 7, slug: 'perfume', name: 'عطر و اسپلش', description: 'بادی اسپلش', is_active: 1, sort_order: 70, products_count: 1 },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/categories', { headers: headers() });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        items = json.data;
+      } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else { items = demoCats; }
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>نام</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((c) => `<tr>
+            <td><strong>${esc(c.name)}</strong></td>
+            <td dir="ltr">${esc(c.slug)}</td>
+            <td>${c.products_count}</td>
+            <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
+            <td>${c.sort_order}</td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${c.id}">حذف</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
+      const c = JSON.parse(decodeURIComponent(b.dataset.edit));
+      const f = document.getElementById('editForm');
+      document.getElementById('mTitle').textContent = 'ویرایش دسته';
+      f.name.value = c.name; f.slug.value = c.slug; f.description.value = c.description || '';
+      f.sort_order.value = c.sort_order || 0; f.is_active.checked = !!Number(c.is_active);
+      f.dataset.id = c.id;
+      document.getElementById('editModal').classList.add('open');
+    }));
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('حذف دسته؟')) return;
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/categories/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      }
+      toast('حذف شد (نمایشی)'); load();
+    }));
+  }
+
+  document.getElementById('addBtn').addEventListener('click', () => {
+    const f = document.getElementById('editForm');
+    document.getElementById('mTitle').textContent = 'دسته جدید';
+    f.reset(); delete f.dataset.id;
+    f.is_active.checked = true;
+    document.getElementById('editModal').classList.add('open');
+  });
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('cancelBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('editForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const id = f.dataset.id;
+    const payload = { name: f.name.value.trim(), slug: f.slug.value.trim(), description: f.description.value.trim(), sort_order: Number(f.sort_order.value) || 0, is_active: f.is_active.checked ? 1 : 0 };
+    try {
+      if (apiBase) {
+        const res = await fetch(apiBase + '/api/v1/admin/categories' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        toast('ذخیره شد ✓');
+      } else toast('ذخیره نمایشی');
+      document.getElementById('editModal').classList.remove('open');
+      load();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  load();
+</script>

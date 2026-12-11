@@ -1,0 +1,72 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="مدیریت نظرات" active="/admin/reviews">
+  <div class="admin-toolbar">
+    <select class="input" id="fStatus">
+      <option value="pending">در انتظار تأیید</option>
+      <option value="approved">تأییدشده</option>
+      <option value="rejected">ردشده</option>
+    </select>
+  </div>
+  <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+
+  const demoReviews = [
+    { id: 1, name: 'کاربر نمایشی', rating: 5, comment: 'رنگش فوق‌العاده بود، ماندگاری هم خوب داشت. (نظر نمایشی)', product_name: 'رژ لب جامد مات فلورمار', created_at: 'نمایشی' },
+    { id: 2, name: 'کاربر نمایشی', rating: 4, comment: 'رنگ‌ها خوشگل‌اند و پیگمنت خوبی دارد. (نظر نمایشی)', product_name: 'پالت سایه چشم ۹ رنگ', created_at: 'نمایشی' },
+  ];
+
+  async function load() {
+    let items;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/reviews?status=' + document.getElementById('fStatus').value, { headers: headers() });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        items = json.data;
+      } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else { items = demoReviews; }
+    document.getElementById('tableRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>محصول</th><th>کاربر</th><th>امتیاز</th><th>متن نظر</th><th>عملیات</th></tr></thead>
+        <tbody>
+          ${items.map((r) => `<tr>
+            <td><strong>${esc(r.product_name)}</strong></td>
+            <td>${esc(r.name)}</td>
+            <td>★ ${r.rating}</td>
+            <td style="max-width:340px">${esc(r.comment)}</td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-ok="${r.id}">تأیید</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-no="${r.id}">رد</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--ink-300)">نظری در این وضعیت نیست.</td></tr>'}
+        </tbody>
+      </table></div>`;
+    document.querySelectorAll('[data-ok]').forEach((b) => b.addEventListener('click', () => moderate(b.dataset.ok, 'approved')));
+    document.querySelectorAll('[data-no]').forEach((b) => b.addEventListener('click', () => moderate(b.dataset.no, 'rejected')));
+  }
+
+  async function moderate(id, status) {
+    try {
+      if (apiBase) {
+        const res = await fetch(apiBase + '/api/v1/admin/reviews/' + id + '/moderate', { method: 'POST', headers: headers(), body: JSON.stringify({ status }) });
+        const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        toast('نظر ' + (status === 'approved' ? 'تأیید' : 'رد') + ' شد ✓');
+      } else toast('عملیات نمایشی');
+      load();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+  document.getElementById('fStatus').addEventListener('change', load);
+  load();
+</script>

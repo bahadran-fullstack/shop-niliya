@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { u } from '../../lib/config';
+---
+
+<BaseLayout title="بازیابی رمز عبور" description="بازیابی اضطراری رمز مدیر شاپ نیلیا با کد ۷ رقمی" canonical="/admin/recovery" noindex>
+  <div class="login-wrap">
+    <div class="login-card anim-in">
+      <img class="logo" src={u('/images/logo/logo-full.svg')} alt="شاپ نیلیا" />
+      <h1>بازیابی اضطراری رمز عبور</h1>
+      <p class="sub">با یکی از سه کد بازیابی ۷رقمی که هنگام راه‌اندازی دریافت کردید</p>
+
+      <div id="recAlert" style="margin-bottom:14px"></div>
+
+      <div id="step1">
+        <div class="field">
+          <label for="identifier">نام کاربری یا ایمیل</label>
+          <input class="input" id="identifier" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="code">کد بازیابی (۷ رقم)</label>
+          <input class="input" id="code" dir="ltr" inputmode="numeric" maxlength="7" placeholder="-------" style="letter-spacing:8px;font-size:18px;text-align:center;font-weight:700" />
+        </div>
+        <button class="btn btn-primary btn-lg" id="verifyBtn" style="width:100%">بررسی کد</button>
+        <p style="margin-top:14px;font-size:13px;text-align:center">
+          <a href={u('/admin/login')}>بازگشت به ورود</a>
+        </p>
+      </div>
+
+      <div id="step2" style="display:none">
+        <div class="field">
+          <label for="new_password">رمز عبور جدید</label>
+          <div class="pwd-wrap">
+            <input class="input" id="new_password" type="password" />
+            <button type="button" class="pwd-toggle" id="pwdToggle">👁</button>
+          </div>
+          <div class="field-error" id="pwdErr"></div>
+        </div>
+        <div class="field">
+          <label for="new_password2">تکرار رمز جدید</label>
+          <input class="input" id="new_password2" type="password" />
+        </div>
+        <button class="btn btn-primary btn-lg" id="resetBtn" style="width:100%">تعیین رمز جدید</button>
+        <div class="demo-note" style="margin-top:14px">
+          ⚠ کد استفاده‌شده فوراً باطل می‌شود (تک‌مصرف). پس از تغییر رمز، همه نشست‌های فعال پایان می‌یابند.
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { API_BASE } from '../../lib/admin';
+  import { u } from '../../lib/config';
+
+  let resetToken = '';
+  function alertBox(html: string, cls = 'alert-danger') {
+    document.getElementById('recAlert').innerHTML = `<div class="alert ${cls}">${html}</div>`;
+  }
+  document.getElementById('pwdToggle').addEventListener('click', () => {
+    const p = document.getElementById('new_password') as HTMLInputElement;
+    p.type = p.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('verifyBtn').addEventListener('click', async () => {
+    const identifier = (document.getElementById('identifier') as HTMLInputElement).value.trim();
+    const code = (document.getElementById('code') as HTMLInputElement).value.trim();
+    if (!identifier) return alertBox('نام کاربری یا ایمیل را وارد کنید.');
+    if (!/^\d{7}$/.test(code)) return alertBox('کد بازیابی باید دقیقاً ۷ رقم باشد.');
+    try {
+      const res = await fetch(API_BASE + '/api/v1/admin/auth/verify-recovery', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, code }),
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'کد نامعتبر است.');
+      resetToken = json.data.reset_token;
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+      alertBox('کد تأیید شد ✓ اکنون رمز جدید را تعیین کنید.', 'alert-ok');
+    } catch (err: any) {
+      alertBox(String(err.message).includes('demo-mode') || !API_BASE
+        ? 'در حالت نمایشی، بازیابی به سرور متصل نیست.'
+        : err.message);
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    const p1 = (document.getElementById('new_password') as HTMLInputElement).value;
+    const p2 = (document.getElementById('new_password2') as HTMLInputElement).value;
+    const errEl = document.getElementById('pwdErr');
+    errEl.textContent = '';
+    if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) {
+      return errEl.textContent = 'رمز حداقل ۸ نویسه و شامل حرف و عدد باشد.';
+    }
+    if (p1 !== p2) return errEl.textContent = 'تکرار رمز مطابقت ندارد.';
+    try {
+      const res = await fetch(API_BASE + '/api/v1/admin/auth/reset-password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reset_token: resetToken, new_password: p1 }),
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'خطا در تعیین رمز.');
+      alertBox(json.message + ' در حال انتقال به ورود…', 'alert-ok');
+      setTimeout(() => (location.href = u('/admin/login')), 1800);
+    } catch (err: any) {
+      alertBox(err.message);
+    }
+  });
+</script>

@@ -1,0 +1,226 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="صفحات، بنرها و سؤالات متداول" active="/admin/content">
+  <div class="chips" style="margin-bottom:18px">
+    <button class="chip active" data-tab="pages">📄 صفحات سایت</button>
+    <button class="chip" data-tab="banners">🖼 بنرها</button>
+    <button class="chip" data-tab="faqs">❓ سؤالات متداول</button>
+  </div>
+  <div id="tabRoot"></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+  let tab = 'pages';
+  const demoPages = [
+    { id: 1, slug: 'about', title: 'درباره ما', status: 'published', content: '' },
+    { id: 2, slug: 'contact', title: 'تماس با ما', status: 'published', content: '' },
+    { id: 3, slug: 'terms', title: 'قوانین و مقررات', status: 'published', content: '' },
+    { id: 4, slug: 'shipping', title: 'شرایط ارسال', status: 'published', content: '' },
+    { id: 5, slug: 'returns', title: 'شرایط مرجوعی', status: 'published', content: '' },
+    { id: 6, slug: 'privacy', title: 'حریم خصوصی', status: 'published', content: '' },
+  ];
+  const demoBanners = [
+    { id: 1, title: 'کالکشن محصولات آرایشی نیلیا', image: '/images/banners/b1.webp', link: '/shop', position: 'home_slider', sort_order: 10, is_active: 1 },
+    { id: 2, title: 'تازه‌های مراقبت پوست', image: '/images/banners/b2.webp', link: '/category/skincare', position: 'home_slider', sort_order: 20, is_active: 1 },
+    { id: 3, title: 'محبوب‌ترین‌های فلورمار', image: '/images/banners/b3.webp', link: '/category/makeup-lips', position: 'home_slider', sort_order: 30, is_active: 1 },
+  ];
+  const demoFaqs = [
+    { id: 1, question: 'چقدر طول می‌کشد سفارشم برسد؟', answer: '۲ تا ۵ روز کاری بسته به مقصد.', sort_order: 1, is_active: 1 },
+    { id: 2, question: 'آیا به شهرستان هم ارسال می‌کنید؟', answer: 'بله، به تمام نقاط ایران.', sort_order: 2, is_active: 1 },
+  ];
+
+  async function render() {
+    const root = document.getElementById('tabRoot');
+    root.innerHTML = '<div class="alert alert-info">در حال بارگذاری…</div>';
+    if (tab === 'pages') {
+      let items = demoPages;
+      if (apiBase) {
+        try { const j = await (await fetch(apiBase + '/api/v1/admin/pages', { headers: headers() })).json(); if (j.ok) items = j.data; } catch {}
+      }
+      root.innerHTML = `
+        ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+        <div class="admin-table-wrap"><table class="admin-table">
+          <thead><tr><th>صفحه</th><th>اسلاگ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+          <tbody>${items.map((p) => `<tr>
+            <td><strong>${esc(p.title)}</strong></td><td dir="ltr">${esc(p.slug)}</td>
+            <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
+            <td><button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(p))}'>ویرایش</button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      root.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => pageEditor(JSON.parse(decodeURIComponent(b.dataset.edit)))));
+    }
+    if (tab === 'banners') {
+      let items = demoBanners;
+      if (apiBase) {
+        try { const j = await (await fetch(apiBase + '/api/v1/admin/banners', { headers: headers() })).json(); if (j.ok) items = j.data; } catch {}
+      }
+      root.innerHTML = `
+        <div class="admin-toolbar"><span></span><button class="btn btn-primary" id="addBanner" style="margin-right:auto">＋ بنر جدید</button></div>
+        <div class="admin-table-wrap"><table class="admin-table">
+          <thead><tr><th>تصویر</th><th>عنوان</th><th>لینک</th><th>موقعیت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+          <tbody>${items.map((b) => `<tr>
+            <td><img class="thumb" src="${esc(b.image)}" alt="" style="width:70px;height:34px;object-fit:cover;border-radius:8px"></td>
+            <td><strong>${esc(b.title)}</strong></td><td dir="ltr">${esc(b.link || '—')}</td>
+            <td>${b.position === 'home_slider' ? 'اسلایدر' : b.position === 'home_strip' ? 'نوار' : 'گرید'}</td>
+            <td><span class="badge ${Number(b.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(b.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(b))}'>ویرایش</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${b.id}">حذف</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      root.querySelector('#addBanner').addEventListener('click', () => bannerEditor(null));
+      root.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => bannerEditor(JSON.parse(decodeURIComponent(b.dataset.edit)))));
+      root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('حذف بنر؟')) return;
+        if (apiBase) {
+          try { const j = await (await fetch(apiBase + '/api/v1/admin/banners/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) })).json(); if (!j.ok) throw new Error(j.error); } catch (e) { toast(e.message, 'err'); return; }
+        }
+        toast('حذف شد (نمایشی)'); render();
+      }));
+    }
+    if (tab === 'faqs') {
+      let items = demoFaqs;
+      if (apiBase) {
+        try { const j = await (await fetch(apiBase + '/api/v1/admin/faqs', { headers: headers() })).json(); if (j.ok) items = j.data; } catch {}
+      }
+      root.innerHTML = `
+        <div class="admin-toolbar"><span></span><button class="btn btn-primary" id="addFaq" style="margin-right:auto">＋ سؤال جدید</button></div>
+        <div class="admin-table-wrap"><table class="admin-table">
+          <thead><tr><th>سؤال</th><th>پاسخ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+          <tbody>${items.map((f) => `<tr>
+            <td style="max-width:280px"><strong>${esc(f.question)}</strong></td>
+            <td style="max-width:340px">${esc(f.answer)}</td>
+            <td><span class="badge ${Number(f.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(f.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
+            <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(f))}'>ویرایش</button>
+              <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${f.id}">حذف</button>
+            </td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      root.querySelector('#addFaq').addEventListener('click', () => faqEditor(null));
+      root.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => faqEditor(JSON.parse(decodeURIComponent(b.dataset.edit)))));
+      root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('حذف سؤال؟')) return;
+        if (apiBase) {
+          try { const j = await (await fetch(apiBase + '/api/v1/admin/faqs/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) })).json(); if (!j.ok) throw new Error(j.error); } catch (e) { toast(e.message, 'err'); return; }
+        }
+        toast('حذف شد (نمایشی)'); render();
+      }));
+    }
+  }
+
+  // ---------- ویرایش صفحه ----------
+  function pageEditor(p) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay open';
+    overlay.innerHTML = `<div class="modal modal-lg"><button class="modal-close">✕</button>
+      <h3>ویرایش صفحه: ${esc(p.title)}</h3>
+      <form>
+        <div class="field"><label>عنوان</label><input class="input" name="title" value="${esc(p.title)}"></div>
+        <div class="field"><label>اسلاگ</label><input class="input" name="slug" dir="ltr" value="${esc(p.slug)}"></div>
+        <div class="field"><label>محتوا (HTML)</label><textarea class="input" name="content" rows="10"></textarea></div>
+        <div class="field"><label>وضعیت</label><select class="input" name="status"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-x>انصراف</button><button class="btn btn-primary">ذخیره</button></div>
+      </form></div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('button.modal-close').onclick = () => overlay.remove();
+    overlay.querySelector('[data-x]').onclick = () => overlay.remove();
+    const form = overlay.querySelector('form');
+    form.status.value = p.status;
+    if (apiBase) {
+      fetch(apiBase + '/api/v1/admin/pages/' + p.id, { headers: headers() }).then((r) => r.json()).then((j) => { if (j.ok) form.content.value = j.data.content || ''; });
+    } else {
+      form.content.value = '<p>(محتوای نمایشی)</p>';
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/pages/' + p.id, { method: 'PUT', headers: headers(), body: JSON.stringify({ title: form.title.value, slug: form.slug.value, content: form.content.value, status: form.status.value }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+          toast('صفحه ذخیره شد ✓');
+        } else toast('ذخیره نمایشی');
+        overlay.remove(); render();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+  }
+
+  // ---------- ویرایش بنر ----------
+  function bannerEditor(b) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay open';
+    overlay.innerHTML = `<div class="modal"><button class="modal-close">✕</button>
+      <h3>${b ? 'ویرایش بنر' : 'بنر جدید'}</h3>
+      <form>
+        <div class="field"><label>عنوان *</label><input class="input" name="title" value="${esc(b?.title || '')}"></div>
+        <div class="field"><label>آدرس تصویر (مسیر آپلود) *</label><input class="input" name="image" dir="ltr" value="${esc(b?.image || '')}" placeholder="/media/2026/01/xxx.webp"></div>
+        <div class="field"><label>لینک</label><input class="input" name="link" dir="ltr" value="${esc(b?.link || '')}"></div>
+        <div class="field"><label>موقعیت</label><select class="input" name="position"><option value="home_slider">اسلایدر صفحه اصلی</option><option value="home_strip">نوار صفحه اصلی</option><option value="home_grid">گرید صفحه اصلی</option></select></div>
+        <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" ${!b || Number(b.is_active) ? 'checked' : ''}> فعال</label>
+        <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-x>انصراف</button><button class="btn btn-primary">ذخیره</button></div>
+      </form></div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('button.modal-close').onclick = () => overlay.remove();
+    overlay.querySelector('[data-x]').onclick = () => overlay.remove();
+    const form = overlay.querySelector('form');
+    if (b) form.position.value = b.position;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/banners' + (b ? '/' + b.id : ''), { method: b ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify({ title: form.title.value, image: form.image.value, link: form.link.value, position: form.position.value, is_active: form.is_active.checked ? 1 : 0 }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+          toast('ذخیره شد ✓');
+        } else toast('ذخیره نمایشی');
+        overlay.remove(); render();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+  }
+
+  // ---------- ویرایش سؤال ----------
+  function faqEditor(f) {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay open';
+    overlay.innerHTML = `<div class="modal"><button class="modal-close">✕</button>
+      <h3>${f ? 'ویرایش سؤال' : 'سؤال جدید'}</h3>
+      <form>
+        <div class="field"><label>سؤال *</label><input class="input" name="question" value="${esc(f?.question || '')}"></div>
+        <div class="field"><label>پاسخ *</label><textarea class="input" name="answer" rows="3">${esc(f?.answer || '')}</textarea></div>
+        <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" ${!f || Number(f.is_active) ? 'checked' : ''}> فعال</label>
+        <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-x>انصراف</button><button class="btn btn-primary">ذخیره</button></div>
+      </form></div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('button.modal-close').onclick = () => overlay.remove();
+    overlay.querySelector('[data-x]').onclick = () => overlay.remove();
+    const form = overlay.querySelector('form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/faqs' + (f ? '/' + f.id : ''), { method: f ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify({ question: form.question.value, answer: form.answer.value, is_active: form.is_active.checked ? 1 : 0 }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+          toast('ذخیره شد ✓');
+        } else toast('ذخیره نمایشی');
+        overlay.remove(); render();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+  }
+
+  document.querySelectorAll('.chips .chip').forEach((c) => c.addEventListener('click', () => {
+    document.querySelectorAll('.chips .chip').forEach((x) => x.classList.remove('active'));
+    c.classList.add('active');
+    tab = c.dataset.tab;
+    render();
+  }));
+  render();
+</script>

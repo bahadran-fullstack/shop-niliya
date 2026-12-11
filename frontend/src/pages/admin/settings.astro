@@ -1,0 +1,205 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="تنظیمات" active="/admin/settings">
+  <div id="setRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+
+  const demoSettings = {
+    site_title: 'شاپ نیلیا', site_tagline: 'فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی',
+    contact_phone: '09050870367', contact_whatsapp: '09050870367', contact_instagram: 'shopniliya',
+    contact_bale: 'https://ble.ir/shopniliya', contact_hours: 'هر روز ۹ صبح تا ۹ شب', manager_name: 'نگار راهب',
+    shipping_scope: 'تمام نقاط ایران', currency: 'تومان',
+    torob_city: 'تهران', torob_stock_status_instock: 'موجود', torob_stock_status_outstock: 'ناموجود',
+    payment_default_gateway: 'sandbox', low_stock_threshold: '3',
+  };
+
+  async function load() {
+    let s;
+    if (apiBase) {
+      try { const j = await (await fetch(apiBase + '/api/v1/admin/settings', { headers: headers() })).json(); if (!j.ok) throw new Error(j.error); s = j.data; }
+      catch (e) { document.getElementById('setRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else s = demoSettings;
+
+    document.getElementById('setRoot').innerHTML = `
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 حالت نمایشی — تغییرات فقط محلی است.</div>'}
+      <form id="settingsForm">
+        <div class="panel">
+          <div class="panel-head"><h3>🏬 اطلاعات عمومی و تماس</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>نام فروشگاه</label><input class="input" name="site_title" value="${esc(s.site_title || '')}"></div>
+            <div class="field"><label>شعار</label><input class="input" name="site_tagline" value="${esc(s.site_tagline || '')}"></div>
+            <div class="field"><label>نام مدیر فروشگاه</label><input class="input" name="manager_name" value="${esc(s.manager_name || '')}"></div>
+            <div class="field"><label>تلفن تماس</label><input class="input" name="contact_phone" dir="ltr" value="${esc(s.contact_phone || '')}"></div>
+            <div class="field"><label>واتساپ</label><input class="input" name="contact_whatsapp" dir="ltr" value="${esc(s.contact_whatsapp || '')}"></div>
+            <div class="field"><label>اینستاگرام (بدون @)</label><input class="input" name="contact_instagram" dir="ltr" value="${esc(s.contact_instagram || '')}"></div>
+            <div class="field"><label>لینک بله</label><input class="input" name="contact_bale" dir="ltr" value="${esc(s.contact_bale || '')}"></div>
+            <div class="field"><label>ساعات پاسخ‌گویی</label><input class="input" name="contact_hours" value="${esc(s.contact_hours || '')}"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>🚚 ارسال و انبار</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>محدوده ارسال</label><input class="input" name="shipping_scope" value="${esc(s.shipping_scope || '')}"></div>
+            <div class="field"><label>آستانه کم‌موجودی</label><input class="input" name="low_stock_threshold" type="number" value="${esc(s.low_stock_threshold || '3')}"></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-300)">هزینه واقعی روش‌های ارسال پس از تأیید مدیر در بخش روش‌های ارسال ثبت و فعال می‌شود.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>🐦 اتصال به ترب</h3>
+            <span class="badge ${String(s.torob_feed_enabled) === '1' ? 'badge-ok' : 'badge-warn'}">${String(s.torob_feed_enabled) === '1' ? 'فعال' : 'غیرفعال'}</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>شهر پیشنهاد قیمت</label><input class="input" name="torob_city" value="${esc(s.torob_city || '')}"></div>
+            <div class="field"><label>برچسب موجود</label><input class="input" name="torob_stock_status_instock" value="${esc(s.torob_stock_status_instock || '')}"></div>
+            <div class="field"><label>برچسب ناموجود</label><input class="input" name="torob_stock_status_outstock" value="${esc(s.torob_stock_status_outstock || '')}"></div>
+          </div>
+          <div class="field"><label>فعال‌سازی فید ترب</label>
+            <select class="input" name="torob_feed_enabled">
+              <option value="0" ${String(s.torob_feed_enabled) !== '1' ? 'selected' : ''}>غیرفعال</option>
+              <option value="1" ${String(s.torob_feed_enabled) === '1' ? 'selected' : ''}>فعال</option>
+            </select>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-300)">آدرس فید پس از استقرار روی هاست: <code dir="ltr">${apiBase}/api/v1/feeds/torob.xml</code> — این URL در پنل فروشندگان ترب ثبت می‌شود. فرمت فیلدها باید پیش از ثبت نهایی با مستندات پنل ترب تطبیق داده شود.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>💳 درگاه پرداخت</h3></div>
+          <div class="field"><label>درگاه پیش‌فرض</label>
+            <select class="input" name="payment_default_gateway">
+              <option value="sandbox" ${s.payment_default_gateway === 'sandbox' ? 'selected' : ''}>آزمایشی (Sandbox)</option>
+              <option value="zarinpal" ${s.payment_default_gateway === 'zarinpal' ? 'selected' : ''}>زرین‌پال</option>
+            </select>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-300)">مرچنت‌کد زرین‌پال فقط در بخش «کلیدهای محرمانه» زیر ذخیره می‌شود و هرگز در پاسخ API یا لاگ‌ها نمایش داده نمی‌شود.</p>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary btn-lg" type="submit">ذخیره همه تنظیمات</button></div>
+      </form>
+
+      <div class="panel" style="margin-top:20px" id="secrets">
+        <div class="panel-head"><h3>🔐 کلیدهای محرمانه</h3></div>
+        <div class="field"><label>مرچنت‌کد زرین‌پال</label>
+          <input class="input" id="merchantInput" dir="ltr" type="password" placeholder="فقط نوشتن — مقدار قبلی قابل خواندن نیست">
+        </div>
+        <button class="btn btn-soft" id="saveSecrets">ذخیره کلیدها</button>
+      </div>
+
+      <div class="panel" style="margin-top:20px" id="recovery">
+        <div class="panel-head"><h3>🔑 کدهای بازیابی اضطراری</h3><span id="remainingBadge"></span></div>
+        <p style="font-size:13.5px;color:var(--ink-500)">سه کد ۷رقمی، تک‌مصرف و هش‌شده در دیتابیس. بازتولید، همه کدهای قبلی را باطل می‌کند و کدهای جدید فقط یک‌بار نمایش داده می‌شوند.</p>
+        <button class="btn btn-danger" id="regenBtn">تولید کدهای جدید (باطل‌کردن قبلی‌ها)</button>
+        <div id="codesBox" class="otp-codes" style="margin-top:16px"></div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><h3>🤖 هوش مصنوعی</h3><span id="aiBadge"></span></div>
+        <p style="font-size:13.5px;color:var(--ink-500)">ارائه‌دهنده سازگار با OpenAI/GLM — کلید فقط از فایل .env سمت سرور تنظیم می‌شود (AI_API_BASE، AI_API_KEY، AI_MODEL). تا تنظیم نشود، قابلیت‌های AI در پنل به‌صورت غیرفعال با پیام شفاف نمایش داده می‌شوند.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-soft" id="aiDesc">تولید توضیح محصول</button>
+          <button class="btn btn-soft" id="aiSeo">پیشنهاد SEO</button>
+          <button class="btn btn-soft" id="aiCat">پیشنهاد دسته‌بندی</button>
+        </div>
+        <pre id="aiOut" style="background:var(--lilac-50);border-radius:12px;padding:14px;margin-top:12px;font-family:inherit;white-space:pre-wrap;display:none;font-size:13.5px"></pre>
+      </div>
+    `;
+
+    // ذخیره تنظیمات
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const payload = {};
+      ['site_title','site_tagline','manager_name','contact_phone','contact_whatsapp','contact_instagram','contact_bale','contact_hours','shipping_scope','low_stock_threshold','torob_city','torob_stock_status_instock','torob_stock_status_outstock','torob_feed_enabled','payment_default_gateway'].forEach((k) => payload[k] = f[k] ? f[k].value : '');
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/settings', { method: 'POST', headers: headers(), body: JSON.stringify({ settings: payload }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+          toast('تنظیمات ذخیره شد ✓');
+        } else toast('ذخیره نمایشی');
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // کلیدهای محرمانه
+    document.getElementById('saveSecrets').addEventListener('click', async () => {
+      const v = document.getElementById('merchantInput').value.trim();
+      if (!v) return toast('مقداری وارد کنید.', 'err');
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/secrets', { method: 'POST', headers: headers(), body: JSON.stringify({ secrets: { payment_zarinpal_merchant: v } }) });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+        }
+        document.getElementById('merchantInput').value = '';
+        toast('کلید ذخیره شد ✓');
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // کدهای بازیابی
+    async function refreshRemaining() {
+      if (!apiBase) { document.getElementById('remainingBadge').innerHTML = '<span class="badge badge-warn">نمایشی</span>'; return; }
+      try {
+        const j = await (await fetch(apiBase + '/api/v1/admin/auth/recovery-codes/status', { headers: headers() })).json();
+        if (j.ok) document.getElementById('remainingBadge').innerHTML = '<span class="badge badge-ok">کد باقی‌مانده: ' + j.data.remaining + '</span>';
+      } catch {}
+    }
+    refreshRemaining();
+
+    document.getElementById('regenBtn').addEventListener('click', async () => {
+      if (!confirm('همه کدهای قبلی باطل می‌شوند و سه کد جدید تولید می‌شود. ادامه؟')) return;
+      try {
+        if (apiBase) {
+          const res = await fetch(apiBase + '/api/v1/admin/auth/recovery-codes', { method: 'POST', headers: headers() });
+          const json = await res.json(); if (!json.ok) throw new Error(json.error);
+          document.getElementById('codesBox').innerHTML = json.data.codes.map((c) => `<div class="otp-code" dir="ltr">${c}</div>`).join('');
+          toast('کدهای جدید تولید شد — همین یک‌بار نمایش داده می‌شوند؛ فوراً ذخیره کنید!');
+          refreshRemaining();
+        } else {
+          const demo = [String(Math.floor(1000000 + Math.random() * 8999999)), String(Math.floor(1000000 + Math.random() * 8999999)), String(Math.floor(1000000 + Math.random() * 8999999))];
+          document.getElementById('codesBox').innerHTML = demo.map((c) => `<div class="otp-code" dir="ltr">${c}</div>`).join('');
+          toast('نمایش سه کد نمایشی');
+        }
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // هوش مصنوعی
+    async function checkAI() {
+      if (!apiBase) { document.getElementById('aiBadge').innerHTML = '<span class="badge badge-warn">غیرفعال (نمایشی)</span>'; return; }
+      try {
+        const j = await (await fetch(apiBase + '/api/v1/admin/ai/status', { headers: headers() })).json();
+        if (j.ok) document.getElementById('aiBadge').innerHTML = j.data.ai_ready
+          ? '<span class="badge badge-ok">آماده</span>' : '<span class="badge badge-warn">غیرفعال — کلید تنظیم نشده</span>';
+      } catch {}
+    }
+    checkAI();
+    async function runAI(action, input) {
+      const out = document.getElementById('aiOut');
+      out.style.display = 'block';
+      out.textContent = 'در حال اجرا…';
+      if (!apiBase) {
+        out.textContent = '(نمایشی) در حالت اتصال واقعی، نتیجه از سرویس هوش مصنوعی برمی‌گردد.\nنمونه: «رژ لب مات فلورمار با بافت کرمی و ماندگاری بالا، انتخابی روزمره برای لب‌های زیباست…»';
+        return;
+      }
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/ai/' + action, { method: 'POST', headers: headers(), body: JSON.stringify({ input }) });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        out.textContent = json.data.text;
+      } catch (err) { out.textContent = 'خطا: ' + err.message; }
+    }
+    document.getElementById('aiDesc').addEventListener('click', () => runAI('product-description', { name: 'رژ لب مات فلورمار', features: ['بافت کرمی', 'ماندگاری بالا'] }));
+    document.getElementById('aiSeo').addEventListener('click', () => runAI('seo-suggest', { name: 'سرم ویتامین C روشن‌کننده پوست' }));
+    document.getElementById('aiCat').addEventListener('click', () => runAI('category-suggest', { name: 'بادی اسپلش وانیلی' }));
+  }
+  load();
+</script>
