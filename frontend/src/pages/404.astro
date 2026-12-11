@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import { u } from '../lib/config';
+---
+
+<BaseLayout title="صفحه یافت نشد" description="صفحه مورد نظر در شاپ نیلیا یافت نشد" canonical="/404" noindex>
+  <div class="container section" style="text-align:center;min-height:60vh;display:flex;flex-direction:column;justify-content:center;align-items:center">
+    <p style="font-size:64px;margin:0">🌸</p>
+    <h1 style="font-size:clamp(2rem,8vw,3.4rem)">۴۰۴</h1>
+    <p style="color:var(--ink-500);font-size:16px">صفحه‌ای که دنبال آن بودید پیدا نشد؛ شاید آدرس تغییر کرده باشد.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <a class="btn btn-primary" href={u('/')}>صفحه اصلی</a>
+      <a class="btn btn-outline" href={u('/shop')}>فروشگاه</a>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>

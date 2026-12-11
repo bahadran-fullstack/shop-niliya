@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { u } from '../lib/config';
+---
+
+<BaseLayout title="پیگیری سفارش" description="پیگیری وضعیت سفارش با کد سفارش در شاپ نیلیا" canonical="/track">
+  <Header />
+  <div class="container section" style="max-width:720px">
+    <Breadcrumbs items={[{ label: 'پیگیری سفارش' }]} />
+    <h1>پیگیری سفارش</h1>
+    <p style="color:var(--ink-500)">کد سفارش (مانند NIL-XXXXXX) را وارد کنید. اگر بک‌اند متصل باشد، وضعیت واقعی از سرور خوانده می‌شود.</p>
+
+    <div class="page-card">
+      <div class="field">
+        <label for="trackCode">کد سفارش</label>
+        <input class="input" id="trackCode" dir="ltr" placeholder="NIL-…" />
+      </div>
+      <button class="btn btn-primary" id="trackBtn" style="width:100%">جست‌وجوی سفارش</button>
+      <div id="trackResult" style="margin-top:20px"></div>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  document.getElementById('trackBtn').addEventListener('click', async () => {
+    const code = document.getElementById('trackCode').value.trim().toUpperCase();
+    const out = document.getElementById('trackResult');
+    if (!code) { out.innerHTML = '<div class="alert alert-danger">کد سفارش را وارد کنید.</div>'; return; }
+
+    out.innerHTML = '<div class="alert alert-info">در حال جست‌وجو…</div>';
+
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/orders/track/' + encodeURIComponent(code));
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'سفارش یافت نشد.');
+        const o = json.data;
+        const statusLabels = { pending_payment: 'در انتظار پرداخت', paid: 'پرداخت شده', processing: 'در حال پردازش', shipped: 'ارسال شده', delivered: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوع شده' };
+        out.innerHTML = `
+          <h3>سفارش ${o.order_code}</h3>
+          <p>وضعیت: <span class="badge badge-info">${statusLabels[o.status] || o.status}</span>
+          ${o.tracking_code ? ' · کد رهگیری: <strong dir="ltr">' + o.tracking_code + '</strong>' : ''}</p>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>محصول</th><th>تعداد</th><th>مبلغ</th></tr></thead>
+            <tbody>${o.items.map((it) => `<tr><td>${it.product_name}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
+          </table></div>`;
+        return;
+      } catch (err) {
+        out.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+        return;
+      }
+    }
+
+    // حالت نمایشی — سفارش نمایشی آخر یا پیام راهنما
+    const last = localStorage.getItem('niliya_last_order');
+    const demo = last ? JSON.parse(last) : null;
+    if (demo && demo.order_code.toUpperCase() === code) {
+      out.innerHTML = `<div class="alert alert-ok">
+        سفارش نمایشی <strong dir="ltr">${demo.order_code}</strong> یافت شد — وضعیت: «در حال پردازش (نمایشی)».<br>
+        پس از اتصال بک‌اند، وضعیت واقعی از دیتابیس خوانده می‌شود.
+      </div>`;
+    } else {
+      out.innerHTML = '<div class="alert alert-danger">سفارشی با این کد یافت نشد. در حالت نمایشی فقط آخرین سفارش نمایشی همین مرورگر قابل پیگیری است.</div>';
+    }
+  });
+</script>

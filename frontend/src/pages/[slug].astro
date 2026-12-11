@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import store from '../data/demo/store.json';
+import { u } from '../lib/config';
+
+export function getStaticPaths() {
+  return Object.entries(store.pages).map(([slug, page]) => ({ params: { slug }, props: { slug, page } }));
+}
+const { slug, page } = Astro.props;
+const contact = slug === 'contact';
+---
+
+<BaseLayout title={page.title} description={page.title + ' — شاپ نیلیا'} canonical={`/${slug}`}>
+  <Header active={`/${slug}`} />
+  <div class="container section" style="max-width:840px">
+    <Breadcrumbs items={[{ label: page.title }]} />
+    <div class="page-card prose">
+      <h1>{page.title}</h1>
+      <set:html set:html={page.html} />
+
+      {contact && (
+        <div class="perks" style="margin-top:24px">
+          <a class="perk" href="https://wa.me/989050870367" target="_blank" rel="noopener" style="color:var(--ok)">
+            <span class="emoji">💬</span><strong>واتساپ</strong><p dir="ltr">09050870367</p>
+          </a>
+          <a class="perk" href="https://instagram.com/shopniliya" target="_blank" rel="noopener" style="color:var(--pink-600)">
+            <span class="emoji">📸</span><strong>اینستاگرام</strong><p dir="ltr">shopniliya@</p>
+          </a>
+          <a class="perk" href="https://ble.ir/shopniliya" target="_blank" rel="noopener" style="color:var(--info)">
+            <span class="emoji">🕊</span><strong>بله</strong><p>کانال رسمی فروشگاه</p>
+          </a>
+          <a class="perk" href="tel:+989050870367" style="color:var(--lilac-700)">
+            <span class="emoji">📞</span><strong>تماس تلفنی</strong><p dir="ltr">09050870367</p>
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>

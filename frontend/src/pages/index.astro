@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import ProductCard from '../components/ProductCard.astro';
+import store from '../data/demo/store.json';
+import u, { img } from '../lib/config';
+
+const products = store.products as any[];
+const categories = store.categories;
+const brands = store.brands;
+const banners = store.banners;
+
+const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 8);
+const newest = [...products].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4);
+const discounted = products.filter((p) => p.sale_price && p.sale_price < p.price).slice(0, 4);
+const featured = products.filter((p) => p.is_featured && !discounted.includes(p)).slice(0, 4);
+---
+
+<BaseLayout title="شاپ نیلیا | فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی" description="خرید آنلاین محصولات آرایشی و بهداشتی با برندهای معتبر Flormar و Golden Rose — ارسال به تمام نقاط ایران، پشتیبانی واتساپ." canonical="/" ogImage="images/logo/og-image.png">
+  <Header active="/" />
+
+  <!-- بنر اصلی -->
+  <section class="hero container anim-in" aria-label="پیشنهادهای ویژه">
+    <div class="hero-slider" id="heroSlider">
+      {banners.map((b, i) => (
+        <div class:list={['hero-slide', i === 0 && 'active']}>
+          <img src={img(b.image)} alt={b.title} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="1600" height="600" />
+          <div class="hero-caption">
+            <h3>{b.title}</h3>
+            <p>{b.subtitle}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="hero-dots" id="heroDots" role="tablist" aria-label="انتخاب بنر">
+      {banners.map((b, i) => <button class={i === 0 ? 'active' : ''} aria-label={`بنر ${i + 1}`}></button>)}
+    </div>
+  </section>
+
+  <!-- دسته‌بندی‌های محبوب -->
+  <section class="section container" aria-labelledby="cats-title">
+    <SectionTitle title="دسته‌بندی‌های محبوب" link={u('/shop')} />
+    <h2 id="cats-title" class="sr-only" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
+    <div class="cat-grid">
+      {categories.map((c) => (
+        <a class="cat-card" href={u(`/category/${c.slug}`)}>
+          <span class="emoji">{c.icon}</span>
+          <span>{c.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- پرفروش‌ترین‌ها -->
+  <section class="section container" style="padding-top:0" aria-label="محصولات پرفروش">
+    <SectionTitle title="پرفروش‌های نیلیا" link={u('/shop?sort=bestsell')} />
+    <div class="product-grid">
+      {bestsellers.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+    </div>
+  </section>
+
+  <!-- پیشنهادهای ویژه (تخفیف‌دار) -->
+  <section class="section container special-band" aria-label="پیشنهادهای ویژه">
+    <SectionTitle title="پیشنهادهای ویژه ✦" link={u('/shop')} />
+    <div class="product-grid">
+      {discounted.map((p) => <ProductCard product={p} />)}
+    </div>
+    <p style="font-size:13px;color:var(--ink-500);margin:14px 0 0">
+      🛈 محصولات این بخش به‌صورت نمایشی قیمت‌گذاری شده‌اند؛ قیمت واقعی پس از تأیید مدیر در پنل ثبت می‌شود.
+    </p>
+  </section>
+
+  <!-- جدیدترین محصولات -->
+  <section class="section container" aria-label="جدیدترین محصولات">
+    <SectionTitle title="تازه‌های نیلیا" link={u('/shop?sort=newest')} />
+    <div class="product-grid">
+      {newest.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+
+  <!-- برندهای منتخب -->
+  <section class="section container" aria-label="برندهای منتخب">
+    <SectionTitle title="برندهای منتخب" />
+    <div class="brand-strip">
+      {brands.map((b) => (
+        <a class="brand-chip" href={u(`/shop?brand=${b.slug}`)}>{b.name}</a>
+      ))}
+      <span class="brand-chip" style="color:var(--ink-300)">برندهای معتبر دیگر — به‌زودی</span>
+    </div>
+  </section>
+
+  <!-- مزایای خرید -->
+  <section class="section container" aria-label="مزایای خرید از شاپ نیلیا">
+    <div class="perks">
+      <div class="perk"><span class="emoji">🚚</span><strong>ارسال سراسری</strong><p>به تمام نقاط ایران با پست پیشتاز و تیپاکس</p></div>
+      <div class="perk"><span class="emoji">✅</span><strong>اصالت کالا</strong><p>تأمین از تأمین‌کنندگان معتبر برندها</p></div>
+      <div class="perk"><span class="emoji">💬</span><strong>مشاوره خرید</strong><p>واتساپ ۰۹۰۵۰۸۷۰۳۶۷ هر روز ۹ تا ۲۱</p></div>
+      <div class="perk"><span class="emoji">🔄</span><strong>مرجوعی آسان</strong><p>کالای بازنشده تا ۷ روز قابل بازگشت</p></div>
+    </div>
+  </section>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  // اسلایدر ظریف بنر
+  const slides = [...document.querySelectorAll<HTMLElement>('.hero-slide')];
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('#heroDots button')];
+  let idx = 0;
+  let timer: ReturnType<typeof setInterval>;
+  function show(i: number) {
+    idx = i % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    dots.forEach((d, k) => d.classList.toggle('active', k === idx));
+  }
+  function auto() { timer = setInterval(() => show(idx + 1), 6000); }
+  dots.forEach((d, i) => d.addEventListener('click', () => { clearInterval(timer); show(i); auto(); }));
+  if (slides.length > 1) auto();
+</script>

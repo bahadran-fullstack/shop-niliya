@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { u } from '../lib/config';
+---
+
+<BaseLayout title="سبد خرید" description="سبد خرید شاپ نیلیا" canonical="/cart" noindex>
+  <Header />
+  <div class="container section">
+    <Breadcrumbs items={[{ label: 'سبد خرید' }]} />
+    <h1>سبد خرید</h1>
+
+    <div id="cartRoot">
+      <div class="demo-note" style="margin-bottom:18px">
+        🛈 سبد خرید در مرورگر شما (localStorage) نگه داشته می‌شود. پس از اتصال به بک‌اند روی هاست واقعی، قیمت‌ها به‌صورت خودکار از سرور اعتبارسنجی می‌شوند.
+      </div>
+      <div class="cart-layout">
+        <div id="cartItems"></div>
+        <aside class="summary-card">
+          <h3 style="margin-bottom:12px">خلاصه سفارش</h3>
+          <div class="summary-row"><span>تعداد اقلام</span><strong id="sumCount">—</strong></div>
+          <div class="summary-row"><span>جمع کالاها</span><strong id="sumSubtotal">—</strong></div>
+          <div class="summary-row"><span>هزینه ارسال</span><span class="free">پس از ثبت نشانی و تأیید مدیر</span></div>
+          <div class="summary-row total"><span>مبلغ قابل پرداخت (بدون ارسال)</span><strong id="sumTotal">—</strong></div>
+          <a class="btn btn-primary btn-lg" id="goCheckout" href={u('/checkout')} style="width:100%;margin-top:14px">ادامه تسویه حساب</a>
+          <a class="btn btn-outline" href={u('/shop')} style="width:100%;margin-top:10px">ادامه خرید</a>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { cart, setQty, removeLine, onCartChange, cartSubtotal, cartCount } from '../lib/cart';
+  import { u, img } from '../lib/config';
+  import { price, faNum } from '../lib/format';
+
+  const itemsEl = document.getElementById('cartItems') as HTMLElement;
+  const base = document.documentElement.getAttribute('data-base') || '';
+
+  function money(v: number) { return price(v); }
+
+  function render() {
+    const lines = cart();
+    if (lines.length === 0) {
+      itemsEl.innerHTML = `
+        <div style="text-align:center;padding:70px 0;color:var(--ink-300)">
+          <p style="font-size:52px">🛍</p>
+          <h3>سبد شما خالی است</h3>
+          <a class="btn btn-primary" href="${base}/shop">رفتن به فروشگاه</a>
+        </div>`;
+      document.getElementById('goCheckout').style.display = 'none';
+    } else {
+      itemsEl.innerHTML = lines.map((l, i) => `
+        <div class="cart-item" style="margin-bottom:12px">
+          <img src="${l.thumb.startsWith('images/') ? base + '/' + l.thumb : l.thumb}" alt="${l.name}" loading="lazy">
+          <div>
+            <a href="${base}/product/${l.slug}" style="font-weight:600;color:var(--ink-900);font-size:14px">${l.name}</a>
+            ${l.variant_name ? `<div style="font-size:12.5px;color:var(--ink-500)">رنگ: ${l.variant_name}</div>` : ''}
+            <div class="product-price" style="margin-top:4px">
+              <span class="price-final">${money(l.unit_price)}</span><span class="price-unit">تومان</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div class="qty-stepper">
+              <button data-act="minus" data-i="${i}">−</button>
+              <input value="${l.qty}" data-act="qty" data-i="${i}" inputmode="numeric">
+              <button data-act="plus" data-i="${i}">+</button>
+            </div>
+            <button class="btn btn-sm btn-outline" data-act="del" data-i="${i}" style="color:var(--danger)">حذف</button>
+          </div>
+        </div>`).join('');
+      document.getElementById('goCheckout').style.display = '';
+    }
+    document.getElementById('sumCount').textContent = faNum(cartCount());
+    document.getElementById('sumSubtotal').textContent = money(cartSubtotal()) + ' تومان';
+    document.getElementById('sumTotal').textContent = money(cartSubtotal()) + ' تومان';
+    bind();
+  }
+
+  function bind() {
+    itemsEl.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        const t = e.currentTarget as HTMLElement;
+        const i = Number(t.dataset.i);
+        const lines = cart();
+        const l = lines[i];
+        if (!l) return;
+        if (t.dataset.act === 'plus') setQty(l.product_id, l.variant_id ?? null, l.qty + 1);
+        if (t.dataset.act === 'minus') setQty(l.product_id, l.variant_id ?? null, l.qty - 1);
+        if (t.dataset.act === 'del') removeLine(l.product_id, l.variant_id ?? null);
+      });
+    });
+    itemsEl.querySelectorAll('input[data-act="qty"]').forEach((inp) => {
+      inp.addEventListener('change', (e) => {
+        const t = e.target as HTMLInputElement;
+        const l = cart()[Number(t.dataset.i)];
+        if (l) setQty(l.product_id, l.variant_id ?? null, Number(t.value) || 1);
+      });
+    });
+  }
+
+  onCartChange(render);
+  render();
+</script>

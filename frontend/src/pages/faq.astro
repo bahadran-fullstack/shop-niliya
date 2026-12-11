@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import store from '../data/demo/store.json';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: store.faqs.map((f) => ({
+    '@type': 'Question', name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout title="سؤالات متداول" description="پاسخ پرسش‌های رایج درباره خرید، ارسال و مرجوعی در شاپ نیلیا" canonical="/faq" jsonLd={[faqSchema]}>
+  <Header active="/faq" />
+  <div class="container section" style="max-width:840px">
+    <Breadcrumbs items={[{ label: 'سؤالات متداول' }]} />
+    <h1>سؤالات متداول</h1>
+    <p style="color:var(--ink-500)">اگر پاسخ سؤالتان اینجا نبود، از طریق واتساپ ۰۹۰۵۰۸۷۰۳۶۷ بپرسید.</p>
+    <div>
+      {store.faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>

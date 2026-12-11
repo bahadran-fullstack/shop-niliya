@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import store from '../../data/demo/store.json';
+import { u, img } from '../../lib/config';
+
+export function getStaticPaths() {
+  return store.blog.map((b) => ({ params: { slug: b.slug }, props: { post: b } }));
+}
+const { post } = Astro.props;
+const others = store.blog.filter((b) => b.slug !== post.slug).slice(0, 2);
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.title,
+  image: [img(post.cover)],
+  author: { '@type': 'Organization', name: 'شاپ نیلیا' },
+  publisher: { '@type': 'Organization', name: 'شاپ نیلیا' },
+};
+---
+
+<BaseLayout title={post.title} description={post.excerpt} canonical={`/blog/${post.slug}`} ogImage={post.cover} jsonLd={[articleSchema]}>
+  <Header active="/blog" />
+  <div class="container section" style="max-width:840px">
+    <Breadcrumbs items={[{ label: 'وبلاگ', href: '/blog' }, { label: post.title }]} />
+    <div class="page-card prose">
+      <span class="badge badge-new">{post.category}</span>
+      <h1 style="margin-top:10px">{post.title}</h1>
+      <p style="font-size:13px;color:var(--ink-300)">{post.date} · تیم نیلیا</p>
+      <img src={img(post.cover)} alt={post.title} width="800" height="1000" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;margin-bottom:20px" />
+      <set:html set:html={post.html} />
+    </div>
+
+    {others.length > 0 && (
+      <section class="section" style="padding-bottom:0">
+        <h2>مقالات مرتبط</h2>
+        <div class="product-grid">
+          {others.map((b) => (
+            <article class="product-card">
+              <a class="product-media" href={u(`/blog/${b.slug}`)}>
+                <img src={img(b.cover)} alt={b.title} loading="lazy" width="400" height="500" />
+              </a>
+              <div class="product-body">
+                <p class="product-title"><a href={u(`/blog/${b.slug}`)}>{b.title}</a></p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+  <Footer />
+</BaseLayout>

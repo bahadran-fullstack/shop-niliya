@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import store from '../../data/demo/store.json';
+import { u } from '../../lib/config';
+import { categoryName } from '../../lib/format';
+
+export function getStaticPaths() {
+  return store.categories.map((c) => ({ params: { slug: c.slug }, props: { category: c } }));
+}
+
+const { category } = Astro.props;
+const products = store.products.filter((p) => p.category === category.slug);
+const brandsInCat = [...new Set(products.map((p) => p.brand))];
+const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
+---
+
+<BaseLayout title={category.name} description={`${category.name} — ${category.description} | خرید آنلاین در شاپ نیلیا با ارسال سراسری.`} canonical={`/category/${category.slug}`}>
+  <Header active="/shop" />
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'فروشگاه', href: '/shop' }, { label: category.name }]} />
+    <h1>{category.icon} {category.name}</h1>
+    <p style="color:var(--ink-500)">{category.description}</p>
+
+    <div class="shop-layout">
+      <aside class="filters-card">
+        <div class="filter-group">
+          <h4>فیلتر برند</h4>
+          {brandNames.map((b) => (
+            <label class="filter-check"><input type="checkbox" class="f-brand" value={b.slug} /> {b.name}</label>
+          ))}
+        </div>
+        <div class="filter-group">
+          <h4>محدوده قیمت (تومان)</h4>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="fMin" type="number" placeholder="از" inputmode="numeric" style="font-size:13px" />
+            <input class="input" id="fMax" type="number" placeholder="تا" inputmode="numeric" style="font-size:13px" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>موجودی</h4>
+          <label class="filter-check"><input type="checkbox" id="fStock" /> فقط کالاهای موجود</label>
+        </div>
+        <div class="filter-group">
+          <h4>جست‌وجوی درون دسته</h4>
+          <input class="input" id="fSearch" type="search" placeholder="نام محصول…" style="font-size:13px" />
+        </div>
+        <button class="btn btn-soft" id="fReset" style="width:100%">حذف فیلترها</button>
+      </aside>
+
+      <section aria-label={`محصولات ${category.name}`}>
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm" id="filterToggle" style="display:none">⚙ فیلترها</button>
+          <span id="resultCount" style="font-size:13px;color:var(--ink-500)"></span>
+          <select class="input" id="sortSel" style="width:auto;font-size:13.5px" aria-label="مرتب‌سازی">
+            <option value="newest">جدیدترین</option>
+            <option value="cheap">ارزان‌ترین</option>
+            <option value="expensive">گران‌ترین</option>
+            <option value="popular">محبوب‌ترین</option>
+          </select>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <div id="emptyState" style="display:none;text-align:center;padding:60px 0;color:var(--ink-300)">
+          <p style="font-size:44px">🔍</p><p>محصولی با این فیلترها پیدا نشد.</p>
+        </div>
+        <div style="text-align:center;margin-top:24px">
+          <button class="btn btn-outline" id="loadMore">نمایش محصولات بیشتر</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ products, base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+  const grid = document.getElementById('productGrid');
+  const pageSize = 8;
+  let visible = pageSize;
+  let current = products.slice();
+
+  function money(v) {
+    return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+
+  function readFilters() {
+    return {
+      brands: [...document.querySelectorAll('.f-brand:checked')].map((i) => i.value),
+      min: Number(document.getElementById('fMin').value) || 0,
+      max: Number(document.getElementById('fMax').value) || Infinity,
+      inStock: document.getElementById('fStock').checked,
+      q: (document.getElementById('fSearch').value || '').trim(),
+    };
+  }
+
+  function apply() {
+    const f = readFilters();
+    const sort = document.getElementById('sortSel').value;
+    current = products.filter((p) => {
+      const final = p.sale_price && p.sale_price > 0 ? p.sale_price : p.price;
+      if (f.brands.length && !f.brands.includes(p.brand)) return false;
+      if (final < f.min || final > f.max) return false;
+      if (f.inStock && p.stock_status === 'out_of_stock') return false;
+      if (f.q && !p.name.includes(f.q)) return false;
+      return true;
+    });
+    current.sort((a, b) => {
+      const fa = a.sale_price && a.sale_price > 0 ? a.sale_price : a.price;
+      const fb = b.sale_price && b.sale_price > 0 ? b.sale_price : b.price;
+      if (sort === 'cheap') return fa - fb;
+      if (sort === 'expensive') return fb - fa;
+      if (sort === 'popular') return (b.rating?.count || 0) - (a.rating?.count || 0);
+      return (b.created_at || '').localeCompare(a.created_at || '');
+    });
+    visible = pageSize;
+    render();
+  }
+
+  function render() {
+    const slice = current.slice(0, visible);
+    grid.innerHTML = slice.map(cardHTML).join('');
+    document.getElementById('resultCount').textContent = 'نمایش ' + slice.length + ' از ' + current.length + ' محصول';
+    document.getElementById('emptyState').style.display = current.length === 0 ? 'block' : 'none';
+    document.getElementById('loadMore').style.display = current.length > visible ? '' : 'none';
+    bindAdd();
+  }
+
+  function cardHTML(p) {
+    const final = p.sale_price && p.sale_price > 0 ? p.sale_price : p.price;
+    const off = p.sale_price && p.sale_price > 0 && p.sale_price < p.price ? Math.round(100 - (p.sale_price / p.price) * 100) : 0;
+    const imgPath = p.thumb.startsWith('images/') ? base + '/' + p.thumb : p.thumb;
+    return `
+    <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}">
+      <a class="product-media" href="${base}/product/${p.slug}">
+        <img src="${imgPath}" alt="${p.name} — شاپ نیلیا" loading="lazy" width="400" height="500">
+        <div class="product-badges">
+          ${off ? `<span class="badge badge-discount">${off}٪ تخفیف</span>` : ''}
+          ${p.is_demo ? '<span class="badge badge-demo">محصول نمایشی</span>' : ''}
+        </div>
+      </a>
+      <div class="product-body">
+        <p class="product-title"><a href="${base}/product/${p.slug}">${p.name}</a></p>
+        <div class="product-price">
+          <span class="price-final">${money(final)}</span>
+          <span class="price-unit">تومان</span>
+          ${off ? `<del class="price-old">${money(p.price)}</del>` : ''}
+        </div>
+        ${p.stock_status === 'out_of_stock' ? '<span class="badge badge-muted">ناموجود</span>' : ''}
+      </div>
+      <div class="product-actions">
+        ${p.stock_status === 'out_of_stock'
+          ? '<button class="btn btn-outline" disabled>ناموجود</button>'
+          : `<button class="btn btn-primary btn-add" data-product='${encodeURIComponent(JSON.stringify(p))}'>افزودن به سبد</button>`}
+      </div>
+    </article>`;
+  }
+
+  function bindAdd() {
+    grid.querySelectorAll('.btn-add').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = JSON.parse(decodeURIComponent(btn.dataset.product));
+        window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: p }));
+      });
+    });
+  }
+
+  ['change', 'input'].forEach((ev) => {
+    document.querySelectorAll('.f-brand, #fMin, #fMax, #fStock, #fSearch, #sortSel')
+      .forEach((el) => el.addEventListener(ev, apply));
+  });
+  document.getElementById('fReset').addEventListener('click', () => {
+    document.querySelectorAll('.f-brand').forEach((i) => (i.checked = false));
+    document.getElementById('fMin').value = '';
+    document.getElementById('fMax').value = '';
+    document.getElementById('fStock').checked = false;
+    document.getElementById('fSearch').value = '';
+    apply();
+  });
+  document.getElementById('loadMore').addEventListener('click', () => { visible += pageSize; render(); });
+  const toggle = document.getElementById('filterToggle');
+  if (window.innerWidth < 992) {
+    toggle.style.display = '';
+    toggle.addEventListener('click', () => document.getElementById('filters').classList.toggle('open'));
+  }
+  apply();
+</script>

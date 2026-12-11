@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import store from '../../data/demo/store.json';
+import { u, img } from '../../lib/config';
+import { price, faNum, discountPercent, brandName, categoryName } from '../../lib/format';
+import type { Product } from '../../lib/types';
+
+export function getStaticPaths() {
+  return store.products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product: p } = Astro.props;
+const brand = brandName(store.brands, p.brand);
+const cat = categoryName(store.categories, p.category);
+const catObj = store.categories.find((c) => c.slug === p.category);
+const off = discountPercent(p.price, p.sale_price);
+const finalPrice = p.sale_price && p.sale_price > 0 ? p.sale_price : p.price;
+const outOfStock = p.stock_status === 'out_of_stock';
+const related = (store.products as Product[]).filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 4);
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  image: [img(p.image)],
+  description: p.short_description,
+  sku: p.sku,
+  brand: { '@type': 'Brand', name: brand },
+  offers: {
+    '@type': 'Offer',
+    price: finalPrice,
+    priceCurrency: 'IRR',
+    availability: outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+  },
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'خانه', item: u('/') },
+    { '@type': 'ListItem', position: 2, name: cat, item: u(`/category/${p.category}`) },
+    { '@type': 'ListItem', position: 3, name: p.name },
+  ],
+};
+---
+
+<BaseLayout title={p.name} description={p.short_description || ''} canonical={`/product/${p.slug}`} ogImage={p.image} jsonLd={[productSchema, breadcrumbSchema]}>
+  <Header active="/shop" />
+  <div class="container">
+    <Breadcrumbs items={[{ label: 'فروشگاه', href: '/shop' }, { label: cat, href: `/category/${p.category}` }, { label: p.name }]} />
+
+    <div class="pdp">
+      <!-- گالری -->
+      <div class="pdp-gallery">
+        <div class="pdp-main-img">
+          <img id="pdpMain" src={img(p.image)} alt={p.name + ' — شاپ نیلیا'} width="800" height="1000" fetchpriority="high" />
+        </div>
+        <div class="pdp-thumbs">
+          <img src={img(p.thumb)} alt={`نمای اول ${p.name}`} class="active" width="72" height="72" />
+          <img src={img(p.image)} alt={`نمای دوم ${p.name}`} width="72" height="72" />
+        </div>
+      </div>
+
+      <!-- اطلاعات -->
+      <div class="pdp-info anim-in">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+          <span class="badge badge-info">{brand}</span>
+          {p.is_demo && <span class="badge badge-demo">محصول نمایشی — قیمت نمونه</span>}
+          {off > 0 && <span class="badge badge-discount">{faNum(off)}٪ تخفیف</span>}
+        </div>
+        <h1 style="margin-bottom:6px">{p.name}</h1>
+        <p style="color:var(--ink-500);font-size:14.5px">{p.short_description}</p>
+        {p.rating && p.rating.count > 0 && (
+          <p class="product-rating" style="font-size:14px">★ {faNum(p.rating.avg)} از ۵ <span style="color:var(--ink-300)">( {faNum(p.rating.count)} نظر نمایشی )</span></p>
+        )}
+
+        <div class="pdp-price">
+          <span class="final">{price(finalPrice)} <span style="font-size:14px;color:var(--ink-500)">تومان</span></span>
+          {off > 0 && <del class="old">{price(p.price)}</del>}
+        </div>
+
+        <!-- رنگ‌بندی / تنوع -->
+        {p.variants && p.variants.length > 0 && (
+          <div>
+            <h4 style="font-size:13.5px;color:var(--ink-500);margin-bottom:8px">انتخاب رنگ‌بندی:</h4>
+            <div class="variant-picker" id="variantPicker">
+              {p.variants.map((v, i) => (
+                <button class:list={['variant-chip', i === 0 && 'active']} data-variant={JSON.stringify(v)}>
+                  <span class="dot" style={`background:${v.hex || '#ddd'}`}></span>{v.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style="display:flex;gap:10px;align-items:center;margin-block:6px 16px">
+          <div class="qty-stepper" style="display:inline-flex">
+            <button type="button" id="qtyMinus">−</button>
+            <input id="qtyInput" type="number" value="1" min="1" max="20" inputmode="numeric" aria-label="تعداد" />
+            <button type="button" id="qtyPlus">+</button>
+          </div>
+          {outOfStock
+            ? <span class="badge badge-danger">ناموجود</span>
+            : <span class="badge badge-ok">✓ موجود — آماده ارسال</span>}
+        </div>
+
+        {outOfStock
+          ? <button class="btn btn-outline btn-lg" disabled style="width:100%">ناموجود</button>
+          : <button class="btn btn-primary btn-lg" id="addToCartBtn" style="width:100%">افزودن به سبد خرید</button>}
+
+        <p style="font-size:12.5px;color:var(--ink-300);margin-top:12px">
+          کد محصول: {p.sku} · ارسال به {store.site.shipping_scope} · مشاوره خرید:
+          <a href="https://wa.me/989050870367" target="_blank" rel="noopener" style="font-weight:600">واتساپ ۰۹۰۵۰۸۷۰۳۶۷</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- تب‌ها: توضیحات / مشخصات / نحوه استفاده / نظرات -->
+    <div class="pdp-tabs section" style="padding-bottom:0">
+      <div class="pdp-tab-list" role="tablist">
+        <button class="active" data-tab="desc">توضیحات کامل</button>
+        <button data-tab="specs">مشخصات فنی</button>
+        <button data-tab="usage">نحوه استفاده و هشدارها</button>
+        <button data-tab="reviews">نظرات مشتریان</button>
+      </div>
+
+      <div class="pdp-tab active" id="tab-desc"><div class="prose" set:html={p.description} /></div>
+
+      <div class="pdp-tab" id="tab-specs">
+        <table class="spec-table">
+          <tbody>
+            <tr><td>دسته‌بندی</td><td>{cat}</td></tr>
+            <tr><td>برند</td><td>{brand}</td></tr>
+            <tr><td>کد محصول (SKU)</td><td dir="ltr">{p.sku}</td></tr>
+            {(p.attributes || []).map((a) => <tr><td>{a.k}</td><td>{a.v}</td></tr>)}
+            <tr><td>وضعیت موجودی</td><td>{outOfStock ? 'ناموجود' : 'موجود'}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pdp-tab" id="tab-usage">
+        <div class="prose">
+          {p.usage_guide && <><h3>نحوه استفاده</h3><p>{p.usage_guide}</p></>}
+          {p.warnings && <><h3>هشدارها و نکات مصرف</h3><p>{p.warnings}</p></>}
+        </div>
+      </div>
+
+      <div class="pdp-tab" id="tab-reviews">
+        {(p.reviews && p.reviews.length > 0) ? (
+          p.reviews.map((r) => (
+            <div class="cart-item" style="margin-bottom:10px">
+              <div style="font-size:26px">💬</div>
+              <div>
+                <strong style="font-size:14px">{r.name}</strong>
+                <span class="product-rating">★ {faNum(r.rating)}</span>
+                <p style="font-size:13.5px;margin:4px 0 0">{r.comment}</p>
+              </div>
+              <span style="font-size:12px;color:var(--ink-300)">{r.date}</span>
+            </div>
+          ))
+        ) : (
+          <p style="color:var(--ink-500)">هنوز نظری ثبت نشده است؛ اولین نفر باشید! نظرات پس از تأیید مدیر نمایش داده می‌شوند.</p>
+        )}
+      </div>
+    </div>
+
+    <!-- محصولات مرتبط -->
+    {related.length > 0 && (
+      <section class="section" aria-label="محصولات مرتبط">
+        <h2>محصولات مرتبط</h2>
+        <div class="product-grid">
+          {related.map((r) => <ProductCard product={r} />)}
+        </div>
+      </section>
+    )}
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ product: { id: p.id, slug: p.slug, name: p.name, thumb: p.thumb, price: p.price, sale_price: p.sale_price, stock_status: p.stock_status }, variants: p.variants || [] }}>
+  let selectedVariant = variants.length ? variants[0] : null;
+  const picker = document.getElementById('variantPicker');
+  picker?.querySelectorAll('.variant-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      picker.querySelectorAll('.variant-chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedVariant = JSON.parse(chip.dataset.variant);
+    });
+  });
+
+  // شمارنده تعداد
+  const qtyInput = document.getElementById('qtyInput');
+  document.getElementById('qtyMinus').addEventListener('click', () => { qtyInput.value = Math.max(1, Number(qtyInput.value) - 1); });
+  document.getElementById('qtyPlus').addEventListener('click', () => { qtyInput.value = Math.min(20, Number(qtyInput.value) + 1); });
+
+  // افزودن به سبد با تنوع انتخابی
+  document.getElementById('addToCartBtn').addEventListener('click', () => {
+    const payload = { ...product };
+    if (selectedVariant) {
+      payload.id = product.id; // همان محصول؛ تنوع فقط برای نمایش
+    }
+    payload.variant_id = selectedVariant ? selectedVariant.id : null;
+    payload.variant_name = selectedVariant ? selectedVariant.name : null;
+    payload.qty = Number(qtyInput.value);
+    window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: payload }));
+  });
+
+  // گالری
+  const main = document.getElementById('pdpMain');
+  document.querySelectorAll('.pdp-thumbs img').forEach((t) => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.pdp-thumbs img').forEach((x) => x.classList.remove('active'));
+      t.classList.add('active');
+      main.src = t.src;
+    });
+  });
+
+  // تب‌ها
+  document.querySelectorAll('.pdp-tab-list button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pdp-tab-list button').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.pdp-tab').forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>

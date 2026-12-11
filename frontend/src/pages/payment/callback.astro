@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { u } from '../../lib/config';
+---
+
+<BaseLayout title="وضعیت پرداخت" description="نتیجه پرداخت سفارش در شاپ نیلیا" canonical="/payment/callback" noindex>
+  <Header />
+  <div class="container section" style="max-width:680px">
+    <div class="page-card" style="text-align:center" id="payResult">
+      <p style="font-size:52px;margin-bottom:10px" id="payIcon">⏳</p>
+      <h1 id="payTitle">در حال بررسی پرداخت…</h1>
+      <p id="payDetail" style="color:var(--ink-500)">لطفاً چند لحظه صبر کنید.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+        <a class="btn btn-primary" id="trackLink" href={u('/track')}>پیگیری سفارش</a>
+        <a class="btn btn-outline" href={u('/shop')}>بازگشت به فروشگاه</a>
+      </div>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  const params = new URLSearchParams(location.search);
+  const order = params.get('order') || '';
+  const status = params.get('status') || '';
+  const demo = params.get('demo') === '1';
+
+  function money(v) { return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+  if (status === 'success') {
+    document.getElementById('payIcon').textContent = demo ? '🎨' : '✅';
+    document.getElementById('payTitle').textContent = demo ? 'سفارش نمایشی ثبت شد' : 'پرداخت با موفقیت انجام شد';
+    document.getElementById('payDetail').innerHTML = demo
+      ? 'این سفارش در حالت نمایشی (GitHub Pages) ثبت شد و به سرور متصل نیست.<br>پس از انتقال به هاست واقعی، همین فرآیند سفارش واقعی + پرداخت آنلاین می‌شود.<br>کد سفارش نمایشی: <strong dir="ltr">' + order + '</strong>'
+      : 'کد سفارش: <strong dir="ltr">' + order + '</strong>' + (params.get('ref') ? ' · شناسه مرجع: <strong dir="ltr">' + params.get('ref') + '</strong>' : '');
+    if (demo) {
+      const cartEl = document.getElementById('cartBtn');
+      localStorage.removeItem('niliya_cart_v1');
+    }
+  } else if (status === 'failed') {
+    document.getElementById('payIcon').textContent = '❌';
+    document.getElementById('payTitle').textContent = 'پرداخت ناموفق بود';
+    document.getElementById('payDetail').textContent = 'مبلغی کسر نشده یا به‌صورت خودکار بازمی‌گردد. می‌توانید دوباره تلاش کنید.';
+  }
+
+  // استعلام وضعیت واقعی از سرور (اگر متصل باشد)
+  if (apiBase && order && status) {
+    fetch(apiBase + '/api/v1/payments/status?order=' + encodeURIComponent(order))
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.ok && j.data.order) {
+          const o = j.data.order;
+          if (o.payment_status === 'paid') {
+            document.getElementById('payIcon').textContent = '✅';
+            document.getElementById('payTitle').textContent = 'پرداخت تأیید شد';
+            document.getElementById('payDetail').innerHTML = 'کد سفارش: <strong dir="ltr">' + o.order_code + '</strong> · مبلغ: ' + money(o.total) + ' تومان';
+          }
+        }
+      })
+      .catch(() => {});
+  }
+</script>

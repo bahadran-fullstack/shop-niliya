@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { u } from '../lib/config';
+import store from '../data/demo/store.json';
+
+const provinces = [
+  'آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری',
+  'خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین',
+  'قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد',
+];
+const methods = store.shipping_methods;
+---
+
+<BaseLayout title="تسویه حساب" description="ثبت سفارش در شاپ نیلیا" canonical="/checkout" noindex>
+  <Header />
+  <div class="container section">
+    <Breadcrumbs items={[{ label: 'سبد خرید', href: '/cart' }, { label: 'تسویه حساب' }]} />
+    <h1>تسویه حساب</h1>
+
+    <div class="checkout-steps">
+      <span class="step-chip active">۱ · اطلاعات ارسال</span>
+      <span class="step-chip" id="stepPay">۲ · روش پرداخت</span>
+      <span class="step-chip">۳ · تأیید نهایی</span>
+    </div>
+
+    <div class="demo-note" style="margin-bottom:18px">
+      🛈 در حالت نمایشی (GitHub Pages) سفارش بدون اتصال به سرور ثبت می‌شود و «کد سفارش نمایشی» می‌گیرد.
+      پس از انتقال به هاست واقعی، فرم به API بک‌اند متصل شده و سفارش واقعی با پرداخت آنلاین ثبت می‌گردد.
+    </div>
+
+    <div class="cart-layout">
+      <form class="page-card" id="checkoutForm" novalidate>
+        <h3>اطلاعات مشتری</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="customer_name">نام و نام خانوادگی *</label>
+            <input class="input" id="customer_name" name="customer_name" required autocomplete="name" />
+            <div class="field-error" data-err="customer_name"></div>
+          </div>
+          <div class="field">
+            <label for="customer_mobile">شماره موبایل *</label>
+            <input class="input" id="customer_mobile" name="customer_mobile" required dir="ltr" inputmode="tel" placeholder="09…" autocomplete="tel" />
+            <div class="field-error" data-err="customer_mobile"></div>
+          </div>
+          <div class="field">
+            <label for="province">استان *</label>
+            <select class="input" id="province" name="province" required>
+              <option value="">انتخاب کنید…</option>
+              {provinces.map((p) => <option>{p}</option>)}
+            </select>
+            <div class="field-error" data-err="province"></div>
+          </div>
+          <div class="field">
+            <label for="city">شهر *</label>
+            <input class="input" id="city" name="city" required autocomplete="address-level2" />
+            <div class="field-error" data-err="city"></div>
+          </div>
+          <div class="field">
+            <label for="postal_code">کد پستی (۱۰ رقم)</label>
+            <input class="input" id="postal_code" name="postal_code" dir="ltr" inputmode="numeric" />
+            <div class="field-error" data-err="postal_code"></div>
+          </div>
+          <div class="field">
+            <label for="recipient_name">نام گیرنده (اگر غیر از خریدار است)</label>
+            <input class="input" id="recipient_name" name="recipient_name" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="address_line">نشانی کامل *</label>
+          <textarea class="input" id="address_line" name="address_line" required placeholder="خیابان، کوچه، پلاک، واحد…"></textarea>
+          <div class="field-error" data-err="address_line"></div>
+        </div>
+
+        <h3 style="margin-top:22px">روش ارسال</h3>
+        <div id="shipMethods">
+          {methods.map((m) => (
+            <label class="filter-check" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+              <input type="radio" name="shipping_method_id" value={m.id} style="accent-color:var(--lilac-600)" />
+              <span><strong>{m.name}</strong> — <span style="color:var(--ink-500)">{m.description}</span></span>
+            </label>
+          ))}
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <label for="note">توضیحات سفارش (اختیاری)</label>
+          <textarea class="input" id="note" name="note" style="min-height:80px"></textarea>
+        </div>
+
+        <h3 style="margin-top:22px">کد تخفیف</h3>
+        <div style="display:flex;gap:8px;max-width:320px">
+          <input class="input" id="coupon" dir="ltr" placeholder="مثال: NILIYA10" />
+          <button type="button" class="btn btn-soft" id="applyCoupon">اعمال</button>
+        </div>
+        <div class="field-error" id="couponMsg"></div>
+      </form>
+
+      <aside class="summary-card">
+        <h3 style="margin-bottom:12px">سفارش شما</h3>
+        <div id="checkoutItems" style="max-height:260px;overflow:auto"></div>
+        <div class="summary-row"><span>جمع کالاها</span><strong id="sumSubtotal">—</strong></div>
+        <div class="summary-row"><span>تخفیف کد</span><strong id="sumDiscount">۰ تومان</strong></div>
+        <div class="summary-row"><span>هزینه ارسال</span><span class="free" id="sumShip">پس از تأیید مدیر</span></div>
+        <div class="summary-row total"><span>مبلغ نهایی</span><strong id="sumTotal">—</strong></div>
+
+        <h4 style="margin-top:16px">روش پرداخت</h4>
+        <label class="filter-check" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px">
+          <input type="radio" name="payment_gateway" value="online" checked style="accent-color:var(--lilac-600)" />
+          <span>پرداخت آنلاین (درگاه بانکی)</span>
+        </label>
+        <button class="btn btn-primary btn-lg" id="submitOrder" style="width:100%;margin-top:16px">ثبت و پرداخت سفارش</button>
+        <p style="font-size:12px;color:var(--ink-300);margin-top:10px">با ثبت سفارش، قوانین و مقررات شاپ نیلیا را می‌پذیرید.</p>
+      </aside>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script define:vars={{ base: import.meta.env.BASE_URL.replace(/\/$/, ''), apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  // --- وضعیت سفارش سمت کلاینت ---
+  const KEY = 'niliya_cart_v1';
+  function getCart() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+  function money(v) {
+    return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  let discount = 0;
+  let appliedCoupon = null;
+
+  const coupons = [{ code: 'NILIYA10', type: 'percent', value: 10, min: 300000, max: 100000 }];
+
+  function renderItems() {
+    const items = getCart();
+    const wrap = document.getElementById('checkoutItems');
+    wrap.innerHTML = items.map((l) => `
+      <div style="display:flex;justify-content:space-between;gap:10px;padding-block:7px;font-size:13px;border-bottom:1px dashed var(--line-100)">
+        <span style="color:var(--ink-500)">${l.name}${l.variant_name ? ' — ' + l.variant_name : ''} × ${l.qty}</span>
+        <strong>${money(l.unit_price * l.qty)}</strong>
+      </div>`).join('') || '<p style="color:var(--ink-300);font-size:13px">سبد خالی است.</p>';
+    updateTotals();
+  }
+  function subtotal() { return getCart().reduce((s, l) => s + l.unit_price * l.qty, 0); }
+  function updateTotals() {
+    document.getElementById('sumSubtotal').textContent = money(subtotal()) + ' تومان';
+    document.getElementById('sumDiscount').textContent = money(discount) + ' تومان';
+    document.getElementById('sumTotal').textContent = money(subtotal() - discount) + ' تومان';
+  }
+
+  document.getElementById('applyCoupon').addEventListener('click', () => {
+    const code = document.getElementById('coupon').value.trim().toUpperCase();
+    const msg = document.getElementById('couponMsg');
+    const c = coupons.find((x) => x.code === code);
+    if (!c) { msg.textContent = 'کد تخفیف معتبر نیست.'; discount = 0; appliedCoupon = null; }
+    else if (subtotal() < c.min) { msg.textContent = 'مبلغ سفارش برای این کد کافی نیست (حداقل ' + money(c.min) + ' تومان).'; discount = 0; }
+    else {
+      discount = Math.min(Math.round(subtotal() * c.value / 100), c.max);
+      appliedCoupon = c.code;
+      msg.textContent = '';
+      msg.style.color = 'var(--ok)';
+      msg.textContent = 'کد تخفیف نمایشی اعمال شد ✓';
+    }
+    updateTotals();
+  });
+
+  // --- اعتبارسنجی سمت کلاینت + ارسال ---
+  function validate() {
+    const errs = {};
+    const val = (id) => document.getElementById(id).value.trim();
+    if (val('customer_name').length < 3) errs.customer_name = 'نام کامل را وارد کنید.';
+    if (!/^09\d{9}$/.test(val('customer_mobile'))) errs.customer_mobile = 'شماره موبایل باید با ۰۹ شروع شده و ۱۱ رقم باشد.';
+    if (!val('province')) errs.province = 'استان را انتخاب کنید.';
+    if (val('city').length < 2) errs.city = 'شهر را وارد کنید.';
+    if (val('address_line').length < 10) errs.address_line = 'نشانی کامل را وارد کنید.';
+    const pc = val('postal_code').replace(/\D/g, '');
+    if (pc && pc.length !== 10) errs.postal_code = 'کد پستی باید ۱۰ رقم باشد.';
+    document.querySelectorAll('.field-error').forEach((el) => (el.textContent = ''));
+    Object.entries(errs).forEach(([k, v]) => {
+      const el = document.querySelector('[data-err="' + k + '"]');
+      if (el) el.textContent = v;
+    });
+    return Object.keys(errs).length === 0;
+  }
+
+  document.getElementById('submitOrder').addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    if (getCart().length === 0) { alert('سبد خرید خالی است.'); return; }
+    const f = document.getElementById('checkoutForm');
+    const payload = {
+      customer_name: f.customer_name.value.trim(),
+      customer_mobile: f.customer_mobile.value.trim(),
+      province: f.province.value,
+      city: f.city.value.trim(),
+      postal_code: f.postal_code.value.trim(),
+      address_line: f.address_line.value.trim(),
+      recipient_name: f.recipient_name.value.trim() || null,
+      note: f.note.value.trim() || null,
+      coupon_code: appliedCoupon,
+      shipping_method_id: Number(f.shipping_method_id.value) || null,
+      items: getCart().map((l) => ({ product_id: l.product_id, variant_id: l.variant_id, qty: l.qty })),
+    };
+
+    const btn = document.getElementById('submitOrder');
+    btn.disabled = true;
+    btn.textContent = 'در حال ثبت سفارش…';
+
+    try {
+      if (apiBase) {
+        // حالت متصل: ثبت سفارش واقعی + انتقال به درگاه
+        const res = await fetch(apiBase + '/api/v1/orders', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'ثبت سفارش ناموفق بود.');
+        localStorage.setItem('niliya_last_order', JSON.stringify(json.data));
+        try {
+          const payRes = await fetch(apiBase + '/api/v1/payments/initiate', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_code: json.data.order_code, gateway: 'online' }),
+          });
+          const payJson = await payRes.json();
+          if (payJson.ok && payJson.data.redirect_url) { location.href = payJson.data.redirect_url; return; }
+        } catch (_) { /* بدون درگاه: صفحه وضعیت سفارش */ }
+        location.href = base + '/payment/callback?order=' + encodeURIComponent(json.data.order_code) + '&status=success';
+        return;
+      }
+      // حالت نمایشی
+      const demoOrder = {
+        order_code: 'NIL-DEMO-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+        total: subtotal() - discount,
+        demo: true,
+        placed_at: new Date().toISOString(),
+      };
+      localStorage.setItem('niliya_last_order', JSON.stringify(demoOrder));
+      location.href = base + '/payment/callback?order=' + encodeURIComponent(demoOrder.order_code) + '&status=success&demo=1';
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.textContent = 'ثبت و پرداخت سفارش';
+    }
+  });
+
+  renderItems();
+</script>
