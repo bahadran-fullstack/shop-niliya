@@ -1,0 +1,127 @@
+<?php
+/**
+ * Shop Niliya — Front Controller (docroot هاست: backend/public)
+ * همه درخواست‌ها از این فایل می‌گذرند؛ فایل‌های src و دیتابیس خارج از docroot هستند.
+ */
+
+declare(strict_types=1);
+
+use ShopNiliya\Core\Request;
+use ShopNiliya\Core\Response;
+use ShopNiliya\Core\Router;
+
+require dirname(__DIR__) . '/src/bootstrap.php';
+
+// اعتبارسنجی محیط — اگر دیتابیس تنظیم نشده باشد پیام واضح می‌دهیم
+try {
+    \ShopNiliya\Config\Config::load();
+} catch (\Throwable $e) {
+    Response::error('پیکربندی سرور ناقص است (.env).', 500);
+}
+
+$req    = new Request();
+$router = new Router();
+
+// ---------- عمومی ----------
+$router->get('/api/v1/health',                        [HealthController::class, 'handle']);
+$router->get('/api/v1/products',                      [CatalogController::class, 'products']);
+$router->get('/api/v1/products/{slug}',               [CatalogController::class, 'product']);
+$router->get('/api/v1/categories',                    [CatalogController::class, 'categories']);
+$router->get('/api/v1/brands',                        [CatalogController::class, 'brands']);
+$router->get('/api/v1/shipping-methods',              [CatalogController::class, 'shippingMethods']);
+$router->post('/api/v1/cart/validate',                [CatalogController::class, 'cartValidate']);
+$router->get('/api/v1/pages/{slug}',                  [ContentController::class, 'page']);
+$router->get('/api/v1/pages',                         [ContentController::class, 'pages']);
+$router->get('/api/v1/faqs',                          [ContentController::class, 'faqs']);
+$router->get('/api/v1/banners',                       [ContentController::class, 'banners']);
+$router->get('/api/v1/blog',                          [ContentController::class, 'blog']);
+$router->get('/api/v1/blog/{slug}',                   [ContentController::class, 'blogPost']);
+$router->post('/api/v1/blog/{slug}/reviews',          [ContentController::class, 'addReview']);
+$router->post('/api/v1/orders',                       [OrderController::class, 'create']);
+$router->get('/api/v1/orders/track/{code}',           [OrderController::class, 'track']);
+$router->post('/api/v1/payments/initiate',            [PaymentController::class, 'initiate']);
+$router->get('/api/v1/payments/callback/{gateway}',   [PaymentController::class, 'callback']);
+$router->get('/api/v1/payments/status',               [PaymentController::class, 'status']);
+$router->get('/api/v1/feeds/torob.xml',               [TorobController::class, 'feed']);
+
+// ---------- احراز هویت پنل ----------
+$router->post('/api/v1/admin/auth/login',                 [AdminAuthController::class, 'login']);
+$router->post('/api/v1/admin/auth/logout',                [AdminAuthController::class, 'logout']);
+$router->get('/api/v1/admin/auth/me',                     [AdminAuthController::class, 'me']);
+$router->post('/api/v1/admin/auth/verify-recovery',       [AdminAuthController::class, 'verifyRecovery']);
+$router->post('/api/v1/admin/auth/reset-password',        [AdminAuthController::class, 'resetPassword']);
+$router->post('/api/v1/admin/auth/recovery-codes',        [AdminAuthController::class, 'regenerateCodes']);
+$router->get('/api/v1/admin/auth/recovery-codes/status',  [AdminAuthController::class, 'remainingCodes']);
+
+// ---------- پنل مدیریت: داشبورد ----------
+$router->get('/api/v1/admin/dashboard',               [AdminStatsController::class, 'dashboard']);
+
+// ---------- پنل مدیریت: محصولات ----------
+$router->get('/api/v1/admin/products',                [AdminProductController::class, 'index']);
+$router->post('/api/v1/admin/products',               [AdminProductController::class, 'store']);
+$router->get('/api/v1/admin/products/{id}',           [AdminProductController::class, 'show']);
+$router->put('/api/v1/admin/products/{id}',           [AdminProductController::class, 'update']);
+$router->delete('/api/v1/admin/products/{id}',        [AdminProductController::class, 'destroy']);
+$router->post('/api/v1/admin/products/{id}/toggle',   [AdminProductController::class, 'toggle']);
+
+// ---------- پنل مدیریت: دسته‌بندی و برند ----------
+$router->get('/api/v1/admin/categories',              [AdminTaxonomyController::class, 'categories']);
+$router->post('/api/v1/admin/categories',             [AdminTaxonomyController::class, 'saveCategory']);
+$router->put('/api/v1/admin/categories/{id}',         [AdminTaxonomyController::class, 'saveCategory']);
+$router->delete('/api/v1/admin/categories/{id}',      [AdminTaxonomyController::class, 'deleteCategory']);
+$router->get('/api/v1/admin/brands',                  [AdminTaxonomyController::class, 'brands']);
+$router->post('/api/v1/admin/brands',                 [AdminTaxonomyController::class, 'saveBrand']);
+$router->put('/api/v1/admin/brands/{id}',             [AdminTaxonomyController::class, 'saveBrand']);
+$router->delete('/api/v1/admin/brands/{id}',          [AdminTaxonomyController::class, 'deleteBrand']);
+
+// ---------- پنل مدیریت: سفارش‌ها، مشتریان، نظرات ----------
+$router->get('/api/v1/admin/orders',                  [AdminOrderController::class, 'index']);
+$router->get('/api/v1/admin/orders/{id}',             [AdminOrderController::class, 'show']);
+$router->post('/api/v1/admin/orders/{id}/status',     [AdminOrderController::class, 'updateStatus']);
+$router->get('/api/v1/admin/customers',               [AdminOrderController::class, 'customers']);
+$router->get('/api/v1/admin/customers/{mobile}/orders', [AdminOrderController::class, 'customerOrders']);
+$router->get('/api/v1/admin/reviews',                 [AdminOrderController::class, 'reviews']);
+$router->post('/api/v1/admin/reviews/{id}/moderate',  [AdminOrderController::class, 'moderateReviews']);
+
+// ---------- پنل مدیریت: محتوا و تنظیمات ----------
+$router->get('/api/v1/admin/pages',                   [AdminContentController::class, 'pages']);
+$router->get('/api/v1/admin/pages/{id}',              [AdminContentController::class, 'page']);
+$router->post('/api/v1/admin/pages',                  [AdminContentController::class, 'savePage']);
+$router->put('/api/v1/admin/pages/{id}',              [AdminContentController::class, 'savePage']);
+$router->get('/api/v1/admin/banners',                 [AdminContentController::class, 'banners']);
+$router->post('/api/v1/admin/banners',                [AdminContentController::class, 'saveBanner']);
+$router->put('/api/v1/admin/banners/{id}',            [AdminContentController::class, 'saveBanner']);
+$router->delete('/api/v1/admin/banners/{id}',         [AdminContentController::class, 'deleteBanner']);
+$router->get('/api/v1/admin/faqs',                    [AdminContentController::class, 'faqs']);
+$router->post('/api/v1/admin/faqs',                   [AdminContentController::class, 'saveFaq']);
+$router->put('/api/v1/admin/faqs/{id}',               [AdminContentController::class, 'saveFaq']);
+$router->delete('/api/v1/admin/faqs/{id}',            [AdminContentController::class, 'deleteFaq']);
+$router->get('/api/v1/admin/blog',                    [AdminContentController::class, 'posts']);
+$router->get('/api/v1/admin/blog/{id}',               [AdminContentController::class, 'post']);
+$router->post('/api/v1/admin/blog',                   [AdminContentController::class, 'savePost']);
+$router->put('/api/v1/admin/blog/{id}',               [AdminContentController::class, 'savePost']);
+$router->delete('/api/v1/admin/blog/{id}',            [AdminContentController::class, 'deletePost']);
+$router->get('/api/v1/admin/coupons',                 [AdminContentController::class, 'coupons']);
+$router->post('/api/v1/admin/coupons',                [AdminContentController::class, 'saveCoupon']);
+$router->put('/api/v1/admin/coupons/{id}',            [AdminContentController::class, 'saveCoupon']);
+$router->delete('/api/v1/admin/coupons/{id}',         [AdminContentController::class, 'deleteCoupon']);
+$router->get('/api/v1/admin/settings',                [AdminContentController::class, 'settings']);
+$router->post('/api/v1/admin/settings',               [AdminContentController::class, 'saveSettings']);
+$router->post('/api/v1/admin/secrets',                [AdminContentController::class, 'saveSecrets']);
+
+// ---------- پنل مدیریت: رسانه ----------
+$router->post('/api/v1/admin/media/upload',           [AdminMediaController::class, 'upload']);
+$router->delete('/api/v1/admin/media/images/{id}',    [AdminMediaController::class, 'deleteImage']);
+$router->post('/api/v1/admin/media/images/{id}/main', [AdminMediaController::class, 'setMain']);
+$router->post('/api/v1/admin/media/reorder',          [AdminMediaController::class, 'reorder']);
+
+// ---------- هوش مصنوعی ----------
+$router->get('/api/v1/admin/ai/status',               [AIController::class, 'status']);
+$router->post('/api/v1/admin/ai/{action}',            [AIController::class, 'run']);
+
+try {
+    $router->dispatch($req);
+} catch (\Throwable $e) {
+    error_log('[api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    Response::error('خطای غیرمنتظره در سرور رخ داد.', 500);
+}
