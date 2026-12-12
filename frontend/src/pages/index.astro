@@ -6,93 +6,123 @@ import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard from '../components/ProductCard.astro';
 import store from '../data/demo/store.json';
 import u, { img } from '../lib/config';
+import { brandName } from '../lib/format';
+import type { Product } from '../lib/types';
 
-const products = store.products as any[];
+const products = store.products as Product[];
 const categories = store.categories;
 const brands = store.brands;
-const banners = store.banners;
+const hero = store.hero;
+const catCards = store.cat_cards;
+const lifestyle = store.lifestyle;
 
 const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 8);
-const newest = [...products].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4);
 const discounted = products.filter((p) => p.sale_price && p.sale_price < p.price).slice(0, 4);
 const featured = products.filter((p) => p.is_featured && !discounted.includes(p)).slice(0, 4);
+const newest = [...products].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4);
+
+const brandLabel = (p: Product) => brandName(brands, p.brand);
 ---
 
 <BaseLayout title="فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی" description="خرید آنلاین محصولات آرایشی و بهداشتی با برندهای معتبر Flormar و Golden Rose — ارسال به تمام نقاط ایران، پشتیبانی واتساپ." canonical="/" ogImage="images/logo/og-image.png">
   <Header active="/" />
 
-  <!-- بنر اصلی -->
+  <!-- هیرو اصلی: متن + مدل واقعی -->
   <section class="hero container anim-in" aria-label="پیشنهادهای ویژه">
-    <div class="hero-slider" id="heroSlider">
-      {banners.map((b, i) => (
+    <div class="hero-stage" id="heroStage">
+      {hero.map((h, i) => (
         <div class:list={['hero-slide', i === 0 && 'active']}>
-          <img src={img(b.image)} alt={b.title} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="1600" height="600" />
-          <div class="hero-caption">
-            <h3>{b.title}</h3>
-            <p>{b.subtitle}</p>
+          <div class="hero-copy">
+            <h2 class="hero-title">
+              {h.title_top}
+              <span class="grad">{h.title_grad}</span>
+            </h2>
+            <p class="hero-sub">{h.subtitle}</p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary btn-lg" href={h.cta1.link.startsWith('#') ? h.cta1.link : u(h.cta1.link)}>{h.cta1.label}</a>
+              <a class="btn btn-outline btn-lg" href={h.cta2.link.startsWith('#') ? h.cta2.link : u(h.cta2.link)}>{h.cta2.label}</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img src={img(h.image)} alt={h.title_top + ' ' + h.title_grad} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="900" height="1200" />
           </div>
         </div>
       ))}
+      <button class="hero-arrow prev" id="heroPrev" aria-label="اسلاید قبلی">‹</button>
+      <button class="hero-arrow next" id="heroNext" aria-label="اسلاید بعدی">›</button>
     </div>
-    <div class="hero-dots" id="heroDots" role="tablist" aria-label="انتخاب بنر">
-      {banners.map((b, i) => <button class={i === 0 ? 'active' : ''} aria-label={`بنر ${i + 1}`}></button>)}
+    <div class="hero-dots" id="heroDots" aria-label="انتخاب اسلاید">
+      {hero.map((h, i) => <button class={i === 0 ? 'active' : ''} aria-label={`اسلاید ${i + 1}`}></button>)}
     </div>
   </section>
 
-  <!-- دسته‌بندی‌های محبوب -->
-  <section class="section container" aria-labelledby="cats-title">
+  <!-- دسته‌بندی‌ها به سبک کارت‌های رنگی -->
+  <section class="section container" id="cats" aria-labelledby="cats-h">
     <SectionTitle title="دسته‌بندی‌های محبوب" link={u('/shop')} />
-    <h2 id="cats-title" class="sr-only" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
-    <div class="cat-grid">
-      {categories.map((c) => (
+    <h2 id="cats-h" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
+    <div class="cat-cards">
+      {catCards.map((c) => (
         <a class="cat-card" href={u(`/category/${c.slug}`)}>
-          <span class="emoji">{c.icon}</span>
-          <span>{c.name}</span>
+          <img class="cc-img" src={img(c.image)} alt={c.title} loading="lazy" width="640" height="480" />
+          <span class:list={['cc-tint', `cc-${c.color}`]}></span>
+          <span class="cc-label">{c.title} <span class="arrow">‹</span></span>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- پرفروش‌ترین‌ها -->
+  <!-- پرفروش‌ها -->
   <section class="section container" style="padding-top:0" aria-label="محصولات پرفروش">
-    <SectionTitle title="پرفروش‌های نیلیا" link={u('/shop?sort=bestsell')} />
+    <SectionTitle title="محصولات ویژه ✦" link={u('/shop?sort=bestsell')} />
     <div class="product-grid">
-      {bestsellers.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+      {bestsellers.map((p, i) => <ProductCard product={p} brandName={brandLabel(p)} eager={i < 4} />)}
     </div>
   </section>
 
-  <!-- پیشنهادهای ویژه (تخفیف‌دار) -->
+  <!-- بنرهای لایف‌استایل با مدل -->
+  <section class="section container" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
+    {lifestyle.map((b) => (
+      <div class="life-banner">
+        <img src={img(b.image)} alt={b.title} loading="lazy" width="1600" height="700" />
+        <span class="lb-overlay"></span>
+        <div class="lb-copy">
+          <h3>{b.title}</h3>
+          <p>{b.text}</p>
+          <a class="btn btn-primary" href={u(b.link)}>{b.cta}</a>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <!-- پیشنهادهای ویژه -->
   <section class="section container special-band" aria-label="پیشنهادهای ویژه">
-    <SectionTitle title="پیشنهادهای ویژه ✦" link={u('/shop')} />
+    <SectionTitle title="پیشنهادهای شگفت‌انگیز" link={u('/shop')} />
     <div class="product-grid">
-      {discounted.map((p) => <ProductCard product={p} />)}
+      {discounted.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
     </div>
     <p style="font-size:13px;color:var(--ink-500);margin:14px 0 0">
       🛈 محصولات این بخش به‌صورت نمایشی قیمت‌گذاری شده‌اند؛ قیمت واقعی پس از تأیید مدیر در پنل ثبت می‌شود.
     </p>
   </section>
 
-  <!-- جدیدترین محصولات -->
+  <!-- جدیدترین‌ها -->
   <section class="section container" aria-label="جدیدترین محصولات">
     <SectionTitle title="تازه‌های نیلیا" link={u('/shop?sort=newest')} />
     <div class="product-grid">
-      {newest.map((p) => <ProductCard product={p} />)}
+      {newest.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
     </div>
   </section>
 
-  <!-- برندهای منتخب -->
-  <section class="section container" aria-label="برندهای منتخب">
+  <!-- برندها -->
+  <section class="section container" style="padding-top:0" aria-label="برندهای منتخب">
     <SectionTitle title="برندهای منتخب" />
     <div class="brand-strip">
-      {brands.map((b) => (
-        <a class="brand-chip" href={u(`/shop?brand=${b.slug}`)}>{b.name}</a>
-      ))}
-      <span class="brand-chip" style="color:var(--ink-300)">برندهای معتبر دیگر — به‌زودی</span>
+      {brands.map((b) => <a class="brand-chip" href={u(`/shop?brand=${b.slug}`)}>{b.name}</a>)}
     </div>
   </section>
 
   <!-- مزایای خرید -->
-  <section class="section container" aria-label="مزایای خرید از شاپ نیلیا">
+  <section class="section container" style="padding-top:0" aria-label="مزایای خرید از شاپ نیلیا">
     <div class="perks">
       <div class="perk"><span class="emoji">🚚</span><strong>ارسال سراسری</strong><p>به تمام نقاط ایران با پست پیشتاز و تیپاکس</p></div>
       <div class="perk"><span class="emoji">✅</span><strong>اصالت کالا</strong><p>تأمین از تأمین‌کنندگان معتبر برندها</p></div>
@@ -105,17 +135,20 @@ const featured = products.filter((p) => p.is_featured && !discounted.includes(p)
 </BaseLayout>
 
 <script>
-  // اسلایدر ظریف بنر
   const slides = [...document.querySelectorAll<HTMLElement>('.hero-slide')];
   const dots = [...document.querySelectorAll<HTMLButtonElement>('#heroDots button')];
+  const prev = document.getElementById('heroPrev');
+  const next = document.getElementById('heroNext');
   let idx = 0;
   let timer: ReturnType<typeof setInterval>;
   function show(i: number) {
-    idx = i % slides.length;
+    idx = (i + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('active', k === idx));
     dots.forEach((d, k) => d.classList.toggle('active', k === idx));
   }
-  function auto() { timer = setInterval(() => show(idx + 1), 6000); }
+  function auto() { timer = setInterval(() => show(idx + 1), 6500); }
   dots.forEach((d, i) => d.addEventListener('click', () => { clearInterval(timer); show(i); auto(); }));
+  prev?.addEventListener('click', () => { clearInterval(timer); show(idx - 1); auto(); });
+  next?.addEventListener('click', () => { clearInterval(timer); show(idx + 1); auto(); });
   if (slides.length > 1) auto();
 </script>

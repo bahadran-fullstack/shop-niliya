@@ -5,7 +5,7 @@
 import type { CartLine, Product } from './types';
 import { API_BASE } from './config';
 
-const KEY = 'niliya_cart_v1';
+const KEY = 'niliya_cart_v2';
 
 type Listener = (lines: CartLine[]) => void;
 const listeners = new Set<Listener>();

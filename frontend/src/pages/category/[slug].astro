@@ -130,28 +130,29 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
   function cardHTML(p) {
     const final = p.sale_price && p.sale_price > 0 ? p.sale_price : p.price;
     const off = p.sale_price && p.sale_price > 0 && p.sale_price < p.price ? Math.round(100 - (p.sale_price / p.price) * 100) : 0;
+    const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
     const imgPath = p.thumb.startsWith('images/') ? base + '/' + p.thumb : p.thumb;
     return `
     <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}">
       <a class="product-media" href="${base}/product/${p.slug}">
         <img src="${imgPath}" alt="${p.name} — شاپ نیلیا" loading="lazy" width="400" height="500">
-        <div class="product-badges">
-          ${off ? `<span class="badge badge-discount">${off}٪ تخفیف</span>` : ''}
-          ${p.is_demo ? '<span class="badge badge-demo">محصول نمایشی</span>' : ''}
-        </div>
+        ${off ? `<span class="disc-badge"><span>${fa(off)}</span><small>٪ تخفیف</small></span>` : ''}
+        <button class="wish" type="button" aria-label="علاقه‌مندی">♡</button>
       </a>
       <div class="product-body">
+        <div class="product-meta">
+          <span class="product-brand"></span>
+          ${p.is_demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}
+        </div>
         <p class="product-title"><a href="${base}/product/${p.slug}">${p.name}</a></p>
+        ${p.rating && p.rating.count ? `<span class="product-rating">★ ${p.rating.avg} <span style="color:var(--ink-300)">(${fa(p.rating.count)} نظر)</span></span>` : ''}
         <div class="product-price">
           <span class="price-final">${money(final)}</span>
           <span class="price-unit">تومان</span>
           ${off ? `<del class="price-old">${money(p.price)}</del>` : ''}
         </div>
-        ${p.stock_status === 'out_of_stock' ? '<span class="badge badge-muted">ناموجود</span>' : ''}
-      </div>
-      <div class="product-actions">
         ${p.stock_status === 'out_of_stock'
-          ? '<button class="btn btn-outline" disabled>ناموجود</button>'
+          ? '<button class="btn btn-outline btn-add" disabled>ناموجود</button>'
           : `<button class="btn btn-primary btn-add" data-product='${encodeURIComponent(JSON.stringify(p))}'>افزودن به سبد</button>`}
       </div>
     </article>`;
@@ -163,6 +164,9 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
         const p = JSON.parse(decodeURIComponent(btn.dataset.product));
         window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: p }));
       });
+    });
+    grid.querySelectorAll('.product-card .wish').forEach((w) => {
+      w.addEventListener('click', () => w.classList.toggle('active'));
     });
   }
 
