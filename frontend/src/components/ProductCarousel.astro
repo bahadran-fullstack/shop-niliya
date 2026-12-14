@@ -37,15 +37,19 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
             </span>
             <span class="cb-brand">{p.brand_label || ''}</span>
             <span class="cb-name">{p.name}</span>
-            <span class="cb-price">
-              {p.sale_price ? (
-                <>
-                  <b>{money(p.sale_price)} تومان</b>
-                  <del>{money(p.price)}</del>
-                </>
-              ) : (
-                <b>{money(p.price)} تومان</b>
-              )}
+            <span class="cb-price-row">
+              <span class="cb-price">
+                {p.sale_price ? (
+                  <>
+                    <b>{money(p.sale_price)}</b>
+                    <del>{money(p.price)}</del>
+                  </>
+                ) : (
+                  <b>{money(p.price)}</b>
+                )}
+                <span class="cb-unit">تومان</span>
+              </span>
+              <button type="button" class="cb-add" data-add="1" data-slug={p.slug} data-name={p.name} data-price={String(p.sale_price || p.price)} data-thumb={p.thumb || p.image} aria-label={`افزودن ${p.name} به سبد خرید`}>+</button>
             </span>
           </a>
         ))}
@@ -109,5 +113,28 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
     wrap.addEventListener('pointercancel', endDrag);
     raf = requestAnimationFrame(tick);
     document.addEventListener('visibilitychange', () => { paused = document.hidden; });
+
+    // FIX-029: افزودن مینیمال به سبد از روی کارت
+    track.querySelectorAll<HTMLButtonElement>('.cb-add').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const cart = JSON.parse(localStorage.getItem('niliya_cart_v2') || '[]');
+        const slug = btn.dataset.slug;
+        const ex = cart.find((l) => l.slug === slug);
+        if (ex) ex.qty += 1;
+        else cart.push({ product_id: slug, slug, name: btn.dataset.name, variant_id: null, variant_name: '', unit_price: Number(btn.dataset.price) || 0, qty: 1, thumb: btn.dataset.thumb || '' });
+        localStorage.setItem('niliya_cart_v2', JSON.stringify(cart));
+        const badge = document.getElementById('cartCount');
+        if (badge) {
+          const n = cart.reduce((s, l) => s + l.qty, 0);
+          badge.textContent = String(n);
+          badge.style.display = '';
+        }
+        btn.classList.add('added');
+        btn.textContent = '✓';
+        setTimeout(() => { btn.classList.remove('added'); btn.textContent = '+'; }, 1200);
+      });
+    });
   });
 </script>
