@@ -8,6 +8,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <button class="chip" data-tab="banners">🖼 بنرها</button>
     <button class="chip" data-tab="faqs">❓ سؤالات متداول</button>
     <button class="chip" data-tab="layout">🎛 چیدمان صفحه اصلی</button>
+    <button class="chip" data-tab="shipping">🚚 تعرفه ارسال</button>
   </div>
   <div id="tabRoot"></div>
 </AdminLayout>
@@ -40,15 +41,117 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   ];
 
 
+
+  /* ---------- تعرفه ارسال (FIX-022): مدیریت شهرها و قواعد — نمایشی + API bundle ---------- */
+  const SHIP_DEFAULT = {
+    mode: 'auto', origin_city: 'تهران', base_cost: 35000, per_km_cost: 180,
+    weight_step_cost: 6000, weight_step_kg: 0.5, free_above: 1500000,
+    min_cost: 35000, max_cost: 240000, weight_default_per_item_kg: 0.3, demo: true,
+    rates: [
+      { city: 'تهران', zone: 'مرکز', km: 25, base: 35000, per_km: 120, active: true },
+      { city: 'کرج', zone: 'مرکز', km: 50, base: 38000, per_km: 150, active: true },
+      { city: 'اصفهان', zone: 'مرکز', km: 450, base: 45000, per_km: 180, active: true },
+      { city: 'شیراز', zone: 'جنوب', km: 680, base: 52000, per_km: 190, active: true },
+      { city: 'مشهد', zone: 'شرق', km: 900, base: 58000, per_km: 195, active: true },
+      { city: '__other__', zone: 'سایر شهرها', km: 700, base: 45000, per_km: 180, active: true },
+    ],
+  };
+  let shipCfg = null;
+  async function shippingEditor() {
+    const root = document.getElementById('tabRoot');
+    if (!shipCfg) {
+      shipCfg = JSON.parse(JSON.stringify(SHIP_DEFAULT));
+      try { shipCfg = JSON.parse(localStorage.getItem('niliya_shipping_config') || 'null') || shipCfg; } catch {}
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/content-bundle', { headers: headers() });
+          const j = await res.json();
+          if (j.ok && j.data.shipping_config) shipCfg = j.data.shipping_config;
+        } catch {}
+      }
+    }
+    const r = shipCfg;
+    root.innerHTML = `
+      <div class="demo-note" style="margin-bottom:14px">🚚 تعرفه‌ها «نمایشی» است؛ هزینه واقعی پس از تأیید مدیر ثبت می‌شود. محاسبه نهایی سمت سرور اعتبارسنجی می‌شود.</div>
+      <div class="page-card" style="padding:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+          <label class="field">روش محاسبه<select class="input" id="scMode"><option value="auto" ${r.mode !== 'manual' ? 'selected' : ''}>خودکار</option><option value="manual" ${r.mode === 'manual' ? 'selected' : ''}>دستی (تأیید مدیر)</option></select></label>
+          <label class="field">شهر مبدأ<input class="input" id="scOrigin" value="${esc(r.origin_city || 'تهران')}"></label>
+          <label class="field">هزینه پایه<input class="input" id="scBase" type="number" value="${r.base_cost}"></label>
+          <label class="field">هزینه هر کیلومتر<input class="input" id="scPerKm" type="number" value="${r.per_km_cost}"></label>
+          <label class="field">هزینه هر پله وزن<input class="input" id="scWeight" type="number" value="${r.weight_step_cost}"></label>
+          <label class="field">سقف ارسال رایگان<input class="input" id="scFree" type="number" value="${r.free_above}"></label>
+          <label class="field">حداقل تعرفه<input class="input" id="scMin" type="number" value="${r.min_cost}"></label>
+          <label class="field">حداکثر تعرفه<input class="input" id="scMax" type="number" value="${r.max_cost}"></label>
+        </div>
+      </div>
+      <div class="page-card" style="padding:16px;margin-top:14px">
+        <strong>تعرفه شهرها</strong>
+        <div id="scRows">
+        ${(r.rates || []).map((x, i) => `
+          <div style="display:grid;grid-template-columns:1.1fr .9fr .6fr .8fr .8fr .5fr;gap:8px;margin-top:8px" data-srow="${i}">
+            <input class="input" data-sk="city" value="${esc(x.city)}" placeholder="شهر" aria-label="شهر">
+            <input class="input" data-sk="zone" value="${esc(x.zone || '')}" placeholder="منطقه" aria-label="منطقه">
+            <input class="input" data-sk="km" type="number" value="${x.km || 0}" placeholder="کیلومتر" aria-label="کیلومتر">
+            <input class="input" data-sk="base" type="number" value="${x.base || 0}" placeholder="پایه" aria-label="پایه">
+            <input class="input" data-sk="per_km" type="number" value="${x.per_km || 0}" placeholder="هرکیلومتر" aria-label="هرکیلومتر">
+            <label style="font-size:12.5px;display:flex;align-items:center;gap:4px"><input type="checkbox" data-sk="active" ${x.active !== false ? 'checked' : ''}> فعال</label>
+          </div>`).join('')}
+        </div>
+        <button class="btn btn-sm btn-soft" id="scAddRow" style="margin-top:10px">＋ شهر جدید</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-primary" id="scSave">💾 ذخیره تعرفه‌ها</button>
+        <button class="btn btn-outline" id="scExport">⬇ خروجی JSON</button>
+      </div>`;
+    root.querySelector('#scAddRow').addEventListener('click', () => {
+      shipCfg.rates.push({ city: 'شهر جدید', zone: 'سایر', km: 500, base: 60000, per_km: 1400, active: true });
+      shipCfg = shipCfg; localStorage.setItem('niliya_shipping_config', JSON.stringify(shipCfg)); shippingEditor();
+    });
+    root.querySelector('#scSave').addEventListener('click', async () => {
+      const r = shipCfg;
+      r.mode = root.querySelector('#scMode').value;
+      r.origin_city = root.querySelector('#scOrigin').value;
+      r.base_cost = +root.querySelector('#scBase').value || 0;
+      r.per_km_cost = +root.querySelector('#scPerKm').value || 0;
+      r.weight_step_cost = +root.querySelector('#scWeight').value || 0;
+      r.free_above = +root.querySelector('#scFree').value || 0;
+      r.min_cost = +root.querySelector('#scMin').value || 0;
+      r.max_cost = +root.querySelector('#scMax').value || 0;
+      root.querySelectorAll('[data-srow]').forEach((row) => {
+        const i = +row.dataset.srow;
+        row.querySelectorAll('[data-sk]').forEach((inp) => {
+          const k = inp.dataset.sk;
+          r.rates[i][k] = k === 'active' ? inp.checked : (k === 'city' || k === 'zone' ? inp.value : +inp.value || 0);
+        });
+      });
+      localStorage.setItem('niliya_shipping_config', JSON.stringify(r));
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/content-bundle', {
+            method: 'PUT', headers: headers(), body: JSON.stringify({ shipping_config: r }),
+          });
+          const j = await res.json();
+          if (!j.ok) throw new Error(j.error);
+          toast('تعرفه‌ها روی سرور ذخیره شد ✓');
+        } catch (e) { toast('ذخیره محلی شد — اتصال سرور: ' + e.message, 'err'); }
+      } else toast('تعرفه‌ها ذخیره شد ✓ (نمایشی)');
+    });
+    root.querySelector('#scExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(JSON.parse(localStorage.getItem('niliya_shipping_config') || '{}'), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'niliya-shipping.json'; a.click();
+    });
+  }
+
   /* ---------- چیدمان صفحه اصلی (نمایشی — اعمال زنده از localStorage + خروجی JSON) ---------- */
   const LS_KEY = 'niliya_content_overrides';
   function getOvr() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; } }
   function setOvr(o) { localStorage.setItem(LS_KEY, JSON.stringify(o)); }
   const SEC_NAMES = { hero: 'هیرو', cats: 'دسته‌بندی‌ها', featured: 'محصولات ویژه', lifestyle: 'بنرهای مدل', discount: 'پیشنهادهای شگفت‌انگیز', newest: 'تازه‌ها', brands: 'برندها', perks: 'مزایای خرید' };
   const demoHero = [
-    { model_image: 'images/models/hero1.webp', product_image: 'images/banners/hp1.webp', title_top: 'درخشش تو از اینجا', title_grad: 'شروع می‌شود', subtitle: 'محصولات آرایشی، مراقبت پوست و زیبایی — با کیفیتی که لایق توست', cta1_label: 'خرید محصولات', cta1_link: '/shop', cta2_label: 'دسته‌بندی‌ها', cta2_link: '#cats', model_pos: '50% 32%', product_pos: '50% 50%', height: 'md' },
-    { model_image: 'images/models/hero2.webp', product_image: 'images/banners/hp2.webp', title_top: 'زیبایی طبیعی،', title_grad: 'از روتین ساده', subtitle: 'روتین روزانه مراقبت پوست با محصولات اصل و انتخاب‌شده برای پوست شما', cta1_label: 'مراقبت پوست', cta1_link: '/category/skincare', cta2_label: 'مشاهده فروشگاه', cta2_link: '/shop', model_pos: '50% 24%', product_pos: '50% 42%', height: 'md' },
-    { model_image: 'images/models/hero3.webp', product_image: 'images/banners/hp3.webp', title_top: 'ظرافت شرقی،', title_grad: 'مدرنِ امروز', subtitle: 'عطرهای شرقی، آرایش حجاب و محصولات منتخب برای بانوی ایرانی', cta1_label: 'عطر و بهداشتی', cta1_link: '/category/perfume', cta2_label: 'خرید محصولات', cta2_link: '/shop', model_pos: '50% 28%', product_pos: '50% 45%', height: 'md' },
+    { banner_image: 'images/banners/hero1.webp', mobile_image: 'images/models/hero1.webp', pos: '50% 38%', mpos: '50% 22%', title_top: 'درخشش تو از اینجا', title_grad: 'شروع می‌شود', subtitle: 'محصولات آرایشی، مراقبت پوست و زیبایی — با کیفیتی که لایق توست', cta1_label: 'خرید محصولات', cta1_link: '/shop', cta2_label: 'دسته‌بندی‌ها', cta2_link: '#cats', height: 'md' },
+    { banner_image: 'images/banners/hero2.webp', mobile_image: 'images/models/hero2.webp', pos: '50% 30%', mpos: '50% 18%', title_top: 'زیبایی طبیعی،', title_grad: 'از روتین ساده', subtitle: 'روتین روزانه مراقبت پوست با محصولات اصل و انتخاب‌شده برای پوست شما', cta1_label: 'مراقبت پوست', cta1_link: '/category/skincare', cta2_label: 'مشاهده فروشگاه', cta2_link: '/shop', height: 'md' },
+    { banner_image: 'images/banners/hero3.webp', mobile_image: 'images/models/hero3.webp', pos: '50% 30%', mpos: '50% 20%', title_top: 'ظرافت شرقی،', title_grad: 'مدرنِ امروز', subtitle: 'عطرهای شرقی، آرایش حجاب و محصولات منتخب برای بانوی ایرانی', cta1_label: 'عطر و بهداشتی', cta1_link: '/category/perfume', cta2_label: 'خرید محصولات', cta2_link: '/shop', height: 'md' },
   ];
   function layoutEditor() {
     const o = getOvr();
@@ -70,8 +173,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <div class="page-card" style="padding:16px">
         <strong>اسلاید ${i + 1}</strong>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
-          <label class="field">تصویر مدل<input class="input" data-h="${i}" data-k="model_image" value="${esc(h.model_image)}"></label>
-          <label class="field">تصویر محصولات<input class="input" data-h="${i}" data-k="product_image" value="${esc(h.product_image)}"></label>
+          <label class="field">بنر دسکتاپ<input class="input" dir="ltr" data-h="${i}" data-k="banner_image" value="${esc(h.banner_image)}"></label>
+          <label class="field">تصویر موبایل<input class="input" dir="ltr" data-h="${i}" data-k="mobile_image" value="${esc(h.mobile_image)}"></label>
           <label class="field">عنوان اصلی<input class="input" data-h="${i}" data-k="title_top" value="${esc(h.title_top)}"></label>
           <label class="field">عنوان گرادیانی<input class="input" data-h="${i}" data-k="title_grad" value="${esc(h.title_grad)}"></label>
           <label class="field" style="grid-column:1/-1">زیرعنوان<input class="input" data-h="${i}" data-k="subtitle" value="${esc(h.subtitle)}"></label>
@@ -79,8 +182,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <label class="field">دکمه ۱ — لینک<input class="input" dir="ltr" data-h="${i}" data-k="cta1_link" value="${esc(h.cta1_link)}"></label>
           <label class="field">دکمه ۲ — متن<input class="input" data-h="${i}" data-k="cta2_label" value="${esc(h.cta2_label)}"></label>
           <label class="field">دکمه ۲ — لینک<input class="input" dir="ltr" data-h="${i}" data-k="cta2_link" value="${esc(h.cta2_link)}"></label>
-          <label class="field">موقعیت مدل (object-position)<input class="input" dir="ltr" data-h="${i}" data-k="model_pos" value="${esc(h.model_pos || '50% 32%')}"></label>
-          <label class="field">موقعیت محصولات<input class="input" dir="ltr" data-h="${i}" data-k="product_pos" value="${esc(h.product_pos || '50% 50%')}"></label>
+          <label class="field">فوکال دسکتاپ (object-position)<input class="input" dir="ltr" data-h="${i}" data-k="pos" value="${esc(h.pos || '50% 35%')}"></label>
+          <label class="field">فوکال موبایل<input class="input" dir="ltr" data-h="${i}" data-k="mpos" value="${esc(h.mpos || '50% 22%')}"></label>
           <label class="field">ارتفاع<select class="input" data-h="${i}" data-k="height">${['sm','md','lg'].map((v) => `<option value="${v}" ${h.height === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         </div>
       </div>`).join('')}
@@ -105,6 +208,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </div>`).join('')}
         </div>
       </div>
+      <div class="page-card" style="padding:16px">
+        <strong>شبکه‌های اجتماعی و تماس (شناور سایت)</strong>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
+          <label class="field">اینستاگرام<input class="input" dir="ltr" data-soc="instagram" value="${esc((o.socials || {}).instagram || 'https://instagram.com/shopniliya')}"></label>
+          <label class="field">واتساپ<input class="input" dir="ltr" data-soc="whatsapp" value="${esc((o.socials || {}).whatsapp || 'https://wa.me/989050870367')}"></label>
+          <label class="field">تلگرام<input class="input" dir="ltr" data-soc="telegram" value="${esc((o.socials || {}).telegram || 'https://t.me/shopniliya')}"></label>
+          <label class="field">کانال بله<input class="input" dir="ltr" data-soc="bale" value="${esc((o.socials || {}).bale || 'https://ble.ir/shopniliya')}"></label>
+          <label class="field">تلفن<input class="input" dir="ltr" data-soc="phone" value="${esc((o.socials || {}).phone || '09050870367')}"></label>
+        </div>
+      </div>
       <div style="display:flex;gap:10px">
         <button class="btn btn-primary" id="saveLayout">💾 ذخیره و اعمال زنده</button>
         <button class="btn btn-outline" id="exportLayout">⬇ خروجی JSON</button>
@@ -123,10 +236,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const i = +inp.dataset.c, k = inp.dataset.k;
         (o.catCards[i] = o.catCards[i] || {})[k] = inp.value;
       });
+      root.querySelectorAll('[data-soc]').forEach((inp) => { (o.socials = o.socials || {})[inp.dataset.soc] = inp.value; });
       root.querySelectorAll('[data-sec-row]').forEach((row) => o.order.push(row.dataset.secRow));
       root.querySelectorAll('[data-vis]').forEach((cb) => { if (!cb.checked) o.hidden.push(cb.dataset.vis); });
       setOvr(o);
-      toast('ذخیره شد — صفحه اصلی را رفرش کنید تا اعمال‌شدن زنده را ببینید ✓');
+      if (apiBase) {
+        fetch(apiBase + '/api/v1/admin/content-bundle', {
+          method: 'PUT', headers: headers(),
+          body: JSON.stringify({ content_hero: o.hero, content_sections: { order: o.order, hidden: o.hidden }, content_socials: o.socials || {} }),
+        }).then((r) => r.json()).then((j) => {
+          if (j.ok) toast('ذخیره شد و روی سرور اعمال شد ✓');
+          else toast('ذخیره محلی — سرور: ' + (j.error || 'خطا'), 'err');
+        }).catch(() => toast('ذخیره محلی (اتصال سرور برقرار نشد)', 'err'));
+      } else toast('ذخیره شد — صفحه اصلی را رفرش کنید تا اعمال‌شدن زنده را ببینید ✓');
     });
     root.querySelector('#exportLayout')?.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(getOvr(), null, 2)], { type: 'application/json' });
@@ -151,6 +273,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const root = document.getElementById('tabRoot');
     root.innerHTML = '<div class="alert alert-info">در حال بارگذاری…</div>';
     if (tab === 'layout') { root.innerHTML = layoutEditor(); bindLayout(root); return; }
+    if (tab === 'shipping') { shippingEditor(); return; }
     if (tab === 'pages') {
       let items = demoPages;
       if (apiBase) {

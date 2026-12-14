@@ -37,7 +37,24 @@ import { u } from '../../lib/config';
       : 'کد سفارش: <strong dir="ltr">' + order + '</strong>' + (params.get('ref') ? ' · شناسه مرجع: <strong dir="ltr">' + params.get('ref') + '</strong>' : '');
     if (demo) {
       const cartEl = document.getElementById('cartBtn');
-      localStorage.removeItem('niliya_cart_v1');
+      localStorage.removeItem('niliya_cart_v2');
+      // FIX-023: مارک سفارش نمایشی به «پرداخت‌شده» + ثبت تاریخچه
+      try {
+        const list = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
+        const idx = list.findIndex((o) => o.order_code === order);
+        if (idx >= 0) {
+          list[idx].status = 'paid';
+          list[idx].payment_status = 'paid';
+          list[idx].paid_at = new Date().toISOString();
+          list[idx].history.push({ at: new Date().toISOString(), st: 'paid', note: 'پرداخت موفق نمایشی' });
+          localStorage.setItem('niliya_demo_orders', JSON.stringify(list));
+          const last = JSON.parse(localStorage.getItem('niliya_last_order') || 'null');
+          if (last && last.order_code === order) {
+            last.status = 'paid'; last.payment_status = 'paid';
+            localStorage.setItem('niliya_last_order', JSON.stringify(last));
+          }
+        }
+      } catch (_) {}
     }
   } else if (status === 'failed') {
     document.getElementById('payIcon').textContent = '❌';

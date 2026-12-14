@@ -347,4 +347,48 @@ final class AdminContentController
         ActivityLogger::log((int) $admin['id'], 'secrets.updated');
         Response::ok(['message' => 'کلیدها ذخیره شدند (مقدارها دیگر قابل خواندن نیستند).']);
     }
+
+    /**
+     * FIX-024 — خواندن بستهٔ محتوای صفحه اصلی (هیرو، بخش‌ها، شبکه‌های اجتماعی) و تعرفه ارسال
+     */
+    public static function contentBundle(Request $req, array $params): void
+    {
+        $out = [];
+        foreach (['content_hero', 'content_sections', 'content_socials', 'shipping_config'] as $key) {
+            $row = \ShopNiliya\Core\Database::one("SELECT svalue FROM settings WHERE skey = ? LIMIT 1", [$key]);
+            $out[$key] = $row !== null ? json_decode((string) $row['svalue'], true) : null;
+        }
+        Response::ok(['data' => $out]);
+    }
+
+    /**
+     * FIX-024 — ذخیره بستهٔ محتوا (JSON ساختاریافته + اعتبارسنجی)
+     */
+    public static function saveContentBundle(Request $req, array $params): void
+    {
+        $body = (array) $req->json();
+        $allowed = ['content_hero', 'content_sections', 'content_socials', 'shipping_config'];
+        $saved = 0;
+        foreach ($allowed as $key) {
+            if (!array_key_exists($key, $body)) continue;
+            $val = $body[$key];
+            if (!is_array($val)) continue;
+            if ($key === 'shipping_config') {
+                if (!isset($val['rates']) || !is_array($val['rates'])) {
+                    Response::error('تعرفه ارسال باید شامل فهرست rates باشد.', 422);
+                }
+                foreach ($val['rates'] as $r) {
+                    if (!is_array($r) || !isset($r['city'], $r['base'])) Response::error('سطر تعرفه نامعتبر است.', 422);
+                }
+            }
+            if ($key === 'content_hero' && !is_array($val)) Response::error('هیرو نامعتبر است.', 422);
+            \ShopNiliya\Core\Database::run(
+                "INSERT INTO settings (skey, svalue, sgroup) VALUES (?, ?, 'content')
+                 ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)",
+                [$key, json_encode($val, JSON_UNESCAPED_UNICODE)]
+            );
+            $saved++;
+        }
+        Response::ok(['message' => 'محتوا ذخیره شد.', 'data' => ['saved' => $saved]]);
+    }
 }

@@ -55,16 +55,37 @@ import { u } from '../lib/config';
       }
     }
 
-    // حالت نمایشی — سفارش نمایشی آخر یا پیام راهنما
-    const last = localStorage.getItem('niliya_last_order');
-    const demo = last ? JSON.parse(last) : null;
-    if (demo && demo.order_code.toUpperCase() === code) {
-      out.innerHTML = `<div class="alert alert-ok">
-        سفارش نمایشی <strong dir="ltr">${demo.order_code}</strong> یافت شد — وضعیت: «در حال پردازش (نمایشی)».<br>
-        پس از اتصال بک‌اند، وضعیت واقعی از دیتابیس خوانده می‌شود.
-      </div>`;
+    // حالت نمایشی — چرخه کامل سفارش‌های محلی (FIX-023)
+    const list = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
+    const o = list.find((x) => x.order_code.toUpperCase() === code);
+    if (o) {
+      const flow = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'];
+      const labels = { pending_payment: 'در انتظار پرداخت', paid: 'پرداخت شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال شده', delivered: 'تحویل شده', cancelled: 'لغو شده' };
+      const cur = flow.indexOf(o.status);
+      const steps = o.status === 'cancelled'
+        ? flow.slice(0, 2).concat(['cancelled'])
+        : flow;
+      const idxMap = { pending_payment: 0, paid: 1, processing: 2, shipped: 3, delivered: 4, cancelled: 2 };
+      out.innerHTML = `
+        <div class="page-card" style="margin-top:16px">
+          <h3 style="margin-top:0">سفارش <span dir="ltr">${o.order_code}</span> ${o.demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}</h3>
+          <p style="font-size:13px;color:var(--ink-500)">ثبت: ${new Date(o.placed_at).toLocaleDateString('fa-IR')} · کد رهگیری: <strong dir="ltr">${o.tracking_code || '—'}</strong></p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">
+            ${steps.map((st, i) => {
+              const done = o.status === 'cancelled' ? (i < idxMap[o.status]) : i <= cur;
+              const active = st === o.status;
+              return `<span class="badge ${active ? 'badge-info' : done ? 'badge-ok' : 'badge-muted'}">${i + 1}. ${labels[st]}${active ? ' ●' : ''}</span>`;
+            }).join('<span style="color:var(--ink-300)">←</span>')}
+          </div>
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>محصول</th><th>تعداد</th><th>مبلغ (تومان)</th></tr></thead>
+            <tbody>${o.items.map((it) => `<tr><td>${it.product_name}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
+          </table></div>
+          <p style="font-size:13px;color:var(--ink-500)">جمع کالاها: ${Number(o.subtotal).toLocaleString('en-US')} · تخفیف: ${Number(o.discount || 0).toLocaleString('en-US')} · ارسال: ${Number(o.shipping_cost || 0).toLocaleString('en-US')} · <strong>نهایی: ${Number(o.total).toLocaleString('en-US')} تومان</strong></p>
+          <p style="font-size:12px;color:var(--ink-300)">در حالت نمایشی تغییر وضعیت‌ها از پنل مدیریت اعمال می‌شود؛ روی هاست واقعی وضعیت از سرور خوانده می‌شود.</p>
+        </div>`;
     } else {
-      out.innerHTML = '<div class="alert alert-danger">سفارشی با این کد یافت نشد. در حالت نمایشی فقط آخرین سفارش نمایشی همین مرورگر قابل پیگیری است.</div>';
+      out.innerHTML = '<div class="alert alert-danger">سفارشی با این کد یافت نشد. در حالت نمایشی، سفارش‌های ثبت‌شده در همین مرورگر قابل پیگیری‌اند.</div>';
     }
   });
 </script>

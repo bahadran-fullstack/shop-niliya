@@ -37,6 +37,8 @@ $router->get('/api/v1/banners',                       [ContentController::class,
 $router->get('/api/v1/blog',                          [ContentController::class, 'blog']);
 $router->get('/api/v1/blog/{slug}',                   [ContentController::class, 'blogPost']);
 $router->post('/api/v1/blog/{slug}/reviews',          [ContentController::class, 'addReview']);
+$router->get('/api/v1/shipping/config',              [ContentController::class, 'shippingConfig']);
+$router->post('/api/v1/shipping/quote',              [ContentController::class, 'shippingQuote']);
 $router->post('/api/v1/orders',                       [OrderController::class, 'create']);
 $router->get('/api/v1/orders/track/{code}',           [OrderController::class, 'track']);
 $router->post('/api/v1/payments/initiate',            [PaymentController::class, 'initiate']);
@@ -125,3 +127,7 @@ try {
     error_log('[api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     Response::error('خطای غیرمنتظره در سرور رخ داد.', 500);
 }
+
+$router->get('/api/v1/admin/content-bundle',         [AdminContentController::class, 'contentBundle']);
+$router->put('/api/v1/admin/content-bundle',          [AdminContentController::class, 'saveContentBundle']);
+$router->post('/api/v1/admin/content-bundle',         [AdminContentController::class, 'saveContentBundle']);

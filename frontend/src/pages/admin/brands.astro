@@ -17,8 +17,10 @@ const kind = 'category';
       <div class="field"><label>نام دسته *</label><input class="input" name="name" required /></div>
       <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
       <div class="field"><label>توضیح</label><textarea class="input" name="description" rows="2"></textarea></div>
+      <div class="field"><label>لوگو (مسیر تصویر)</label><input class="input" name="logo" dir="ltr" placeholder="images/brands/x.webp" /></div>
       <div class="field"><label>ترتیب نمایش</label><input class="input" name="sort_order" type="number" value="0" /></div>
-      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" checked /> فعال</label>
+      <label class="filter-check" style="margin-bottom:8px"><input type="checkbox" name="is_active" checked /> فعال</label>
+      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_featured" checked /> نمایش در صفحه اصلی</label>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
         <button type="submit" class="btn btn-primary">ذخیره</button>
@@ -54,13 +56,14 @@ const kind = 'category';
     document.getElementById('tableRoot').innerHTML = `
       ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th>برند</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+        <thead><tr><th>برند</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>صفحه اصلی</th><th>ترتیب</th><th>عملیات</th></tr></thead>
         <tbody>
           ${items.map((c) => `<tr>
             <td><strong>${esc(c.name)}</strong></td>
             <td dir="ltr">${esc(c.slug)}</td>
             <td>${c.products_count}</td>
             <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
+            <td>${Number(c.is_featured) ? '✓' : '—'}</td>
             <td>${c.sort_order}</td>
             <td style="white-space:nowrap">
               <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>

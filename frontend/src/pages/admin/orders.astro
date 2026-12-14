@@ -75,7 +75,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     } else {
       const q = (document.getElementById('search').value || '').trim();
       const st = document.getElementById('fStatus').value;
-      items = demoOrders.filter((o) => (!q || o.order_code.includes(q) || o.customer_name.includes(q) || o.customer_mobile.includes(q)) && (!st || o.status === st));
+      const overrides = JSON.parse(localStorage.getItem('niliya_order_status_overrides') || '{}');
+      const clientOrders = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]').map((x, i) => ({ ...x, id: 'c' + i, client: true }));
+      items = [...clientOrders, ...demoOrders]
+        .map((x) => ({ ...x, status: overrides[x.order_code] || x.status }))
+        .filter((o) => (!q || (o.order_code || '').includes(q) || (o.customer_name || '').includes(q) || (o.customer_mobile || '').includes(q) || (o.tracking_code || '').includes(q)) && (!st || o.status === st));
     }
     document.getElementById('tableRoot').innerHTML = `
       ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی — پس از اتصال به سرور، سفارش‌های واقعی نمایش داده می‌شوند.</div>'}
@@ -97,11 +101,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-300)">سفارشی یافت نشد.</td></tr>'}
         </tbody>
       </table></div>`;
-    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => viewOrder(Number(b.dataset.view))));
-    document.querySelectorAll('[data-ship]').forEach((b) => b.addEventListener('click', () => viewOrder(Number(b.dataset.ship), true)));
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => viewOrder(b.dataset.view)));
+    document.querySelectorAll('[data-ship]').forEach((b) => b.addEventListener('click', () => viewOrder(b.dataset.ship, true)));
   }
 
   async function viewOrder(id, promptShip) {
+    id = String(id);
     let o;
     if (apiBase) {
       try {
@@ -111,7 +116,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         o = json.data;
       } catch (e) { alert(e.message); return; }
     } else {
-      o = demoOrders.find((x) => x.id === id);
+      const overrides = JSON.parse(localStorage.getItem('niliya_order_status_overrides') || '{}');
+      const clientList = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
+      if (String(id).startsWith('c')) {
+        o = clientList[Number(String(id).slice(1))] || null;
+        o = o ? { ...o, id: String(id), client: true } : null;
+      } else {
+        o = demoOrders.find((x) => String(x.id) === String(id)) || null;
+      }
+      if (o && overrides[o.order_code]) o = { ...o, status: overrides[o.order_code] };
     }
     document.getElementById('orderDetail').innerHTML = `
       <h3>سفارش <span dir="ltr">${esc(o.order_code)}</span> ${badge(o.status)}</h3>
@@ -157,7 +170,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           if (!json.ok) throw new Error(json.error);
           toast('وضعیت سفارش به‌روزرسانی شد ✓');
         } else {
-          toast('به‌روزرسانی نمایشی — پس از اتصال به سرور ثبت می‌شود.');
+          // FIX-023: ذخیره وضعیت/رهگیری سفارش‌های نمایشی در localStorage
+          const ov = JSON.parse(localStorage.getItem('niliya_order_status_overrides') || '{}');
+          ov[o.order_code] = document.getElementById('newStatus').value;
+          localStorage.setItem('niliya_order_status_overrides', JSON.stringify(ov));
+          const list = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
+          const i = list.findIndex((x) => x.order_code === o.order_code);
+          if (i >= 0) {
+            list[i].status = ov[o.order_code];
+            list[i].tracking_code = document.getElementById('trackInput').value || list[i].tracking_code;
+            list[i].history.push({ at: new Date().toISOString(), st: ov[o.order_code], note: 'تغییر وضعیت از پنل (نمایشی)' });
+            localStorage.setItem('niliya_demo_orders', JSON.stringify(list));
+          }
+          toast('وضعیت سفارش نمایشی به‌روزرسانی شد ✓');
         }
         document.getElementById('orderModal').classList.remove('open');
         load();
