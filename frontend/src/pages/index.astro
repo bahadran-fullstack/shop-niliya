@@ -62,10 +62,9 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <h2 id="cats-h" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
     <div class="cat-cards">
       {catCards.map((c) => (
-        <a class="cat-card" href={u(`/category/${c.slug}`)}>
-          <img class="cc-img" src={img(c.image)} alt={c.title} loading="lazy" width="640" height="480" />
-          <span class:list={['cc-tint', `cc-${c.color}`]}></span>
-          <span class="cc-label">{c.title} <span class="arrow">‹</span></span>
+        <a class="cat-card" href={u(`/category/${c.slug}`)} aria-label={c.title}>
+          <span class="cc-ring"><img class="cc-img" src={img(c.image)} alt={`دسته ${c.title} — شاپ نیلیا`} loading="lazy" width="300" height="300" /></span>
+          <span class="cc-label">{c.title} <span class="arrow">←</span></span>
         </a>
       ))}
     </div>

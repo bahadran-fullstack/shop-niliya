@@ -176,19 +176,22 @@
    "id": 1,
    "slug": "flormar",
    "name": "Flormar",
-   "description": "برند آرایشی معتبر ترکیه"
+   "description": "برند آرایشی معتبر ترکیه",
+   "is_featured": true
   },
   {
    "id": 2,
    "slug": "golden-rose",
    "name": "Golden Rose",
-   "description": "برند آرایشی معتبر"
+   "description": "برند آرایشی معتبر",
+   "is_featured": true
   },
   {
    "id": 3,
    "slug": "niliya-select",
    "name": "انتخاب نیلیا",
-   "description": "برندهای منتخب نیلیا — نام‌گذاری نمایشی"
+   "description": "برندهای منتخب نیلیا — نام‌گذاری نمایشی",
+   "is_featured": false
   },
   {
    "id": 4,
@@ -221,7 +224,7 @@
    "category": "makeup-lips",
    "description": "برند حرفه‌ای آرایشی MAC — معرفی رده کالایی.",
    "logo": null,
-   "is_featured": true,
+   "is_featured": false,
    "is_active": true,
    "sort_order": 60,
    "note": "معرفی رده کالایی — بدون ادعای نمایندگی رسمی"
@@ -233,7 +236,7 @@
    "category": "makeup-eyes",
    "description": "برند حرفه‌ای آرایشی NYX — معرفی رده کالایی.",
    "logo": null,
-   "is_featured": true,
+   "is_featured": false,
    "is_active": true,
    "sort_order": 70,
    "note": "معرفی رده کالایی — بدون ادعای نمایندگی رسمی"
@@ -257,7 +260,7 @@
    "category": "skincare",
    "description": "برند مراقبت پوست داروخانه‌ای — معرفی رده کالایی.",
    "logo": null,
-   "is_featured": true,
+   "is_featured": false,
    "is_active": true,
    "sort_order": 90,
    "note": "معرفی رده کالایی — بدون ادعای نمایندگی رسمی"
@@ -269,7 +272,7 @@
    "category": "skincare",
    "description": "برند سرم و مراقبت پوست ترکیبی — معرفی رده کالایی.",
    "logo": null,
-   "is_featured": true,
+   "is_featured": false,
    "is_active": true,
    "sort_order": 100,
    "note": "معرفی رده کالایی — بدون ادعای نمایندگی رسمی"
@@ -305,7 +308,7 @@
    "category": "hygiene",
    "description": "برند بهداشتی و مراقبت پوست — معرفی رده کالایی.",
    "logo": null,
-   "is_featured": false,
+   "is_featured": true,
    "is_active": true,
    "sort_order": 130,
    "note": "معرفی رده کالایی — بدون ادعای نمایندگی رسمی"
