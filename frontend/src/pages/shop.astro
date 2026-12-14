@@ -38,8 +38,14 @@ const brands = store.brands;
         <div class="filter-group">
           <h4>محدوده قیمت (تومان)</h4>
           <div style="display:flex;gap:8px">
-            <input class="input" id="fMin" type="number" placeholder="از" inputmode="numeric" style="font-size:13px" aria-label="حداقل قیمت" />
-            <input class="input" id="fMax" type="number" placeholder="تا" inputmode="numeric" style="font-size:13px" aria-label="حداکثر قیمت" />
+            <span style="flex:1">
+              <input class="input" id="fMin" type="number" placeholder="از" inputmode="numeric" style="font-size:13px" aria-label="حداقل قیمت (تومان)" />
+              <div class="price-fmt" id="fMinFmt"></div>
+            </span>
+            <span style="flex:1">
+              <input class="input" id="fMax" type="number" placeholder="تا" inputmode="numeric" style="font-size:13px" aria-label="حداکثر قیمت (تومان)" />
+              <div class="price-fmt" id="fMaxFmt"></div>
+            </span>
           </div>
           <div class="range-wrap" id="priceRange">
             <span class="range-track"></span>
@@ -201,6 +207,8 @@ const brands = store.brands;
   rMin.min = PMIN; rMin.max = PMAX; rMin.step = STEP; rMin.value = PMIN;
   rMax.min = PMIN; rMax.max = PMAX; rMax.step = STEP; rMax.value = PMAX;
   function fa(n) { return Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function fmt(v) { return v ? fa(Number(String(v).replace(/\D/g, ''))) + ' تومان' : ''; }
+  function fmtHint(el, out) { document.getElementById(out).textContent = fmt(el.value); }
   function syncFromRange() {
     let lo = +rMin.value, hi = +rMax.value;
     if (lo > hi) [lo, hi] = [hi, lo];
@@ -209,8 +217,8 @@ const brands = store.brands;
     const p0 = ((lo - PMIN) / (PMAX - PMIN)) * 100, p1 = ((hi - PMIN) / (PMAX - PMIN)) * 100;
     fill.style.insetInlineStart = p0 + '%';
     fill.style.width = (p1 - p0) + '%';
-    document.getElementById('rMinLabel').textContent = 'از ' + fa(lo);
-    document.getElementById('rMaxLabel').textContent = 'تا ' + fa(hi);
+    document.getElementById('rMinLabel').textContent = 'از ' + fa(lo) + ' تومان';
+    document.getElementById('rMaxLabel').textContent = 'تا ' + fa(hi) + ' تومان';
     // فیلتر برند از لینک استریپ صفحه اصلی (?brand=slug)
   const urlBrand = new URLSearchParams(location.search).get('brand');
   if (urlBrand) {
@@ -228,6 +236,8 @@ const brands = store.brands;
     syncFromRange();
   }
   rMin.addEventListener('input', syncFromRange);
+  fMin.addEventListener('input', () => fmtHint(fMin, 'fMinFmt'));
+  fMax.addEventListener('input', () => fmtHint(fMax, 'fMaxFmt'));
   rMax.addEventListener('input', syncFromRange);
   fMin.addEventListener('change', syncFromInputs);
   fMax.addEventListener('change', syncFromInputs);
