@@ -93,4 +93,61 @@ final class ContentController
         );
         Response::ok(['message' => 'نظر شما ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.']);
     }
+
+    /**
+     * FIX-022 — پیکربندی عمومی ارسال (نرخ‌ها و شرایط؛ بدون مقادیر محرمانه)
+     */
+    public static function shippingConfig(Request $req, array $params): void
+    {
+        $raw = \ShopNiliya\Core\Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
+        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
+        if (!is_array($cfg)) Response::error('پیکربندی ارسال تنظیم نشده است.', 404);
+        unset($cfg['demo']);
+        Response::ok(['data' => $cfg]);
+    }
+
+    /**
+     * FIX-022 — استعلام هزینه ارسال: اعتبارسنجی و محاسبه کاملاً سمت سرور
+     * ورودی: {city, weight_kg, subtotal}
+     */
+    public static function shippingQuote(Request $req, array $params): void
+    {
+        $city    = trim((string) $req->input('city', ''));
+        $weight  = (float) $req->input('weight_kg', 0);
+        $subtotal = (float) $req->input('subtotal', 0);
+        if ($city === '') Response::error('شهر مقصد را انتخاب کنید.', 422);
+        if ($weight < 0 || $weight > 100) $weight = max(0.0, min($weight, 100.0));
+        if ($subtotal < 0) $subtotal = 0.0;
+
+        $raw = \ShopNiliya\Core\Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
+        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
+        if (!is_array($cfg) || !isset($cfg['rates']) || !is_array($cfg['rates'])) {
+            Response::error('پیکربندی ارسال کامل نیست.', 503);
+        }
+
+        $rate = null;
+        foreach ($cfg['rates'] as $r) {
+            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
+        }
+        if ($rate === null) {
+            foreach ($cfg['rates'] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
+        }
+        if ($rate === null) Response::error('تعرفه این شهر ثبت نشده است.', 404);
+
+        if (($cfg['mode'] ?? 'auto') === 'manual') {
+            Response::ok(['data' => ['cost' => 0, 'free' => false, 'zone' => $rate['zone'] ?? '', 'mode' => 'manual']]);
+        }
+        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) {
+            Response::ok(['data' => ['cost' => 0, 'free' => true, 'zone' => $rate['zone'] ?? '', 'mode' => 'auto']]);
+        }
+
+        $km    = max(0.0, (float) ($rate['km'] ?? 0));
+        $cost  = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
+        $stepKg = max(0.1, (float) ($cfg['weight_step_kg'] ?? 0.5));
+        $steps  = (int) ceil(max(0.0, $weight - $stepKg) / $stepKg);
+        $cost  += $steps * (float) ($cfg['weight_step_cost'] ?? 0);
+        $cost  = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
+
+        Response::ok(['data' => ['cost' => (int) round($cost), 'free' => false, 'zone' => $rate['zone'] ?? '', 'mode' => 'auto']]);
+    }
 }

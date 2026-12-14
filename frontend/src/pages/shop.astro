@@ -38,8 +38,17 @@ const brands = store.brands;
         <div class="filter-group">
           <h4>محدوده قیمت (تومان)</h4>
           <div style="display:flex;gap:8px">
-            <input class="input" id="fMin" type="number" placeholder="از" inputmode="numeric" style="font-size:13px" />
-            <input class="input" id="fMax" type="number" placeholder="تا" inputmode="numeric" style="font-size:13px" />
+            <input class="input" id="fMin" type="number" placeholder="از" inputmode="numeric" style="font-size:13px" aria-label="حداقل قیمت" />
+            <input class="input" id="fMax" type="number" placeholder="تا" inputmode="numeric" style="font-size:13px" aria-label="حداکثر قیمت" />
+          </div>
+          <div class="range-wrap" id="priceRange">
+            <span class="range-track"></span>
+            <span class="range-fill" id="rangeFill"></span>
+            <input type="range" id="rMin" aria-label="اسلایدر حداقل قیمت" />
+            <input type="range" id="rMax" aria-label="اسلایدر حداکثر قیمت" />
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-300)">
+            <span id="rMinLabel"></span><span id="rMaxLabel"></span>
           </div>
         </div>
         <div class="filter-group">
@@ -182,8 +191,51 @@ const brands = store.brands;
     });
   }
 
+  // --- اسلایدر دوطرفه قیمت (FIX-018) ---
+  const prices = products.map((p) => (p.sale_price && p.sale_price > 0 ? p.sale_price : p.price));
+  const PMIN = Math.min(...prices), PMAX = Math.max(...prices);
+  const STEP = Math.max(1000, Math.round((PMAX - PMIN) / 200 / 1000) * 1000);
+  const rMin = document.getElementById('rMin'), rMax = document.getElementById('rMax');
+  const fMin = document.getElementById('fMin'), fMax = document.getElementById('fMax');
+  const fill = document.getElementById('rangeFill');
+  rMin.min = PMIN; rMin.max = PMAX; rMin.step = STEP; rMin.value = PMIN;
+  rMax.min = PMIN; rMax.max = PMAX; rMax.step = STEP; rMax.value = PMAX;
+  function fa(n) { return Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function syncFromRange() {
+    let lo = +rMin.value, hi = +rMax.value;
+    if (lo > hi) [lo, hi] = [hi, lo];
+    fMin.value = lo > PMIN ? lo : '';
+    fMax.value = hi < PMAX ? hi : '';
+    const p0 = ((lo - PMIN) / (PMAX - PMIN)) * 100, p1 = ((hi - PMIN) / (PMAX - PMIN)) * 100;
+    fill.style.insetInlineStart = p0 + '%';
+    fill.style.width = (p1 - p0) + '%';
+    document.getElementById('rMinLabel').textContent = 'از ' + fa(lo);
+    document.getElementById('rMaxLabel').textContent = 'تا ' + fa(hi);
+    // فیلتر برند از لینک استریپ صفحه اصلی (?brand=slug)
+  const urlBrand = new URLSearchParams(location.search).get('brand');
+  if (urlBrand) {
+    const cb = document.querySelector('.f-brand[value="' + urlBrand + '"]');
+    if (cb) cb.checked = true;
+  }
+
+  apply();
+  }
+  function syncFromInputs() {
+    let lo = Number(fMin.value) || PMIN, hi = Number(fMax.value) || PMAX;
+    lo = Math.min(Math.max(lo, PMIN), PMAX); hi = Math.min(Math.max(hi, PMIN), PMAX);
+    if (lo > hi) [lo, hi] = [hi, lo];
+    rMin.value = lo; rMax.value = hi;
+    syncFromRange();
+  }
+  rMin.addEventListener('input', syncFromRange);
+  rMax.addEventListener('input', syncFromRange);
+  fMin.addEventListener('change', syncFromInputs);
+  fMax.addEventListener('change', syncFromInputs);
+  document.getElementById('fReset').addEventListener('click', () => { setTimeout(syncFromInputs, 0); });
+  syncFromRange();
+
   ['change', 'input'].forEach((ev) => {
-    document.querySelectorAll('.f-brand, #fMin, #fMax, #fStock, #fSearch, #sortSel')
+    document.querySelectorAll('.f-brand, #fStock, #fSearch, #sortSel')
       .forEach((el) => el.addEventListener(ev, apply));
   });
   document.getElementById('fReset').addEventListener('click', () => {

@@ -4,6 +4,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { u } from '../lib/config';
+import store from '../data/demo/store.json';
+
+const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__other__').map((r) => r.city);
 ---
 
 <BaseLayout title="سبد خرید" description="سبد خرید شاپ نیلیا" canonical="/cart" noindex>
@@ -22,8 +25,15 @@ import { u } from '../lib/config';
           <h3 style="margin-bottom:12px">خلاصه سفارش</h3>
           <div class="summary-row"><span>تعداد اقلام</span><strong id="sumCount">—</strong></div>
           <div class="summary-row"><span>جمع کالاها</span><strong id="sumSubtotal">—</strong></div>
-          <div class="summary-row"><span>هزینه ارسال</span><span class="free">پس از ثبت نشانی و تأیید مدیر</span></div>
-          <div class="summary-row total"><span>مبلغ قابل پرداخت (بدون ارسال)</span><strong id="sumTotal">—</strong></div>
+          <div class="summary-row"><span>هزینه ارسال</span><span class="free" id="cartShip">شهر را انتخاب کنید</span></div>
+          <div class="field" style="margin:10px 0">
+            <select class="input" id="cartCity" style="font-size:13px" aria-label="شهر برای تخمین ارسال">
+              <option value="">تخمین ارسال: شهر…</option>
+              {shipCities.map((ct) => <option value={ct}>{ct}</option>)}
+              <option value="__other__">سایر شهرها</option>
+            </select>
+          </div>
+          <div class="summary-row total"><span>مبلغ قابل پرداخت</span><strong id="sumTotal">—</strong></div>
           <a class="btn btn-primary btn-lg" id="goCheckout" href={u('/checkout')} style="width:100%;margin-top:14px">ادامه تسویه حساب</a>
           <a class="btn btn-outline" href={u('/shop')} style="width:100%;margin-top:10px">ادامه خرید</a>
         </aside>
@@ -37,6 +47,7 @@ import { u } from '../lib/config';
   import { cart, setQty, removeLine, onCartChange, cartSubtotal, cartCount } from '../lib/cart';
   import { u, img } from '../lib/config';
   import { price, faNum } from '../lib/format';
+  import store from '../data/demo/store.json';
 
   const itemsEl = document.getElementById('cartItems') as HTMLElement;
   const base = document.documentElement.getAttribute('data-base') || '';
@@ -103,6 +114,28 @@ import { u } from '../lib/config';
     });
   }
 
+  // FIX-022: تخمین ارسال در سبد خرید
+  document.getElementById('cartCity')?.addEventListener('change', (e) => {
+    const city = (e.target as HTMLSelectElement).value;
+    const el = document.getElementById('cartShip');
+    const lines = cart();
+    if (!city || lines.length === 0) { el.textContent = city ? 'سبد خالی است' : 'شهر را انتخاب کنید'; renderTotal(); return; }
+    const cfg = store.shipping;
+    const rate = cfg.rates.find((r) => r.city === city && r.active) || cfg.rates.find((r) => r.city === '__other__');
+    const sub = cartSubtotal();
+    const weight = lines.reduce((s, l) => s + Math.max(0.3, l.qty * cfg.weight_default_per_item_kg), 0);
+    if (sub >= cfg.free_above) { el.innerHTML = '<span style="color:var(--ok)">ارسال رایگان</span>'; }
+    else {
+      const steps = Math.ceil(Math.max(0, weight - cfg.weight_step_kg) / cfg.weight_step_kg);
+      let cost = rate.base + rate.km * rate.per_km + steps * cfg.weight_step_cost;
+      cost = Math.min(Math.max(cost, cfg.min_cost), cfg.max_cost);
+      el.textContent = money(cost) + ' تومان (تخمین)';
+    }
+    renderTotal();
+  });
+  function renderTotal() {
+    document.getElementById('sumTotal').textContent = money(cartSubtotal()) + ' تومان (بدون ارسال)';
+  }
   onCartChange(render);
   render();
 </script>

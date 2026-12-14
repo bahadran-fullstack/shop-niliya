@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { u, img } from '../../lib/config';
+import { API_BASE, DEMO_MODE } from '../../lib/admin';
 
 const mark = img('images/logo/niliya-mark.svg');
 const word = img('images/logo/niliya-wordmark.svg');
-const demoMode = true; // حالت نمایشی: ورود بدون رمز — روی هاست واقعی با API جایگزین می‌شود
+// FIX-025: ورود بدون رمز فقط وقتی بک‌اند متصل نیست (محیط نمایشی) — روی هاست واقعی غیرفعال
+const demoMode = DEMO_MODE;
 ---
 
 <BaseLayout title="ورود مدیر" description="ورود به پنل مدیریت شاپ نیلیا" canonical="/admin/login" noindex>

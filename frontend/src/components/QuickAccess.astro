@@ -1,12 +1,45 @@
 ---
 import u from '../lib/config';
-import { cartCount } from '../lib/cart';
+
+// FIX-014 — شناور فقط شبکه‌های اجتماعی (بدون سبد خرید): بازشدنی، مینیمال، سمت چپ
 ---
 
-<div class="quick-float" aria-label="دسترسی سریع">
-  <a class="qf qf-wa" href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="مشاوره واتساپ">💬<span class="qf-label">مشاوره</span></a>
-  <a class="qf qf-shop" href={u('/shop')} aria-label="مشاهده فروشگاه">🛍<span class="qf-label">فروشگاه</span></a>
-  <a class="qf qf-cart" href={u('/cart')} aria-label="سبد خرید">🛒<span class="qf-label">سبد خرید</span>
-    {cartCount() > 0 && <span class="cart-count">{cartCount()}</span>}
-  </a>
+<div class="social-float" id="socialFloat">
+  <button type="button" class="sf-main" id="sfToggle" aria-expanded="false" aria-label="ارتباط با ما">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+  </button>
+  <nav class="sf-list" aria-label="شبکه‌های اجتماعی و تماس">
+    <a class="sf-item sf-ig" href="https://instagram.com/shopniliya" target="_blank" rel="noopener" aria-label="اینستاگرام">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+      <span>اینستاگرام</span>
+    </a>
+    <a class="sf-item sf-wa" href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="واتساپ">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a10 10 0 0 1-1.6-.7 12 12 0 0 1-4.4-4.4c-.3-.5-.8-1.4-.8-2.6 0-1.2.7-1.9 1-2.1.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.8.8 1.9c.1.1.1.3 0 .5l-.3.5-.3.3c-.2.2-.4.4-.2.8.2.3 1 1.7 2.3 2.7 1.6 1.3 2.9 1.7 3.3 1.9.4.2.6.1.8-.1l1.2-1.4c.2-.3.4-.2.7-.1l1.9.9c.3.2.5.3.6.4.1.2.1.8-.1 1.3z"/></svg>
+      <span>واتساپ</span>
+    </a>
+    <a class="sf-item sf-tg" href="https://t.me/shopniliya" target="_blank" rel="noopener" aria-label="تلگرام">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.6 3.7 11.5c-.9.3-.9 1.4 0 1.7l4.5 1.5 1.7 5.2c.3.8 1.3 1 1.9.4l2.5-2.4 4.6 3.4c.7.5 1.7.1 1.9-.7l3-14.5c.2-1-.8-1.8-1.9-1.5zM8.9 13.9l8.7-6.9c.3-.2.6.2.4.4l-7.1 7.6-.3 3-1.7-4.1z"/></svg>
+      <span>تلگرام</span>
+    </a>
+    <a class="sf-item sf-bale" href="https://ble.ir/shopniliya" target="_blank" rel="noopener" aria-label="کانال رسمی بله">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 4.6 18.9l-.5-1.9A8 8 0 1 1 20 12h2A10 10 0 0 0 12 2z"/><path d="M9 13.5 15.5 8 13 16l-2.2-1.5L9 16.2v-2.7z"/></svg>
+      <span>کانال بله</span>
+    </a>
+    <a class="sf-item sf-tel" href="tel:+989050870367" aria-label="تماس تلفنی">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2z"/></svg>
+      <span>۰۹۰۵۰۸۷۰۳۶۷</span>
+    </a>
+  </nav>
 </div>
+
+<script>
+  const wrap = document.getElementById('socialFloat');
+  const btn = document.getElementById('sfToggle');
+  btn?.addEventListener('click', () => {
+    const open = wrap?.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(!!open));
+  });
+  document.addEventListener('click', (e) => {
+    if (wrap && !wrap.contains(e.target as Node)) wrap.classList.remove('open');
+  });
+</script>
