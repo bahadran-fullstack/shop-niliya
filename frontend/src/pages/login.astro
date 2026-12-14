@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { u } from '../lib/config';
+---
+
+<BaseLayout title="ورود | ثبت‌نام مشتری" description="ورود یا ثبت‌نام مشتریان شاپ نیلیا برای پیگیری سفارش‌ها." canonical="/login" noindex>
+  <Header active="/login" />
+  <div class="container section" style="max-width:460px">
+    <Breadcrumbs items={[{ label: 'ورود | ثبت‌نام' }]} />
+    <div class="page-card" id="authCard">
+      <div style="display:flex;gap:8px;margin-bottom:18px">
+        <button class="chip active" data-mode="login">ورود</button>
+        <button class="chip" data-mode="register">ثبت‌نام</button>
+      </div>
+      <form id="custForm" novalidate>
+        <div class="field" id="nameField" style="display:none">
+          <label for="c_name">نام و نام خانوادگی *</label>
+          <input class="input" id="c_name" autocomplete="name" />
+          <div class="field-error" data-err="c_name"></div>
+        </div>
+        <div class="field">
+          <label for="c_mobile">شماره موبایل *</label>
+          <input class="input" id="c_mobile" dir="ltr" inputmode="tel" placeholder="09…" autocomplete="tel" />
+          <div class="field-error" data-err="c_mobile"></div>
+        </div>
+        <div class="field">
+          <label for="c_pass">رمز عبور *</label>
+          <input class="input" id="c_pass" type="password" autocomplete="current-password" />
+          <div class="field-error" data-err="c_pass"></div>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" style="width:100%" id="authSubmit">ورود</button>
+        <div id="authResult" style="margin-top:12px"></div>
+      </form>
+      <p style="font-size:12px;color:var(--ink-300);margin-top:14px;text-align:center">حساب کاربری مشتری جدا از حساب مدیریت فروشگاه است.</p>
+    </div>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script>
+  let mode: 'login' | 'register' = 'login';
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+    b.addEventListener('click', () => {
+      mode = b.dataset.mode as 'login' | 'register';
+      document.querySelectorAll('[data-mode]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('nameField').style.display = mode === 'register' ? '' : 'none';
+      document.getElementById('authSubmit').textContent = mode === 'register' ? 'ثبت‌نام' : 'ورود';
+    });
+  });
+  document.getElementById('custForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = (id) => (document.getElementById(id) as HTMLInputElement).value.trim();
+    const errs: Record<string, string> = {};
+    if (mode === 'register' && val('c_name').length < 3) errs.c_name = 'نام کامل را وارد کنید.';
+    if (!/^09\d{9}$/.test(val('c_mobile'))) errs.c_mobile = 'شماره موبایل معتبر نیست (۰۹…).';
+    if (val('c_pass').length < 6) errs.c_pass = 'رمز عبور حداقل ۶ نویسه باشد.';
+    document.querySelectorAll('.field-error').forEach((el) => (el.textContent = ''));
+    Object.entries(errs).forEach(([k, v]) => {
+      const el = document.querySelector('[data-err="' + k + '"]');
+      if (el) el.textContent = v;
+    });
+    if (Object.keys(errs).length) return;
+    const customer = { name: mode === 'register' ? val('c_name') : 'مشتری نیلیا', mobile: val('c_mobile'), at: new Date().toISOString() };
+    localStorage.setItem('niliya_customer', JSON.stringify(customer));
+    document.getElementById('authResult').innerHTML =
+      '<div class="alert alert-ok">' + (mode === 'register' ? 'ثبت‌نام انجام شد' : 'خوش آمدید') + ' ✓ — ' + customer.name + '</div>';
+    setTimeout(() => { location.href = (document.documentElement.getAttribute('data-base') || '') + '/'; }, 900);
+  });
+</script>

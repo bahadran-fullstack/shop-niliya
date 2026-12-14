@@ -170,5 +170,11 @@ const connected = API_BASE !== '';
         setTimeout(() => t.remove(), 2600);
       }
     </script>
-  </body>
+  <button id="toTopBtn" class="to-top" aria-label="بازگشت به بالای صفحه">↑</button>
+<script>
+  const t = document.getElementById('toTopBtn');
+  addEventListener('scroll', () => t.classList.toggle('show', scrollY > 620), { passive: true });
+  t?.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
 </html>
