@@ -42,6 +42,43 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   });
 </script>
 
+
+<section class="panel" id="integrations" style="margin-top:20px">
+  <div class="panel-head"><h3>پلتفرم‌های مقایسه قیمت (ترب / ایمالز)</h3></div>
+  <div id="integrationsStatus"><div class="alert alert-info">در حال دریافت وضعیت…</div></div>
+  <div class="demo-note" style="margin-top:12px">🛈 تا زمان اتصال به هاست واقعی با داده واقعی، «تست اتصال» وضعیت صادقانه (غیرفعال/بدون داده) را نشان می‌دهد — هیچ موفقیت ساختگی نمایش داده نمی‌شود. مستندات: docs/10-torob-emalls.md</div>
+</section>
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  (async function integrationsStatus() {
+    const root = document.getElementById('integrationsStatus');
+    if (!apiBase) {
+      root.innerHTML = '<div class="alert alert-warn">حالت نمایشی: اتصال به بک‌اند برقرار نیست. پس از انتشار هاست، وضعیت واقعی ترب و ایمالز از API خوانده می‌شود.</div>';
+      return;
+    }
+    try {
+      const j = await (await fetch(apiBase + '/api/v1/admin/integrations', { headers: { Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') } })).json();
+      if (!j.ok) throw new Error(j.error);
+      root.innerHTML = j.data.map((s) => `
+        <div class="alert ${s.enabled ? 'alert-ok' : 'alert-warn'}" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div><strong>${s.label}</strong> — ${s.enabled ? 'فعال' : 'غیرفعال'} · ${s.store_id_set === false || s.site_url_set === false ? 'پیکربندی ناقص' : 'پیکربندی کامل'} · آیتم فید: ${s.item_count ?? '—'}${s.rejected ? ' · رد شده: ' + s.rejected : ''}${(s.issues || []).length ? ' · ⚠️ ' + s.issues.join(', ') : ''}</div>
+          <div style="display:flex;gap:8px;flex:none">
+            <button class="btn btn-sm btn-outline" data-int="${s.slug}" data-act="test">تست اتصال</button>
+          </div>
+        </div>`).join('');
+      root.querySelectorAll('[data-int]').forEach((b) => b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          const r = await (await fetch(apiBase + '/api/v1/admin/integrations/' + b.dataset.int + '/test', { method: 'POST', headers: { Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') } })).json();
+          const d = r.ok ? (r.data.ok ? '✓ موفق: ' + (r.data.note || '') : '✗ ناموفق: ' + r.data.error) : ('خطا: ' + r.error);
+          b.outerHTML = '<span style="font-size:12px;color:var(--ink-500)">' + d + '</span>';
+        } catch (e) { b.outerHTML = '<span style="font-size:12px">خطا: ' + e.message + '</span>'; }
+      }));
+    } catch (e) {
+      root.innerHTML = '<div class="alert alert-danger">دریافت وضعیت ناموفق: ' + e.message + '</div>';
+    }
+  })();
+</script>
+
 </AdminLayout>
 
 <script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>

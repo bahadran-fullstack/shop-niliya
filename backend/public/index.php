@@ -45,6 +45,9 @@ $router->post('/api/v1/payments/initiate',            [PaymentController::class,
 $router->get('/api/v1/payments/callback/{gateway}',   [PaymentController::class, 'callback']);
 $router->get('/api/v1/payments/status',               [PaymentController::class, 'status']);
 $router->get('/api/v1/feeds/torob.xml',               [TorobController::class, 'feed']);
+$router->get('/api/v1/feeds/emalls.xml',              [IntegrationController::class, 'emallsFeed']);
+$router->get('/api/v1/admin/integrations',            [IntegrationController::class, 'status']);
+$router->post('/api/v1/admin/integrations/{slug}/test', [IntegrationController::class, 'test']);
 
 // ---------- احراز هویت پنل ----------
 $router->post('/api/v1/admin/auth/login',                 [AdminAuthController::class, 'login']);
