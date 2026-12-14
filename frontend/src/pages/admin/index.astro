@@ -81,6 +81,21 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       `<div class="stat-card"><span class="label">${statusLabels[k] || k}</span><span class="value">${fa(v)}</span><span class="hint">سفارش</span></div>`
     ).join('');
 
+    // FIX-034: نمودار دونات وضعیت سفارش‌ها (conic-gradient)
+    const donutColors = { delivered: '#22c55e', shipped: '#38bdf8', processing: '#a78bfa', paid: '#f59e0b', pending_payment: '#fbbf24', cancelled: '#ef4444', returned: '#94a3b8' };
+    const entries = Object.entries(d.orders_by_status);
+    const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
+    let acc = 0;
+    const segs = entries.map(([k, v]) => {
+      const from = (acc / total) * 100; acc += v;
+      const to = (acc / total) * 100;
+      return `${donutColors[k] || '#a78bfa'} ${from}% ${to}%`;
+    });
+    const donutBg = `conic-gradient(${segs.join(', ')})`;
+    const legend = entries.map(([k, v]) =>
+      `<span class="li"><span class="sw" style="background:${donutColors[k] || '#a78bfa'}"></span>${statusLabels[k] || k} — ${fa(v)} (${Math.round((v / total) * 100)}٪)</span>`
+    ).join('');
+
     document.getElementById('dashRoot').innerHTML = `
       ${d.demo ? '<div class="demo-note" style="margin-bottom:18px">🛈 این داشبورد با <strong>دیتای نمایشی</strong> رندر شده است؛ پس از اتصال به بک‌اند، آمار واقعی نمایش داده می‌شود.</div>' : ''}
       <div class="stat-grid">
@@ -91,6 +106,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </div>
 
       <div class="stat-grid">${statusChips}</div>
+
+      <div class="donut-row">
+        <div class="donut-card">
+          <h3 style="margin:0;font-size:14px">ترکیب وضعیت سفارش‌ها</h3>
+          <div class="donut" style="background:${donutBg}"><span class="dv">${fa(total)} سفارش</span></div>
+          <div class="donut-legend">${legend}</div>
+        </div>
+        <div class="donut-card">
+          <h3 style="margin:0;font-size:14px">فروش امروز در برابر ماه</h3>
+          <div class="donut" style="background:conic-gradient(#EC4899 ${(d.sales_month.amount ? (d.sales_today.amount / Math.max(1, d.sales_month.amount)) * 100 : 0).toFixed(1)}%, #EDE9F3 0)"><span class="dv">${Math.round(d.sales_month.amount ? (d.sales_today.amount / Math.max(1, d.sales_month.amount)) * 100 : 0)}٪</span></div>
+          <div class="donut-legend">
+            <span class="li"><span class="sw" style="background:#EC4899"></span>امروز — ${money(d.sales_today.amount)}</span>
+            <span class="li"><span class="sw" style="background:#C4B5FD"></span>این ماه — ${money(d.sales_month.amount)}</span>
+          </div>
+        </div>
+      </div>
 
       <div class="panel">
         <div class="panel-head"><h3>نمودار فروش ۱۴ روز اخیر</h3><span style="font-size:12px;color:var(--ink-300)">فقط سفارش‌های پرداخت‌شده</span></div>

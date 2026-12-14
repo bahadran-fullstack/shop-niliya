@@ -21,16 +21,16 @@ const demoMode = DEMO_MODE;
 
       {demoMode && (
         <div class="demo-entry">
-          <button class="btn btn-primary btn-lg" id="demoLoginBtn" style="width:100%">🚀 ورود سریع به پنل نمایشی (بدون رمز)</button>
+          <button class="btn btn-primary btn-lg" id="demoLoginBtn" style="width:100%">ورود به پنل مدیریت (حالت نمایشی)</button>
           <p class="demo-hint">
-            این نسخه، <strong>محیط توسعه/نمایشی</strong> است و محدودیت ورود موقتاً برداشته شده تا امکان بازدید کامل پنل فراهم باشد.
+            این نسخه نمایشی است؛ روی هاست واقعی، ورود با رمز اختصاصی مدیر انجام می‌شود.
             <br />در انتقال نهایی به هاست اصلی، احراز هویت امن (رمز + قفل ورود + کد بازیابی) طبق تنظیمات بک‌اند فعال می‌شود.
           </p>
         </div>
       )}
 
       <details class="api-fold">
-        <summary>ورود با API (هاست واقعی) — برای مدیر سیستم</summary>
+        <summary>فراموشی رمز عبور</summary>
         <div id="loginAlert" style="margin:12px 0"></div>
         <form id="loginForm" novalidate>
           <div class="field">

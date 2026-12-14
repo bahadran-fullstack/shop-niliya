@@ -21,6 +21,7 @@ const nav = [
   { href: '/admin/coupons', label: 'کدهای تخفیف', icon: '🎁' },
   { group: 'محتوا و تنظیمات' },
   { href: '/admin/content', label: 'صفحات و بنرها', icon: '📄' },
+  { href: '/admin/media', label: 'رسانه', icon: '🖼' },
   { href: '/admin/blog', label: 'وبلاگ', icon: '✍️' },
   { href: '/admin/settings', label: 'تنظیمات', icon: '⚙️' },
 ];
@@ -38,7 +39,8 @@ const nav = [
   <body class="admin-body">
     <aside class="admin-sidebar" id="adminSidebar">
       <div class="admin-logo">
-        <img src={img('images/logo/logo-full.svg')} alt="شاپ نیلیا" />
+        <img src={img('images/logo/niliya-mark.svg')} alt="نشان NILIYA" width="34" height="34" />
+        <img src={img('images/logo/niliya-wordmark.svg')} alt="NILIYA" height="15" />
       </div>
       <nav class="admin-nav" aria-label="منوی پنل مدیریت">
         {nav.map((item) =>

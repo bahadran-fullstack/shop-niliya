@@ -120,3 +120,34 @@ table.admin-table { width: 100%; border-collapse: collapse; min-width: 640px; }
   .admin-content { padding: 0; }
   body { background: #fff; }
 }
+
+/* ================= FIX-034: چیدمان و اسکرول‌بار حرفه‌ای ================= */
+.admin-body { overflow-x: hidden; }
+.admin-sidebar { z-index: 40; }
+.admin-sidebar .admin-logo { display: flex; align-items: center; gap: 8px; }
+.admin-content { overflow-x: hidden; padding-bottom: 40px; }
+.admin-main::-webkit-scrollbar, .admin-content::-webkit-scrollbar, .admin-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
+.admin-main::-webkit-scrollbar-thumb, .admin-content::-webkit-scrollbar-thumb, .admin-table-wrap::-webkit-scrollbar-thumb { background: rgba(164,136,216,.45); border-radius: 8px; }
+.admin-main::-webkit-scrollbar-track, .admin-content::-webkit-scrollbar-track, .admin-table-wrap::-webkit-scrollbar-track { background: transparent; }
+.admin-table-wrap { scrollbar-width: thin; scrollbar-color: rgba(164,136,216,.45) transparent; }
+/* نمودار دونات */
+.donut-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.donut-card { background: #fff; border: 1px solid var(--line-100); border-radius: 16px; padding: 18px; text-align: center; }
+.donut { width: 150px; height: 150px; border-radius: 50%; margin: 10px auto; position: relative; }
+.donut::after { content: ''; position: absolute; inset: 22%; background: #fff; border-radius: 50%; }
+.donut .dv { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; font-weight: 800; font-size: 15px; }
+.donut-legend { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; text-align: start; }
+.donut-legend .li { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-500); }
+.donut-legend .sw { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+/* رسانه */
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+.media-item { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-100); background: #fff; }
+.media-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.media-item .m-acts { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; }
+.media-item .m-acts button { width: 26px; height: 26px; border-radius: 8px; border: none; cursor: pointer; font-size: 12px; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+@media (max-width: 768px) {
+  .admin-content { padding: 14px 12px 40px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-topbar h1 { font-size: 1.05rem; }
+  .donut { width: 120px; height: 120px; }
+}

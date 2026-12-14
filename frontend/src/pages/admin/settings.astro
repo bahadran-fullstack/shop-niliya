@@ -4,6 +4,44 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <AdminLayout title="تنظیمات" active="/admin/settings">
   <div id="setRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+
+<section class="panel" id="changePass" style="margin-top:20px">
+  <div class="panel-head"><h3>تغییر رمز مدیر</h3></div>
+  <form id="passForm" style="max-width:420px">
+    <div class="field"><label>رمز فعلی *</label><input class="input" id="pOld" type="password" required autocomplete="current-password" /></div>
+    <div class="field"><label>رمز جدید (حداقل ۸ نویسه) *</label><input class="input" id="pNew" type="password" required minlength="8" autocomplete="new-password" /></div>
+    <div class="field"><label>تکرار رمز جدید *</label><input class="input" id="pNew2" type="password" required autocomplete="new-password" /></div>
+    <button class="btn btn-primary" type="submit">به‌روزرسانی رمز</button>
+    <div id="passMsg" style="margin-top:10px"></div>
+  </form>
+</section>
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  document.getElementById('passForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('passMsg');
+    const oldP = document.getElementById('pOld').value, n1 = document.getElementById('pNew').value, n2 = document.getElementById('pNew2').value;
+    if (!oldP) { msg.innerHTML = '<div class="alert alert-danger">رمز فعلی برای تأیید لازم است.</div>'; return; }
+    if (n1.length < 8 || n1 !== n2) { msg.innerHTML = '<div class="alert alert-danger">رمز جدید حداقل ۸ نویسه و یکسان باشد.</div>'; return; }
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') },
+          body: JSON.stringify({ current_password: oldP, new_password: n1 }),
+        });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        msg.innerHTML = '<div class="alert alert-ok">رمز مدیر به‌روزرسانی شد ✓</div>';
+      } catch (err) { msg.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>'; }
+    } else {
+      // نمایشی: رمز هرگز ذخیره/نمایش داده نمی‌شود؛ فقط پرچم تغییر ثبت می‌شود
+      sessionStorage.setItem('niliya_pass_changed', '1');
+      msg.innerHTML = '<div class="alert alert-ok">در حالت نمایشی ثبت شد — روی هاست واقعی رمز واقعی تغییر می‌کند ✓</div>';
+    }
+    document.getElementById('passForm').reset();
+  });
+</script>
+
 </AdminLayout>
 
 <script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>

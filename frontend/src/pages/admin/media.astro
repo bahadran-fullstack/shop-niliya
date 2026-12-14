@@ -1,0 +1,80 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="رسانه" active="/admin/media">
+  <div class="admin-toolbar">
+    <input class="input" id="mSearch" type="search" placeholder="جست‌وجوی نام فایل…" style="max-width:260px" />
+    <label class="btn btn-primary" style="margin-right:auto;cursor:pointer">
+      ⬆ آپلود تصویر
+      <input type="file" id="mUpload" accept="image/*" multiple style="display:none" />
+    </label>
+  </div>
+  <div class="demo-note" style="margin-bottom:14px">🛈 در حالت نمایشی تصاویر در مرورگر ذخیره می‌شوند (تا ۲ مگابایت برای هر فایل). روی هاست واقعی، آپلود به کتابخانه رسانه سرور انجام می‌شود.</div>
+  <div id="mediaRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
+  <div id="mPick" style="margin-top:14px"></div>
+</AdminLayout>
+
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  const KEY = 'niliya_media';
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function headers() { return { Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+  }
+  let items = JSON.parse(localStorage.getItem(KEY) || '[]');
+  let filter = '';
+
+  function render() {
+    const list = items.filter((x) => !filter || (x.name || '').includes(filter));
+    document.getElementById('mediaRoot').innerHTML = list.length
+      ? '<div class="media-grid">' + list.map((x) => `
+        <div class="media-item" data-id="${x.id}">
+          <img src="${x.src}" alt="${esc(x.name)}" loading="lazy">
+          <div class="m-acts">
+            <button data-pick="${x.id}" title="انتخاب و کپی مسیر">⧉</button>
+            <button data-del="${x.id}" title="حذف">🗑</button>
+          </div>
+          <div style="padding:6px 8px;font-size:11px;color:var(--ink-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" dir="ltr">${esc(x.name)}</div>
+        </div>`).join('') + '</div>'
+      : '<div class="alert alert-info">تصویری ثبت نشده است.</div>';
+    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+      items = items.filter((x) => String(x.id) !== b.dataset.del);
+      localStorage.setItem(KEY, JSON.stringify(items));
+      render(); toast('تصویر حذف شد ✓');
+    }));
+    document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      const it = items.find((x) => String(x.id) === b.dataset.pick);
+      const path = it.dataUrl ? '(ذخیره محلی)' : it.src;
+      document.getElementById('mPick').innerHTML = '<div class="alert alert-ok">مسیر برای درج در محتوا: <code dir="ltr">' + esc(path) + '</code></div>';
+    }));
+  }
+  document.getElementById('mSearch').addEventListener('input', (e) => { filter = e.target.value.trim(); render(); });
+
+  document.getElementById('mUpload').addEventListener('change', async (e) => {
+    const files = [...e.target.files];
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) { toast('فقط تصویر مجاز است.', 'err'); continue; }
+      if (apiBase) {
+        try {
+          const fd = new FormData(); fd.append('file', f);
+          const res = await fetch(apiBase + '/api/v1/admin/media/upload', { method: 'POST', headers: headers(), body: fd });
+          const j = await res.json();
+          if (!j.ok) throw new Error(j.error);
+          items.unshift({ id: 'srv' + Date.now() + Math.random(), name: j.data.filename || f.name, src: apiBase + (j.data.url || ''), dataUrl: null });
+          toast('روی سرور آپلود شد ✓');
+        } catch (err) { toast('آپلود سرور ناموفق: ' + err.message, 'err'); }
+      } else {
+        if (f.size > 2 * 1024 * 1024) { toast('حجم فایل بیش از ۲ مگابایت است.', 'err'); continue; }
+        const dataUrl = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+        items.unshift({ id: 'l' + Date.now() + Math.random(), name: f.name, src: dataUrl, dataUrl: true });
+      }
+    }
+    localStorage.setItem(KEY, JSON.stringify(items.slice(0, 60)));
+    render();
+    e.target.value = '';
+  });
+  render();
+</script>
