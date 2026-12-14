@@ -10,11 +10,13 @@ export function getStaticPaths() {
   return store.blog.map((b) => ({ params: { slug: b.slug }, props: { post: b } }));
 }
 const { post } = Astro.props;
-const others = store.blog.filter((b) => b.slug !== post.slug).slice(0, 2);
+const sameCat = store.blog.filter((b) => b.slug !== post.slug && b.category === post.category);
+const others = [...sameCat, ...store.blog.filter((b) => b.slug !== post.slug && b.category !== post.category)].slice(0, 3);
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: post.title,
+  datePublished: post.date,
   image: [img(post.cover)],
   author: { '@type': 'Organization', name: 'شاپ نیلیا' },
   publisher: { '@type': 'Organization', name: 'شاپ نیلیا' },
@@ -29,7 +31,7 @@ const articleSchema = {
       <span class="badge badge-new">{post.category}</span>
       <h1 style="margin-top:10px">{post.title}</h1>
       <p style="font-size:13px;color:var(--ink-300)">{post.date} · تیم نیلیا</p>
-      <img src={img(post.cover)} alt={post.title} width="800" height="1000" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;margin-bottom:20px" />
+      <img src={img(post.cover)} alt={post.cover_alt || post.title} width="800" height="1000" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;margin-bottom:20px" />
       <set:html set:html={post.html} />
     </div>
 

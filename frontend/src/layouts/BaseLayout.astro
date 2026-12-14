@@ -123,10 +123,10 @@ const connected = API_BASE !== '';
               if (t) t.innerHTML = (h.title_top || '') + ' <span class="grad">' + (h.title_grad || '') + '</span>';
               const sub = sl.querySelector<HTMLElement>('.hero-sub');
               if (sub) sub.textContent = h.subtitle || '';
-              const mImg = sl.querySelector<HTMLImageElement>('.hero-img.model img');
-              if (mImg) { mImg.src = homePath + h.model_image.replace(/^\/+/, ''); mImg.style.setProperty('--mp', h.model_pos || '50% 32%'); }
-              const pImg = sl.querySelector<HTMLImageElement>('.hero-img.products img');
-              if (pImg) { pImg.src = homePath + h.product_image.replace(/^\/+/, ''); pImg.style.setProperty('--pp', h.product_pos || '50% 50%'); }
+              const bg = sl.querySelector<HTMLImageElement>('.hero-bg');
+              if (bg && h.banner_image) { bg.src = homePath + h.banner_image.replace(/^\/+/, ''); bg.style.setProperty('--pos', h.pos || '50% 35%'); }
+              if (bg && h.mobile_image) bg.style.setProperty('--mpos', h.mpos || '50% 22%');
+              if (bg && h.pos) bg.style.setProperty('--pos', h.pos);
               sl.dataset.h = h.height || 'md';
               const links = sl.querySelectorAll<HTMLAnchorElement>('.hero-ctas a');
               if (links[0]) { links[0].textContent = h.cta1_label || ''; links[0].href = homePath.replace(/\/$/, '') + (h.cta1_link || '/shop'); }
