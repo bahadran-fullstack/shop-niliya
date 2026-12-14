@@ -25,14 +25,21 @@ const articleSchema = {
 
 <BaseLayout title={post.title} description={post.excerpt} canonical={`/blog/${post.slug}`} ogImage={post.cover} jsonLd={[articleSchema]}>
   <Header active="/blog" />
-  <div class="container section" style="max-width:840px">
+  <div class="container section" style="max-width:1080px">
     <Breadcrumbs items={[{ label: 'وبلاگ', href: '/blog' }, { label: post.title }]} />
-    <div class="page-card prose">
-      <span class="badge badge-new">{post.category}</span>
-      <h1 style="margin-top:10px">{post.title}</h1>
-      <p style="font-size:13px;color:var(--ink-300)">{post.date} · تیم نیلیا</p>
-      <img src={img(post.cover)} alt={post.cover_alt || post.title} width="800" height="1000" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;margin-bottom:20px" />
-      <set:html set:html={post.html} />
+    <div class="article-layout">
+      <!-- فهرست مطالب — سمت چپ محتوا (FIX-032) -->
+      <div class="page-card prose">
+        <span class="badge badge-new">{post.category}</span>
+        <h1 style="margin-top:10px">{post.title}</h1>
+        <p style="font-size:13px;color:var(--ink-300)">{post.date} · تیم نیلیا</p>
+        <img src={img(post.cover)} alt={post.cover_alt || post.title} width="800" height="1000" style="border-radius:var(--radius-lg);max-height:420px;object-fit:cover;margin-bottom:20px" />
+        <set:html set:html={post.html} />
+      </div>
+      <aside class="article-toc" id="articleToc" aria-label="فهرست مطالب">
+        <p class="toc-title">فهرست مطالب</p>
+        <nav id="tocList"></nav>
+      </aside>
     </div>
 
     {others.length > 0 && (
@@ -54,4 +61,43 @@ const articleSchema = {
     )}
   </div>
   <Footer />
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+<style>
+  .article-layout { display: grid; grid-template-columns: 250px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 960px) { .article-layout { grid-template-columns: 1fr; } .article-toc { display: none; } }
+  .article-toc { position: sticky; top: 92px; background: #fff; border: 1px solid var(--line-100); border-radius: 16px; padding: 16px; }
+  .toc-title { font-weight: 800; font-size: 13.5px; margin: 0 0 10px; color: var(--ink-800); }
+  .toc-list a { display: block; font-size: 12.5px; color: var(--ink-500); text-decoration: none; padding: 5px 0; line-height: 1.8; transition: color .2s; }
+  .toc-list a:hover { color: var(--pink-600); }
+  .toc-list a.toc-h3 { padding-inline-start: 12px; font-size: 12px; }
+  .read-progress { position: fixed; top: 0; right: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--lilac-600), var(--pink-600)); z-index: 90; transition: width .1s linear; }
+</style>
+<script>
+  // FIX-032: فهرست مطالب از h2/h3 + نوار پیشرفت مطالعه
+  const prose = document.querySelector('.article-layout .prose');
+  const tocList = document.getElementById('tocList');
+  if (prose && tocList) {
+    const heads = prose.querySelectorAll('h2, h3');
+    let n = 0;
+    heads.forEach((hd) => {
+      n += 1;
+      hd.id = 'sec-' + n;
+      const link = document.createElement('a');
+      link.href = '#sec-' + n;
+      link.textContent = hd.textContent || '';
+      link.className = hd.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
+      tocList.appendChild(link);
+    });
+    if (n === 0) document.getElementById('articleToc').style.display = 'none';
+  }
+  const bar = document.getElementById('readProgress');
+  const onScroll = () => {
+    const h = document.documentElement;
+    const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    if (bar) bar.style.width = (p * 100).toFixed(1) + '%';
+  };
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
 </BaseLayout>
