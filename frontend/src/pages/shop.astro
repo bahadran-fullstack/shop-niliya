@@ -267,3 +267,19 @@ const brands = store.brands;
 
   apply();
 </script>
+
+<script>
+  // FIX-042: فیلتر برند فروشگاه هم از داده پنل + اعمال تغییرات زنده
+  const brandOverrideApplied = (() => {
+    const ov = JSON.parse(localStorage.getItem('niliya_brand_overrides') || '{}');
+    document.querySelectorAll('input[name="brand"], [data-filter-brand]').forEach((el) => {
+      const slug = el.name === 'brand' ? el.value : el.dataset.filterBrand;
+      const o = ov[slug];
+      if (!o) return;
+      if (o.is_active === false) { el.closest('label, li, div')?.style.setProperty('display', 'none'); return; }
+      const lbl = el.closest('label, li')?.querySelector('span, label');
+      if (o.name && lbl) lbl.textContent = o.name;
+    });
+    return true;
+  })();
+</script>

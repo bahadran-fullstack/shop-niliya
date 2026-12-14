@@ -119,3 +119,13 @@ const kind = 'category';
   });
   load();
 </script>
+
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  // FIX-042: ذخیره تغییرات برند برای اعمال فوری روی سایت (دمو: localStorage)
+  window.saveBrandOverride = function (slug, patch) {
+    if (apiBase) return; // روی هاست واقعی ذخیره سمت سرور انجام می‌شود
+    const ov = JSON.parse(localStorage.getItem('niliya_brand_overrides') || '{}');
+    ov[slug] = Object.assign(ov[slug] || {}, patch);
+    localStorage.setItem('niliya_brand_overrides', JSON.stringify(ov));
+  };
+</script>
