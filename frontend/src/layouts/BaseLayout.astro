@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import QuickAccess from '../components/QuickAccess.astro';
 import { API_BASE } from '../lib/config';
 import u, { img } from '../lib/config';
 import fontRegular from '../assets/fonts/Vazirmatn-Regular.woff2?url';
@@ -37,7 +38,7 @@ const connected = API_BASE !== '';
     {!noindex ? <meta name="robots" content="index, follow" /> : <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href={img('favicon.svg')} />
-    <link rel="apple-touch-icon" href={img('images/logo/favicon-512.png')} />
+    <link rel="apple-touch-icon" href={img('apple-touch-icon.png')} />
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="شاپ نیلیا" />
@@ -57,7 +58,7 @@ const connected = API_BASE !== '';
         name: 'شاپ نیلیا',
         alternateName: 'Shop Niliya',
         url: canonicalUrl,
-        logo: site + base + '/images/logo/logo-mark.png',
+        logo: site + base + '/images/logo/niliya-192.png',
         contactPoint: [{ '@type': 'ContactPoint', telephone: '+989050870367', contactType: 'customer service', availableLanguage: 'Persian' }],
         sameAs: ['https://instagram.com/shopniliya', 'https://ble.ir/shopniliya'],
       };
@@ -73,16 +74,8 @@ const connected = API_BASE !== '';
   <body>
     <slot />
 
-    <!-- دکمه‌های شناور ارتباطی: واتساپ و اینستاگرام و بله -->
-    <nav class="contact-float" aria-label="راه‌های ارتباطی">
-      <a class="cf-wa" href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="واتساپ شاپ نیلیا">✆</a>
-      <a class="cf-ig" href="https://instagram.com/shopniliya" target="_blank" rel="noopener" aria-label="اینستاگرام شاپ نیلیا">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
-      </a>
-      <a class="cf-bale" href="https://ble.ir/shopniliya" target="_blank" rel="noopener" aria-label="بله شاپ نیلیا">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6 2 11c0 3 1.6 5.6 4.1 7.3L5 22l3.9-1.9c1 .3 2 .4 3.1.4 5.5 0 10-4 10-9S17.5 2 12 2z"/></svg>
-      </a>
-    </nav>
+    <!-- دسترسی سریع شناور: فروشگاه، سبد خرید، مشاوره (FIX-007) -->
+    <QuickAccess />
 
     <style is:global set:html={`
       @font-face { font-family:'Vazirmatn'; src:url('${fontRegular}') format('woff2'); font-weight:400; font-display:swap; }
@@ -109,11 +102,61 @@ const connected = API_BASE !== '';
       }
       window.addEventListener('niliya:add-to-cart', (e) => {
         const p = (e as CustomEvent).detail;
-        addToCart(p, p.qty ?? 1, p.variant_id ?? null, p.variant_name ?? null);
+        addToCart(p, 1, p.variant_id ?? null, p.variant_name ?? null);
         updateBadge();
         toast('محصول به سبد اضافه شد');
       });
       updateBadge();
+
+      // FIX-014/15: اعمال اورراید‌های مدیریت محتوا (ذخیره‌شده از پنل نمایشی) — فقط صفحه اصلی
+      try {
+        const ovr = JSON.parse(localStorage.getItem('niliya_content_overrides') || 'null');
+        const homePath = (document.documentElement.getAttribute('data-base') || '') + '/';
+        const norm = (p: string) => p.replace(/index\.html$/, '').replace(/\/$/, '');
+        if (ovr && norm(location.pathname) === norm(homePath)) {
+          if (Array.isArray(ovr.hero) && ovr.hero.length) {
+            const slides = document.querySelectorAll<HTMLElement>('.hero-slide');
+            ovr.hero.forEach((h: any, i: number) => {
+              const sl = slides[i];
+              if (!sl) return;
+              const t = sl.querySelector<HTMLElement>('.hero-title');
+              if (t) t.innerHTML = (h.title_top || '') + ' <span class="grad">' + (h.title_grad || '') + '</span>';
+              const sub = sl.querySelector<HTMLElement>('.hero-sub');
+              if (sub) sub.textContent = h.subtitle || '';
+              const mImg = sl.querySelector<HTMLImageElement>('.hero-img.model img');
+              if (mImg) { mImg.src = homePath + h.model_image.replace(/^\/+/, ''); mImg.style.setProperty('--mp', h.model_pos || '50% 32%'); }
+              const pImg = sl.querySelector<HTMLImageElement>('.hero-img.products img');
+              if (pImg) { pImg.src = homePath + h.product_image.replace(/^\/+/, ''); pImg.style.setProperty('--pp', h.product_pos || '50% 50%'); }
+              sl.dataset.h = h.height || 'md';
+              const links = sl.querySelectorAll<HTMLAnchorElement>('.hero-ctas a');
+              if (links[0]) { links[0].textContent = h.cta1_label || ''; links[0].href = homePath.replace(/\/$/, '') + (h.cta1_link || '/shop'); }
+              if (links[1]) { links[1].textContent = h.cta2_label || ''; links[1].href = homePath.replace(/\/$/, '') + (h.cta2_link || '/shop'); }
+            });
+          }
+          if (Array.isArray(ovr.catCards) && ovr.catCards.length) {
+            const cards = document.querySelectorAll<HTMLElement>('.cat-card');
+            ovr.catCards.forEach((c: any, i: number) => {
+              const el = cards[i] as HTMLElement | null;
+              if (!el) return;
+              el.setAttribute('href', homePath + 'category/' + (c.slug || ''));
+              const lbl = el.querySelector<HTMLElement>('.cc-label');
+              if (lbl && lbl.firstChild) lbl.firstChild.textContent = (c.title || '') + ' ';
+              const im = el.querySelector<HTMLImageElement>('.cc-img');
+              if (im) im.src = homePath + c.image.replace(/^\/+/, '');
+            });
+          }
+          const main = document.getElementById('homeSections');
+          if (main) {
+            const secs: Record<string, HTMLElement> = {};
+            main.querySelectorAll<HTMLElement>('[data-sec]').forEach((el) => { secs[el.dataset.sec as string] = el; });
+            if (Array.isArray(ovr.order) && ovr.order.length) {
+              ovr.order.forEach((k: string) => { const el = secs[k]; if (el) main.appendChild(el); });
+              Object.keys(secs).forEach((k) => { if (!ovr.order.includes(k) && secs[k]) main.appendChild(secs[k]); });
+            }
+            (ovr.hidden || []).forEach((k: string) => { const el = secs[k]; if (el) el.style.display = 'none'; });
+          }
+        }
+      } catch { /* اورراید نامعتبر — نادیده گرفته شد */ }
 
       // اعلان ظریف (بدون کتابخانه)
       function toast(msg: string) {

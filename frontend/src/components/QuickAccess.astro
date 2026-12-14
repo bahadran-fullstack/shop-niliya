@@ -1,0 +1,12 @@
+---
+import u from '../lib/config';
+import { cartCount } from '../lib/cart';
+---
+
+<div class="quick-float" aria-label="دسترسی سریع">
+  <a class="qf qf-wa" href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="مشاوره واتساپ">💬<span class="qf-label">مشاوره</span></a>
+  <a class="qf qf-shop" href={u('/shop')} aria-label="مشاهده فروشگاه">🛍<span class="qf-label">فروشگاه</span></a>
+  <a class="qf qf-cart" href={u('/cart')} aria-label="سبد خرید">🛒<span class="qf-label">سبد خرید</span>
+    {cartCount() > 0 && <span class="cart-count">{cartCount()}</span>}
+  </a>
+</div>

@@ -1,16 +1,26 @@
 ---
 import u, { img } from '../lib/config';
 import { cartCount } from '../lib/cart';
+import store from '../data/demo/store.json';
 
 interface Props { active?: string }
 const { active = '' } = Astro.props;
 
-const logo = img('images/logo/logo-full.svg');
+const mark = img('images/logo/niliya-mark.svg');
+const wordmark = img('images/logo/niliya-wordmark.svg');
+
+// گروه‌بندی دسته‌ها برای زیرمنوی فروشگاه (از داده واقعی فروشگاه)
+const catMap = Object.fromEntries(store.categories.map((c) => [c.slug, c]));
+const shopGroups = [
+  { title: 'آرایشی', slugs: ['makeup-lips', 'makeup-face', 'makeup-eyes'] },
+  { title: 'مراقبت', slugs: ['skincare', 'haircare'] },
+  { title: 'عطر و بهداشتی', slugs: ['perfume', 'hygiene'] },
+  { title: 'ابزار', slugs: ['tools'] },
+].map((g) => ({ ...g, cats: g.slugs.map((s) => catMap[s]).filter(Boolean) })).filter((g) => g.cats.length);
+
 const links = [
   { href: '/', label: 'صفحه اصلی' },
-  { href: '/shop', label: 'فروشگاه' },
-  { href: '/category/makeup-lips', label: 'آرایشی لب' },
-  { href: '/category/skincare', label: 'مراقبت پوست' },
+  { href: '/shop', label: 'فروشگاه', shop: true },
   { href: '/blog', label: 'وبلاگ' },
   { href: '/contact', label: 'تماس با ما' },
 ];
@@ -29,8 +39,9 @@ const links = [
   <div class="container header-row">
     <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="منو" aria-expanded="false">☰</button>
 
-    <a class="logo-link" href={u('/')} aria-label="شاپ نیلیا — صفحه اصلی">
-      <img src={logo} alt="لوگوی شاپ نیلیا" width="auto" height="42" />
+    <a class="logo-link" href={u('/')} aria-label="NILIYA — Shop Niliya">
+      <img src={mark} alt="NILIYA logo mark" width="40" height="40" class="logo-mark" />
+      <img src={wordmark} alt="NILIYA" width="auto" height="17" class="logo-word" />
     </a>
 
     <form class="header-search" role="search" action={u('/shop')} method="get">
@@ -53,7 +64,27 @@ const links = [
     <div class="container">
       <ul>
         {links.map((l) => (
-          <li><a href={u(l.href)} class:list={[active === l.href && 'active']}>{l.label}</a></li>
+          <li class:list={[l.shop && 'nav-shop']}>
+            <a href={u(l.href)} class:list={[active === l.href && 'active']}>{l.label}{l.shop && <span class="caret">▾</span>}</a>
+            {l.shop && (
+              <div class="shop-dropdown" role="menu">
+                {shopGroups.map((g) => (
+                  <div class="sd-col">
+                    <p class="sd-title">{g.title}</p>
+                    {g.cats.map((c) => (
+                      <a href={u(`/category/${c.slug}`)} role="menuitem">{c.icon} {c.name}</a>
+                    ))}
+                  </div>
+                ))}
+                <div class="sd-col sd-cta">
+                  <p class="sd-title">پیشنهادها</p>
+                  <a href={u('/shop?sort=bestsell')}>✦ پرفروش‌ترین‌ها</a>
+                  <a href={u('/shop')}>🛍 همه محصولات</a>
+                  <a href={u('/blog')}>📖 وبلاگ زیبایی</a>
+                </div>
+              </div>
+            )}
+          </li>
         ))}
       </ul>
     </div>
@@ -61,7 +92,30 @@ const links = [
 
   <nav class="mobile-nav" id="mobileNav" aria-label="منوی موبایل">
     <ul>
-      {links.map((l) => <li><a href={u(l.href)}>{l.label}</a></li>)}
+      {links.map((l) => (
+        <li>
+          {l.shop ? (
+            <div class="m-acc">
+              <button type="button" class="m-acc-toggle" aria-expanded="false">فروشگاه <span class="caret">▾</span></button>
+              <div class="m-acc-body" hidden>
+                {shopGroups.map((g) => (
+                  <div class="m-acc-group">
+                    <p class="sd-title">{g.title}</p>
+                    {g.cats.map((c) => <a href={u(`/category/${c.slug}`)}>{c.icon} {c.name}</a>)}
+                  </div>
+                ))}
+                <div class="m-acc-group">
+                  <p class="sd-title">پیشنهادها</p>
+                  <a href={u('/shop')}>🛍 همه محصولات</a>
+                  <a href={u('/blog')}>📖 وبلاگ</a>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <a href={u(l.href)}>{l.label}</a>
+          )}
+        </li>
+      ))}
     </ul>
   </nav>
 </header>
@@ -72,5 +126,13 @@ const links = [
   btn?.addEventListener('click', () => {
     const open = nav?.classList.toggle('open');
     btn.setAttribute('aria-expanded', String(!!open));
+  });
+  // آکاردئون زیرمنوی موبایل
+  document.querySelectorAll<HTMLButtonElement>('.m-acc-toggle').forEach((t) => {
+    t.addEventListener('click', () => {
+      const body = t.nextElementSibling as HTMLElement | null;
+      const open = body ? body.toggleAttribute('hidden') === false : false;
+      t.setAttribute('aria-expanded', String(open));
+    });
   });
 </script>

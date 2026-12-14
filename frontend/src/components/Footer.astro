@@ -2,64 +2,35 @@
 import u, { img } from '../lib/config';
 import { faNum } from '../lib/format';
 
-const logo = img('images/logo/logo-white.svg');
+const mark = img('images/logo/niliya-mark.svg');
+const word = img('images/logo/niliya-wordmark.svg');
 const year = faNum(new Date().getFullYear());
 ---
 
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <a href={u('/')}>
-          <img src={logo} alt="شاپ نیلیا" width="190" height="auto" />
-        </a>
-        <p class="footer-desc" style="margin-top:14px">
-          شاپ نیلیا فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی است؛ انتخابی ساده و مطمئن برای زیبایی روزانه شما. ارسال به تمام نقاط ایران.
-        </p>
-        <div class="footer-contact">
-          <span>📞 <a dir="ltr" href="tel:+989050870367">09050870367</a> — تماس و واتساپ</span>
-          <span>📸 <a href="https://instagram.com/shopniliya" target="_blank" rel="noopener">اینستاگرام shopniliya@</a></span>
-          <span>🕊 <a href="https://ble.ir/shopniliya" target="_blank" rel="noopener">کانال بله</a></span>
-        </div>
-      </div>
-
-      <div>
-        <h4>دسترسی سریع</h4>
-        <ul>
-          <li><a href={u('/shop')}>فروشگاه</a></li>
-          <li><a href={u('/cart')}>سبد خرید</a></li>
-          <li><a href={u('/track')}>پیگیری سفارش</a></li>
-          <li><a href={u('/faq')}>سؤالات متداول</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4>اطلاعات فروشگاه</h4>
-        <ul>
-          <li><a href={u('/about')}>درباره ما</a></li>
-          <li><a href={u('/contact')}>تماس با ما</a></li>
-          <li><a href={u('/terms')}>قوانین و مقررات</a></li>
-          <li><a href={u('/shipping')}>شرایط ارسال</a></li>
-          <li><a href={u('/returns')}>شرایط مرجوعی</a></li>
-          <li><a href={u('/privacy')}>حریم خصوصی</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h4>دسته‌بندی‌ها</h4>
-        <ul>
-          <li><a href={u('/category/makeup-lips')}>آرایشی لب</a></li>
-          <li><a href={u('/category/makeup-face')}>آرایشی صورت</a></li>
-          <li><a href={u('/category/makeup-eyes')}>آرایشی چشم</a></li>
-          <li><a href={u('/category/skincare')}>مراقبت پوست</a></li>
-          <li><a href={u('/category/haircare')}>مراقبت مو</a></li>
-        </ul>
-      </div>
+  <div class="container footer-min">
+    <a class="fm-logo" href={u('/')} aria-label="NILIYA">
+      <img class="mark" src={mark} alt="NILIYA logo" width="42" height="42" />
+      <img class="word" src={word} alt="NILIYA" width="auto" height="16" />
+    </a>
+    <p class="fm-tag">فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی — ارسال به تمام نقاط ایران</p>
+    <nav class="fm-links" aria-label="لینک‌های فوتر">
+      <a href={u('/shop')}>فروشگاه</a>
+      <a href={u('/blog')}>وبلاگ</a>
+      <a href={u('/faq')}>سؤالات متداول</a>
+      <a href={u('/track')}>پیگیری سفارش</a>
+      <a href={u('/about')}>درباره ما</a>
+      <a href={u('/contact')}>تماس با ما</a>
+      <a href={u('/terms')}>قوانین</a>
+      <a href={u('/shipping')}>ارسال</a>
+      <a href={u('/returns')}>مرجوعی</a>
+      <a href={u('/privacy')}>حریم خصوصی</a>
+    </nav>
+    <div class="fm-social">
+      <a href="https://instagram.com/shopniliya" target="_blank" rel="noopener" aria-label="اینستاگرام">📸</a>
+      <a href="https://ble.ir/shopniliya" target="_blank" rel="noopener" aria-label="کانال بله">🕊</a>
+      <a href="https://wa.me/989050870367" target="_blank" rel="noopener" aria-label="واتساپ">💬</a>
     </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="container">
-      © {year} شاپ نیلیا — تمام حقوق برای فروشگاه محفوظ است | مدیریت: نگار راهب
-    </div>
+    <p class="fm-copy">© {year} NILIYA · Shop Niliya — مدیریت: نگار راهب</p>
   </div>
 </footer>
