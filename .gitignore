@@ -8,6 +8,9 @@ frontend/.astro/
 backend/.env
 frontend/.env
 *.local
+.env.*
+!/.env.example
+!**/.env.example
 
 # لاگ‌ها و فایل‌های سیستمی
 *.log
