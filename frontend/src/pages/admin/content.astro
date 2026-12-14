@@ -7,6 +7,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <button class="chip active" data-tab="pages">📄 صفحات سایت</button>
     <button class="chip" data-tab="banners">🖼 بنرها</button>
     <button class="chip" data-tab="faqs">❓ سؤالات متداول</button>
+    <button class="chip" data-tab="layout">🎛 چیدمان صفحه اصلی</button>
   </div>
   <div id="tabRoot"></div>
 </AdminLayout>
@@ -29,18 +30,127 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     { id: 6, slug: 'privacy', title: 'حریم خصوصی', status: 'published', content: '' },
   ];
   const demoBanners = [
-    { id: 1, title: 'کالکشن محصولات آرایشی نیلیا', image: '/images/banners/b1.webp', link: '/shop', position: 'home_slider', sort_order: 10, is_active: 1 },
-    { id: 2, title: 'تازه‌های مراقبت پوست', image: '/images/banners/b2.webp', link: '/category/skincare', position: 'home_slider', sort_order: 20, is_active: 1 },
-    { id: 3, title: 'محبوب‌ترین‌های فلورمار', image: '/images/banners/b3.webp', link: '/category/makeup-lips', position: 'home_slider', sort_order: 30, is_active: 1 },
+    { id: 1, title: 'کالکشن محصولات آرایشی نیلیا', image: '/images/banners/bn-bridal.webp', link: '/shop', position: 'home_slider', sort_order: 10, is_active: 1 },
+    { id: 2, title: 'تازه‌های مراقبت پوست', image: '/images/banners/bn-apply.webp', link: '/category/skincare', position: 'home_slider', sort_order: 20, is_active: 1 },
+    { id: 3, title: 'محبوب‌ترین‌های فلورمار', image: '/images/banners/bn-gold.webp', link: '/category/makeup-lips', position: 'home_slider', sort_order: 30, is_active: 1 },
   ];
   const demoFaqs = [
     { id: 1, question: 'چقدر طول می‌کشد سفارشم برسد؟', answer: '۲ تا ۵ روز کاری بسته به مقصد.', sort_order: 1, is_active: 1 },
     { id: 2, question: 'آیا به شهرستان هم ارسال می‌کنید؟', answer: 'بله، به تمام نقاط ایران.', sort_order: 2, is_active: 1 },
   ];
 
+
+  /* ---------- چیدمان صفحه اصلی (نمایشی — اعمال زنده از localStorage + خروجی JSON) ---------- */
+  const LS_KEY = 'niliya_content_overrides';
+  function getOvr() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; } }
+  function setOvr(o) { localStorage.setItem(LS_KEY, JSON.stringify(o)); }
+  const SEC_NAMES = { hero: 'هیرو', cats: 'دسته‌بندی‌ها', featured: 'محصولات ویژه', lifestyle: 'بنرهای مدل', discount: 'پیشنهادهای شگفت‌انگیز', newest: 'تازه‌ها', brands: 'برندها', perks: 'مزایای خرید' };
+  const demoHero = [
+    { model_image: 'images/models/hero1.webp', product_image: 'images/banners/hp1.webp', title_top: 'درخشش تو از اینجا', title_grad: 'شروع می‌شود', subtitle: 'محصولات آرایشی، مراقبت پوست و زیبایی — با کیفیتی که لایق توست', cta1_label: 'خرید محصولات', cta1_link: '/shop', cta2_label: 'دسته‌بندی‌ها', cta2_link: '#cats', model_pos: '50% 32%', product_pos: '50% 50%', height: 'md' },
+    { model_image: 'images/models/hero2.webp', product_image: 'images/banners/hp2.webp', title_top: 'زیبایی طبیعی،', title_grad: 'از روتین ساده', subtitle: 'روتین روزانه مراقبت پوست با محصولات اصل و انتخاب‌شده برای پوست شما', cta1_label: 'مراقبت پوست', cta1_link: '/category/skincare', cta2_label: 'مشاهده فروشگاه', cta2_link: '/shop', model_pos: '50% 24%', product_pos: '50% 42%', height: 'md' },
+    { model_image: 'images/models/hero3.webp', product_image: 'images/banners/hp3.webp', title_top: 'ظرافت شرقی،', title_grad: 'مدرنِ امروز', subtitle: 'عطرهای شرقی، آرایش حجاب و محصولات منتخب برای بانوی ایرانی', cta1_label: 'عطر و بهداشتی', cta1_link: '/category/perfume', cta2_label: 'خرید محصولات', cta2_link: '/shop', model_pos: '50% 28%', product_pos: '50% 45%', height: 'md' },
+  ];
+  function layoutEditor() {
+    const o = getOvr();
+    const hero = o.hero || demoHero;
+    const hidden = o.hidden || [];
+    const order = o.order || Object.keys(SEC_NAMES);
+    const cards = o.catCards || [
+      { slug: 'makeup-lips', title: 'آرایشی لب', image: 'images/products/r01.webp' },
+      { slug: 'makeup-face', title: 'آرایشی صورت', image: 'images/products/r07.webp' },
+      { slug: 'skincare', title: 'مراقبت پوست', image: 'images/products/r25.webp' },
+      { slug: 'perfume', title: 'عطر و ادکلن', image: 'images/products/r19.webp' },
+      { slug: 'haircare', title: 'محصولات مو', image: 'images/products/r29.webp' },
+      { slug: 'tools', title: 'ابزار آرایشی', image: 'images/products/r34.webp' },
+    ];
+    return `
+    <div class="demo-note" style="margin-bottom:14px">🎛 در این صفحه نمایشی، تغییرات در مرورگر ذخیره و بلافاصله روی «خروجی نمایشی» اعمال می‌شوند؛ با دکمه «خروجی JSON» فایل نهایی برای جایگزینی store.json تولید می‌شود (بدون ویرایش کد).</div>
+    <div class="field-grid" style="display:grid;gap:16px">
+      ${hero.map((h, i) => `
+      <div class="page-card" style="padding:16px">
+        <strong>اسلاید ${i + 1}</strong>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+          <label class="field">تصویر مدل<input class="input" data-h="${i}" data-k="model_image" value="${esc(h.model_image)}"></label>
+          <label class="field">تصویر محصولات<input class="input" data-h="${i}" data-k="product_image" value="${esc(h.product_image)}"></label>
+          <label class="field">عنوان اصلی<input class="input" data-h="${i}" data-k="title_top" value="${esc(h.title_top)}"></label>
+          <label class="field">عنوان گرادیانی<input class="input" data-h="${i}" data-k="title_grad" value="${esc(h.title_grad)}"></label>
+          <label class="field" style="grid-column:1/-1">زیرعنوان<input class="input" data-h="${i}" data-k="subtitle" value="${esc(h.subtitle)}"></label>
+          <label class="field">دکمه ۱ — متن<input class="input" data-h="${i}" data-k="cta1_label" value="${esc(h.cta1_label)}"></label>
+          <label class="field">دکمه ۱ — لینک<input class="input" dir="ltr" data-h="${i}" data-k="cta1_link" value="${esc(h.cta1_link)}"></label>
+          <label class="field">دکمه ۲ — متن<input class="input" data-h="${i}" data-k="cta2_label" value="${esc(h.cta2_label)}"></label>
+          <label class="field">دکمه ۲ — لینک<input class="input" dir="ltr" data-h="${i}" data-k="cta2_link" value="${esc(h.cta2_link)}"></label>
+          <label class="field">موقعیت مدل (object-position)<input class="input" dir="ltr" data-h="${i}" data-k="model_pos" value="${esc(h.model_pos || '50% 32%')}"></label>
+          <label class="field">موقعیت محصولات<input class="input" dir="ltr" data-h="${i}" data-k="product_pos" value="${esc(h.product_pos || '50% 50%')}"></label>
+          <label class="field">ارتفاع<select class="input" data-h="${i}" data-k="height">${['sm','md','lg'].map((v) => `<option value="${v}" ${h.height === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        </div>
+      </div>`).join('')}
+      <div class="page-card" style="padding:16px">
+        <strong>دسته‌بندی‌های صفحه اصلی</strong>
+        ${cards.map((c, i) => `
+        <div style="display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:8px;margin-top:8px">
+          <input class="input" data-c="${i}" data-k="title" value="${esc(c.title)}" aria-label="عنوان">
+          <input class="input" dir="ltr" data-c="${i}" data-k="slug" value="${esc(c.slug)}" aria-label="اسلاگ">
+          <input class="input" dir="ltr" data-c="${i}" data-k="image" value="${esc(c.image)}" aria-label="تصویر">
+        </div>`).join('')}
+      </div>
+      <div class="page-card" style="padding:16px">
+        <strong>ترتیب و نمایش بخش‌ها</strong>
+        <div id="secOrder">
+        ${order.map((k) => `
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px" data-sec-row="${k}">
+            <span style="flex:1">${SEC_NAMES[k] || k}</span>
+            <button class="btn btn-sm btn-soft" data-up="${k}">↑</button>
+            <button class="btn btn-sm btn-soft" data-down="${k}">↓</button>
+            <label style="font-size:13px"><input type="checkbox" data-vis="${k}" ${!hidden.includes(k) ? 'checked' : ''}> فعال</label>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" id="saveLayout">💾 ذخیره و اعمال زنده</button>
+        <button class="btn btn-outline" id="exportLayout">⬇ خروجی JSON</button>
+        <button class="btn btn-soft" id="resetLayout">بازنشانی</button>
+      </div>
+    </div>`;
+  }
+  function bindLayout(root) {
+    root.querySelector('#saveLayout')?.addEventListener('click', () => {
+      const o = { hero: demoHero.map((h) => ({ ...h })), catCards: [], hidden: [], order: [] };
+      root.querySelectorAll('[data-h]').forEach((inp) => {
+        const i = +inp.dataset.h, k = inp.dataset.k;
+        o.hero[i][k] = inp.value;
+      });
+      root.querySelectorAll('[data-c]').forEach((inp) => {
+        const i = +inp.dataset.c, k = inp.dataset.k;
+        (o.catCards[i] = o.catCards[i] || {})[k] = inp.value;
+      });
+      root.querySelectorAll('[data-sec-row]').forEach((row) => o.order.push(row.dataset.secRow));
+      root.querySelectorAll('[data-vis]').forEach((cb) => { if (!cb.checked) o.hidden.push(cb.dataset.vis); });
+      setOvr(o);
+      toast('ذخیره شد — صفحه اصلی را رفرش کنید تا اعمال‌شدن زنده را ببینید ✓');
+    });
+    root.querySelector('#exportLayout')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(getOvr(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'niliya-overrides.json'; a.click();
+    });
+    root.querySelector('#resetLayout')?.addEventListener('click', () => { localStorage.removeItem(LS_KEY); render(); });
+    root.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => moveSec(b.dataset.up, -1, root)));
+    root.querySelectorAll('[data-down]').forEach((b) => b.addEventListener('click', () => moveSec(b.dataset.down, 1, root)));
+  }
+  function moveSec(k, dir, root) {
+    const rows = [...root.querySelectorAll('[data-sec-row]')];
+    const i = rows.findIndex((r) => r.dataset.secRow === k);
+    const j = i + dir;
+    if (j < 0 || j >= rows.length) return;
+    rows[i].parentNode.insertBefore(rows[j], i < j ? rows[i] : rows[j]);
+    rows[i].parentNode.insertBefore(j > i ? rows[i] : rows[j], j > i ? rows[j] : rows[i]);
+    const o = getOvr(); o.order = rows.map((r) => r.dataset.secRow); setOvr(o);
+  }
+
   async function render() {
     const root = document.getElementById('tabRoot');
     root.innerHTML = '<div class="alert alert-info">در حال بارگذاری…</div>';
+    if (tab === 'layout') { root.innerHTML = layoutEditor(); bindLayout(root); return; }
     if (tab === 'pages') {
       let items = demoPages;
       if (apiBase) {

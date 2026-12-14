@@ -1,43 +1,55 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { u } from '../../lib/config';
+import { u, img } from '../../lib/config';
+
+const mark = img('images/logo/niliya-mark.svg');
+const word = img('images/logo/niliya-wordmark.svg');
+const demoMode = true; // حالت نمایشی: ورود بدون رمز — روی هاست واقعی با API جایگزین می‌شود
 ---
 
 <BaseLayout title="ورود مدیر" description="ورود به پنل مدیریت شاپ نیلیا" canonical="/admin/login" noindex>
-  <div class="login-wrap">
+  <div class="login-hero">
     <div class="login-card anim-in">
-      <img class="logo" src={u('/images/logo/logo-full.svg')} alt="شاپ نیلیا" />
-      <h1>ورود به پنل مدیریت</h1>
-      <p class="sub">فقط برای مدیر فروشگاه — خانم نگار راهب</p>
-
-      <div id="loginAlert" style="margin-bottom:14px"></div>
-
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="identifier">نام کاربری یا ایمیل</label>
-          <input class="input" id="identifier" autocomplete="username" required />
-        </div>
-        <div class="field">
-          <label for="password">رمز عبور</label>
-          <div class="pwd-wrap">
-            <input class="input" id="password" type="password" autocomplete="current-password" required />
-            <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="نمایش/مخفی کردن رمز">👁</button>
-          </div>
-        </div>
-        <button class="btn btn-primary btn-lg" id="loginBtn" style="width:100%">ورود</button>
-      </form>
-
-      <p style="margin-top:18px;font-size:13.5px;text-align:center">
-        رمز عبور را فراموش کرده‌اید؟
-        <a href={u('/admin/recovery')} style="font-weight:600">بازیابی با کد اضطراری</a>
-      </p>
-
-      <div class="demo-note" style="margin-top:16px">
-        🔐 محدودیت ورود سمت سرور اعمال می‌شود: پس از <strong>۳ ورود ناموفق</strong>، حساب ۱۵ دقیقه قفل می‌شود
-        (حتی با Refresh یا مرورگر دیگر — شمارش در دیتابیس است).
-        در حالت نمایشی GitHub Pages، ورود واقعی غیرفعال است.
+      <div class="login-brand">
+        <img src={mark} alt="NILIYA logo" width="56" height="56" />
+        <img src={word} alt="NILIYA" width="auto" height="20" />
       </div>
+      <h1>پنل مدیریت شاپ نیلیا</h1>
+      <p class="sub">مدیریت فروشگاه — خانم نگار راهب</p>
+
+      {demoMode && (
+        <div class="demo-entry">
+          <button class="btn btn-primary btn-lg" id="demoLoginBtn" style="width:100%">🚀 ورود سریع به پنل نمایشی (بدون رمز)</button>
+          <p class="demo-hint">
+            این نسخه، <strong>محیط توسعه/نمایشی</strong> است و محدودیت ورود موقتاً برداشته شده تا امکان بازدید کامل پنل فراهم باشد.
+            <br />در انتقال نهایی به هاست اصلی، احراز هویت امن (رمز + قفل ورود + کد بازیابی) طبق تنظیمات بک‌اند فعال می‌شود.
+          </p>
+        </div>
+      )}
+
+      <details class="api-fold">
+        <summary>ورود با API (هاست واقعی) — برای مدیر سیستم</summary>
+        <div id="loginAlert" style="margin:12px 0"></div>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="identifier">نام کاربری یا ایمیل</label>
+            <input class="input" id="identifier" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">رمز عبور</label>
+            <div class="pwd-wrap">
+              <input class="input" id="password" type="password" autocomplete="current-password" />
+              <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="نمایش/مخفی کردن رمز">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-lg" id="loginBtn" style="width:100%">ورود امن</button>
+        </form>
+        <p style="margin-top:12px;font-size:12.5px;color:var(--ink-400)">
+          پس از ۳ ورود ناموفق، حساب ۱۵ دقیقه قفل می‌شود (شمارش سمت سرور). <a href={u('/admin/recovery')}>بازیابی با کد اضطراری</a>
+        </p>
+      </details>
     </div>
+    <p class="login-foot">NILIYA · Shop Niliya Admin</p>
   </div>
 </BaseLayout>
 
@@ -45,21 +57,25 @@ import { u } from '../../lib/config';
   import { API_BASE, setToken, setAdmin } from '../../lib/admin';
   import { u } from '../../lib/config';
 
-  const pwd = document.getElementById('password') as HTMLInputElement;
-  document.getElementById('pwdToggle').addEventListener('click', () => {
-    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  // ورود نمایشی بدون رمز — فقط محیط توسعه
+  document.getElementById('demoLoginBtn')?.addEventListener('click', () => {
+    setAdmin({ id: 1, username: 'niliya-admin', full_name: 'نگار راهب', role: 'super_admin', demo: true });
+    setToken('demo-session');
+    location.href = u('/admin');
   });
 
+  const pwd = document.getElementById('password') as HTMLInputElement;
+  document.getElementById('pwdToggle')?.addEventListener('click', () => {
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  });
   function alertBox(html: string, cls = 'alert-danger') {
     document.getElementById('loginAlert').innerHTML = `<div class="alert ${cls}">${html}</div>`;
   }
-
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const identifier = (document.getElementById('identifier') as HTMLInputElement).value.trim();
     const password = pwd.value;
     if (!identifier || !password) { alertBox('نام کاربری و رمز عبور را وارد کنید.'); return; }
-
     const btn = document.getElementById('loginBtn') as HTMLButtonElement;
     btn.disabled = true; btn.textContent = 'در حال بررسی…';
     try {
@@ -75,14 +91,41 @@ import { u } from '../../lib/config';
       location.href = u('/admin');
     } catch (err: any) {
       if (String(err.message) === 'demo-mode' || !API_BASE) {
-        alertBox(
-          'در حالت نمایشی (GitHub Pages) بک‌اند در دسترس نیست و ورود واقعی انجام نمی‌شود.<br>پس از انتقال به هاست نت‌افراز، این فرم به API متصل می‌شود.',
-          'alert-info'
-        );
+        alertBox('بک‌اند متصل نیست؛ از دکمه «ورود سریع به پنل نمایشی» استفاده کنید.', 'alert-info');
       } else {
         alertBox(err.message);
       }
-      btn.disabled = false; btn.textContent = 'ورود';
+      btn.disabled = false; btn.textContent = 'ورود امن';
     }
   });
 </script>
+
+<style>
+  .login-hero {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(164, 136, 216, .25), transparent 60%),
+      radial-gradient(700px 450px at 8% 110%, rgba(236, 72, 153, .18), transparent 60%),
+      linear-gradient(140deg, #FBF7FC, #F6ECF9 55%, #FDE7F1);
+    padding: 24px;
+  }
+  .login-card {
+    width: min(430px, 94vw); background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, .8); border-radius: 26px; box-shadow: 0 24px 70px rgba(120, 84, 160, .18);
+    padding: 34px 30px 28px; text-align: center;
+  }
+  .login-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+  .login-brand img:first-child { width: 54px; height: 54px; border-radius: 16px; box-shadow: 0 8px 22px rgba(164, 136, 216, .35); }
+  .login-brand img:last-child { height: 19px; }
+  .login-card h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  .login-card .sub { color: var(--ink-500); font-size: 13.5px; margin: 0 0 20px; }
+  .demo-entry { text-align: start; }
+  .demo-hint {
+    margin: 12px 0 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-500);
+    background: var(--lilac-50); border-radius: 12px; padding: 10px 12px;
+  }
+  .api-fold { margin-top: 18px; text-align: start; }
+  .api-fold summary { cursor: pointer; font-size: 13.5px; color: var(--ink-600); font-weight: 600; }
+  .api-fold .field { margin-top: 12px; }
+  .login-foot { margin-top: 22px; font-size: 12px; color: var(--ink-300); letter-spacing: 1px; }
+</style>

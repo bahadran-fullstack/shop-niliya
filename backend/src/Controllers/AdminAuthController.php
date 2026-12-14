@@ -25,6 +25,11 @@ final class AdminAuthController
         $identifier = mb_strtolower(trim((string) $req->input('identifier', $req->input('username', ''))));
         $password   = (string) $req->input('password', '');
 
+        // [موقت - حالت توسعه/نمایشی] ورود بدون رمز با ADMIN_AUTH_BYPASS=1 و خارج از production
+        if (\ShopNiliya\Core\Config::get('ADMIN_AUTH_BYPASS', '0') === '1' && !\ShopNiliya\Core\Config::isProduction()) {
+            Response::ok(['data' => AuthService::loginDevBypass($identifier, $req)]);
+        }
+
         $v = Validator::make(['identifier' => $identifier, 'password' => $password])
             ->required('identifier', 'نام کاربری یا ایمیل')
             ->required('password', 'رمز عبور');
