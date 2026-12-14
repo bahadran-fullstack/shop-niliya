@@ -1,0 +1,42 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import u from '../lib/config';
+
+interface Props { id: string; title: string; link?: string; note?: string; [key: string]: any }
+const { id, title, link, note, ...rest } = Astro.props;
+---
+
+<section class="section container" aria-label={title} {...rest}>
+  <div class="row-head">
+    {link
+      ? <SectionTitle title={title} link={link} />
+      : <SectionTitle title={title} />}
+    <div class="row-nav">
+      <button type="button" data-row-prev={id} aria-label="محصولات قبلی">‹</button>
+      <button type="button" data-row-next={id} aria-label="محصولات بعدی">›</button>
+    </div>
+  </div>
+  <div class="product-row" data-row={id}>
+    <slot />
+  </div>
+  {note && <p style="font-size:13px;color:var(--ink-500);margin:10px 0 0">{note}</p>}
+</section>
+
+<script>
+  function step(row: HTMLElement): number {
+    const card = row.querySelector<HTMLElement>('.product-card');
+    return card ? card.offsetWidth + 14 : 280;
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-row-prev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = document.querySelector<HTMLElement>(`[data-row="${btn.dataset.rowPrev}"]`);
+      row?.scrollBy({ left: step(row), behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-row-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = document.querySelector<HTMLElement>(`[data-row="${btn.dataset.rowNext}"]`);
+      row?.scrollBy({ left: -step(row), behavior: 'smooth' });
+    });
+  });
+</script>

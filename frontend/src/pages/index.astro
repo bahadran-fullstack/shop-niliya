@@ -4,22 +4,21 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SectionTitle from '../components/SectionTitle.astro';
 import ProductCard from '../components/ProductCard.astro';
+import ProductRow from '../components/ProductRow.astro';
 import store from '../data/demo/store.json';
 import u, { img } from '../lib/config';
 import { brandName } from '../lib/format';
 import type { Product } from '../lib/types';
 
 const products = store.products as Product[];
-const categories = store.categories;
 const brands = store.brands;
 const hero = store.hero;
 const catCards = store.cat_cards;
 const lifestyle = store.lifestyle;
 
-const bestsellers = products.filter((p) => p.is_bestseller).slice(0, 8);
-const discounted = products.filter((p) => p.sale_price && p.sale_price < p.price).slice(0, 4);
-const featured = products.filter((p) => p.is_featured && !discounted.includes(p)).slice(0, 4);
-const newest = [...products].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 4);
+const featured = products.filter((p) => p.is_featured).slice(0, 10);
+const discounted = products.filter((p) => p.sale_price && p.sale_price < p.price).slice(0, 10);
+const newest = [...products].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 10);
 
 const brandLabel = (p: Product) => brandName(brands, p.brand);
 ---
@@ -27,12 +26,16 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
 <BaseLayout title="فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی" description="خرید آنلاین محصولات آرایشی و بهداشتی با برندهای معتبر Flormar و Golden Rose — ارسال به تمام نقاط ایران، پشتیبانی واتساپ." canonical="/" ogImage="images/logo/og-image.png">
   <Header active="/" />
 
-  <!-- هیرو اصلی: متن + مدل واقعی -->
-  <section class="hero container anim-in" aria-label="پیشنهادهای ویژه">
+  <!-- هیرو تمام‌عرض: [مدل | متن | محصولات] -->
+  <main id="homeSections">
+  <section class="hero" data-sec="hero" aria-label="پیشنهادهای ویژه">
     <div class="hero-stage" id="heroStage">
       {hero.map((h, i) => (
-        <div class:list={['hero-slide', i === 0 && 'active']}>
-          <div class="hero-copy">
+        <div class:list={['hero-slide', i === 0 && 'active']} data-h={h.height || 'md'}>
+          <div class="hero-img model">
+            <img src={img(h.model_image)} alt={`${h.title_top} ${h.title_grad} — شاپ نیلیا`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="1200" height="1500" style={`--mp:${h.model_pos || '50% 30%'}`} />
+          </div>
+          <div class="hero-copy" data-align={h.text_align || 'center'}>
             <h2 class="hero-title">
               {h.title_top}
               <span class="grad">{h.title_grad}</span>
@@ -43,8 +46,8 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
               <a class="btn btn-outline btn-lg" href={h.cta2.link.startsWith('#') ? h.cta2.link : u(h.cta2.link)}>{h.cta2.label}</a>
             </div>
           </div>
-          <div class="hero-visual">
-            <img src={img(h.image)} alt={h.title_top + ' ' + h.title_grad} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="900" height="1200" />
+          <div class="hero-img products">
+            <img src={img(h.product_image)} alt="محصولات آرایشی و بهداشتی شاپ نیلیا" loading={i === 0 ? 'eager' : 'lazy'} width="1200" height="1500" style={`--pp:${h.product_pos || '50% 50%'}`} />
           </div>
         </div>
       ))}
@@ -57,7 +60,7 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
   </section>
 
   <!-- دسته‌بندی‌ها به سبک کارت‌های رنگی -->
-  <section class="section container" id="cats" aria-labelledby="cats-h">
+  <section class="section container" data-sec="cats" id="cats" aria-labelledby="cats-h">
     <SectionTitle title="دسته‌بندی‌های محبوب" link={u('/shop')} />
     <h2 id="cats-h" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
     <div class="cat-cards">
@@ -71,16 +74,12 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
     </div>
   </section>
 
-  <!-- پرفروش‌ها -->
-  <section class="section container" style="padding-top:0" aria-label="محصولات پرفروش">
-    <SectionTitle title="محصولات ویژه ✦" link={u('/shop?sort=bestsell')} />
-    <div class="product-grid">
-      {bestsellers.map((p, i) => <ProductCard product={p} brandName={brandLabel(p)} eager={i < 4} />)}
-    </div>
-  </section>
+  <ProductRow id="row-featured" data-sec="featured" title="محصولات ویژه ✦" link={u('/shop?sort=bestsell')}>
+    {featured.map((p, i) => <ProductCard product={p} brandName={brandLabel(p)} eager={i < 4} />)}
+  </ProductRow>
 
   <!-- بنرهای لایف‌استایل با مدل -->
-  <section class="section container" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
+  <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
     {lifestyle.map((b) => (
       <div class="life-banner">
         <img src={img(b.image)} alt={b.title} loading="lazy" width="1600" height="700" />
@@ -94,27 +93,16 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
     ))}
   </section>
 
-  <!-- پیشنهادهای ویژه -->
-  <section class="section container special-band" aria-label="پیشنهادهای ویژه">
-    <SectionTitle title="پیشنهادهای شگفت‌انگیز" link={u('/shop')} />
-    <div class="product-grid">
-      {discounted.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
-    </div>
-    <p style="font-size:13px;color:var(--ink-500);margin:14px 0 0">
-      🛈 محصولات این بخش به‌صورت نمایشی قیمت‌گذاری شده‌اند؛ قیمت واقعی پس از تأیید مدیر در پنل ثبت می‌شود.
-    </p>
-  </section>
+  <ProductRow id="row-discount" data-sec="discount" title="پیشنهادهای شگفت‌انگیز" link={u('/shop')} note="محصولات این بخش به‌صورت نمایشی قیمت‌گذاری شده‌اند؛ قیمت واقعی پس از تأیید مدیر در پنل ثبت می‌شود.">
+    {discounted.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
+  </ProductRow>
 
-  <!-- جدیدترین‌ها -->
-  <section class="section container" aria-label="جدیدترین محصولات">
-    <SectionTitle title="تازه‌های نیلیا" link={u('/shop?sort=newest')} />
-    <div class="product-grid">
-      {newest.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
-    </div>
-  </section>
+  <ProductRow id="row-newest" data-sec="newest" title="تازه‌های نیلیا" link={u('/shop?sort=newest')}>
+    {newest.map((p) => <ProductCard product={p} brandName={brandLabel(p)} />)}
+  </ProductRow>
 
   <!-- برندها -->
-  <section class="section container" style="padding-top:0" aria-label="برندهای منتخب">
+  <section class="section container" data-sec="brands" style="padding-top:0" aria-label="برندهای منتخب">
     <SectionTitle title="برندهای منتخب" />
     <div class="brand-strip">
       {brands.map((b) => <a class="brand-chip" href={u(`/shop?brand=${b.slug}`)}>{b.name}</a>)}
@@ -122,7 +110,7 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
   </section>
 
   <!-- مزایای خرید -->
-  <section class="section container" style="padding-top:0" aria-label="مزایای خرید از شاپ نیلیا">
+  <section class="section container" data-sec="perks" style="padding-top:0" aria-label="مزایای خرید از شاپ نیلیا">
     <div class="perks">
       <div class="perk"><span class="emoji">🚚</span><strong>ارسال سراسری</strong><p>به تمام نقاط ایران با پست پیشتاز و تیپاکس</p></div>
       <div class="perk"><span class="emoji">✅</span><strong>اصالت کالا</strong><p>تأمین از تأمین‌کنندگان معتبر برندها</p></div>
@@ -130,6 +118,8 @@ const brandLabel = (p: Product) => brandName(brands, p.brand);
       <div class="perk"><span class="emoji">🔄</span><strong>مرجوعی آسان</strong><p>کالای بازنشده تا ۷ روز قابل بازگشت</p></div>
     </div>
   </section>
+
+  </main>
 
   <Footer />
 </BaseLayout>
