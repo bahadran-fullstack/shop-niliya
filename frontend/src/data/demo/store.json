@@ -1,173 +1,2444 @@
 {
-  "hero": [
-    {
-      "image": "images/models/hero1.webp",
-      "title_top": "درخشش تو از اینجا",
-      "title_grad": "شروع می‌شود",
-      "subtitle": "محصولات آرایشی، مراقبت پوست و زیبایی — با کیفیتی که لایق توست",
-      "cta1": { "label": "خرید محصولات", "link": "/shop" },
-      "cta2": { "label": "دسته‌بندی‌ها", "link": "#cats" }
-    },
-    {
-      "image": "images/models/hero2.webp",
-      "title_top": "زیبایی طبیعی،",
-      "title_grad": "از روتین ساده",
-      "subtitle": "روتین روزانه مراقبت پوست با محصولات اصل و انتخاب‌شده برای پوست شما",
-      "cta1": { "label": "مراقبت پوست", "link": "/category/skincare" },
-      "cta2": { "label": "مشاهده فروشگاه", "link": "/shop" }
-    },
-    {
-      "image": "images/models/hero3.webp",
-      "title_top": "ظرافت شرقی،",
-      "title_grad": "مدرنِ امروز",
-      "subtitle": "عطرهای شرقی، آرایش حجاب و محصولات منتخب برای بانوی ایرانی",
-      "cta1": { "label": "عطر و ادکلن", "link": "/category/perfume" },
-      "cta2": { "label": "خرید محصولات", "link": "/shop" }
-    }
-  ],
-  "notice": "✨ تخفیف ویژه محصولات منتخب · ارسال به سراسر ایران · پشتیبانی واتساپ ۰۹۰۵۰۸۷۰۳۶۷ ✨",
-  "cat_cards": [
-    { "slug": "makeup-lips", "title": "آرایشی لب", "color": "purple", "image": "images/products/r01.webp" },
-    { "slug": "makeup-face", "title": "آرایشی صورت", "color": "lilac", "image": "images/products/r07.webp" },
-    { "slug": "skincare", "title": "مراقبت پوست", "color": "pink", "image": "images/products/r25.webp" },
-    { "slug": "perfume", "title": "عطر و ادکلن", "color": "amber", "image": "images/products/r19.webp" },
-    { "slug": "haircare", "title": "محصولات مو", "color": "green", "image": "images/products/r29.webp" },
-    { "slug": "tools", "title": "ابزار آرایشی", "color": "blue", "image": "images/products/r34.webp" }
-  ],
-  "lifestyle": [
-    {
-      "image": "images/banners/bn-bridal.webp",
-      "title": "آرایش عروس، حرفه‌ای مثل یک روز خاص",
-      "text": "از پرایمر و کرم پودر تا رژگونه و رژ لب ماندگار — هر چیزی که یک روز به‌یادماندنی می‌سازد، در نیلیا جمع شده است.",
-      "link": "/category/makeup-face",
-      "cta": "محصولات آرایش صورت"
-    },
-    {
-      "image": "images/banners/bn-apply.webp",
-      "title": "رژ قرمز، امضای تو",
-      "text": "قرمزهای آبی‌پایه، قرمزهای نارنجی و نودهای روزمره — رژ لب مناسب زیرتون پوستت را پیدا کن.",
-      "link": "/category/makeup-lips",
-      "cta": "کالکشن رژ لب"
-    }
-  ],
-  "categories": [
-    { "id": 1, "slug": "makeup-lips", "name": "آرایشی لب", "description": "رژ لب جامد و مایع، براق‌کننده و مداد لب", "icon": "💄" },
-    { "id": 2, "slug": "makeup-face", "name": "آرایشی صورت", "description": "پنکیک، کرم پودر، رژگونه، پرایمر و لاک", "icon": "🌸" },
-    { "id": 3, "slug": "makeup-eyes", "name": "آرایشی چشم", "description": "سایه، ریمل، خط چشم و مداد ابرو", "icon": "👁" },
-    { "id": 4, "slug": "skincare", "name": "مراقبت پوست", "description": "سرم، کرم آبرسان، ماسک و ضدآفتاب", "icon": "🌿" },
-    { "id": 5, "slug": "haircare", "name": "محصولات مو", "description": "شامپو، ماسک مو و روغن‌های مغذی", "icon": "✨" },
-    { "id": 6, "slug": "perfume", "name": "عطر و ادکلن", "description": "عطر شرقی، ادو پرفیوم و بادی اسپلش", "icon": "🕊" },
-    { "id": 7, "slug": "tools", "name": "ابزار آرایشی", "description": "براش، اسفنج و کیف ابزار آرایش", "icon": "🖌" }
-  ],
-  "brands": [
-    { "id": 1, "slug": "flormar", "name": "Flormar", "description": "برند آرایشی معتبر ترکیه" },
-    { "id": 2, "slug": "golden-rose", "name": "Golden Rose", "description": "برند آرایشی معتبر" },
-    { "id": 3, "slug": "niliya-select", "name": "انتخاب نیلیا", "description": "برندهای منتخب نیلیا — نام‌گذاری نمایشی" }
-  ],
-  "products": [
-    { "id": 1, "slug": "velvet-matte-lipstick-set", "sku": "NLY-001", "name": "رژ لب جامد مخملی — ست رنگ‌های روزمره", "category": "makeup-lips", "brand": "flormar", "short_description": "چهار رنگ محبوب روزمره با فینیش مخملی و پوشش کامل", "description": "ست رژ لب جامد مخملی با چهار رنگ پرفروش روزمره؛ از نود ملایم تا گلبهی گرم. بافت کرمی راحت روی لب می‌نشیند و پوشش یکنواختی می‌دهد.", "usage_guide": "روی لب خشک و تمیز از مرکز لب به سمت بیرون اعمال کنید.", "warnings": "دور از دسترس کودکان نگهداری شود. در صورت بروز حساسیت مصرف را قطع کنید.", "attributes": [{ "k": "نوع", "v": "رژ لب جامد مات" }, { "k": "تعداد رنگ", "v": "۴ رنگ (نمونه)" }], "variants": [{ "id": 1, "name": "نود روزمره", "hex": "#B96E62" }, { "id": 2, "name": "صورتی گلی", "hex": "#D65E93" }], "price": 498000, "sale_price": 449000, "stock_status": "in_stock", "qty": 15, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.7, "count": 24 }, "image": "images/products/r01.webp", "thumb": "images/products/r01-thumb.webp", "created_at": "2026-12-01", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "رنگ‌هاش دقیقاً مثل عکس بود، ماندگاری خوبی داشت. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۱۰" }] },
-    { "id": 2, "slug": "satin-lipstick-trio", "sku": "NLY-002", "name": "رژ لب ساتن — سه‌تایی کریستالی", "category": "makeup-lips", "brand": "golden-rose", "short_description": "سه رنگ کورال، موو و رز با فینیش ساتن براق", "description": "رژ لب ساتن با تن‌های کورال، موو و رز؛ فینیش نرم و براق برای میکاپ روز و شب. بافت سبک آن لب را خشک نمی‌کند.", "usage_guide": "از مرکز لب به بیرون اعمال کنید؛ برای فینیش مات‌تر با دستمال فشار دهید.", "warnings": "دور از حرارت و نور مستقیم آفتاب نگهداری شود.", "attributes": [{ "k": "نوع", "v": "رژ لب ساتن" }, { "k": "تعداد", "v": "۳ عدد (نمونه)" }], "variants": [], "price": 545000, "sale_price": null, "stock_status": "in_stock", "qty": 12, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.6, "count": 18 }, "image": "images/products/r02.webp", "thumb": "images/products/r02-thumb.webp", "created_at": "2026-12-02", "reviews": [] },
-    { "id": 3, "slug": "classic-red-lipstick", "sku": "NLY-003", "name": "رژ لب قرمز کلاسیک — دو عددی", "category": "makeup-lips", "brand": "flormar", "short_description": "قرمز آبی‌پایه و قرمز گلبهی؛ امضای همیشه‌شیک", "description": "دو رژ لب قرمز کلاسیک با پیگمنت بالا؛ قرمز آبی‌پایه برای زیرتون سرد و قرمز گلبهی برای زیرتون گرم. مناسب مهمانی و عکاسی.", "usage_guide": "ابتدا خط لب بکشید سپس رژ را اعمال کنید؛ برای ماندگاری با دستمال فشار دهید.", "warnings": "قبل از مصرف روی مچ دست تست کنید.", "attributes": [{ "k": "نوع", "v": "رژ لب کلاسیک" }], "variants": [{ "id": 1, "name": "قرمز آبی‌پایه", "hex": "#B3384E" }, { "id": 2, "name": "قرمز گلبهی", "hex": "#D64560" }], "price": 430000, "sale_price": 389000, "stock_status": "in_stock", "qty": 10, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.8, "count": 21 }, "image": "images/products/r03.webp", "thumb": "images/products/r03-thumb.webp", "created_at": "2026-12-03", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "قرمزش دقیقاً همون قرمز کلاسیکیه که دنبالش بودم. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۸" }] },
-    { "id": 4, "slug": "lip-gloss-makeup-set", "sku": "NLY-004", "name": "ست براق‌کننده و رژ — رزگلد", "category": "makeup-lips", "brand": "golden-rose", "short_description": "ست کامل لب با براق‌کننده، رژ و ماسکارا در جعبه رزگلد", "description": "ست رزگلد شامل رژ لب، براق‌کننده و ماسکارا؛ انتخابی کامل برای هدیه یا شروع میکاپ‌باکس شخصی.", "usage_guide": "برای فینیش براق، روی رژ لب یک لایه براق‌کننده بزنید.", "warnings": "دور از رطوبت نگهداری شود.", "attributes": [{ "k": "نوع", "v": "ست هدیه آرایشی" }], "variants": [], "price": 690000, "sale_price": 625000, "stock_status": "in_stock", "qty": 8, "is_demo": true, "is_featured": true, "is_bestseller": false, "rating": { "avg": 4.5, "count": 9 }, "image": "images/products/r04.webp", "thumb": "images/products/r04-thumb.webp", "created_at": "2026-12-04", "reviews": [] },
-    { "id": 5, "slug": "matte-liquid-lipstick-mauve", "sku": "NLY-005", "name": "رژ لب مایع مات — تم‌برائی", "category": "makeup-lips", "brand": "golden-rose", "short_description": "فینیش مات مخملی با ماندگاری بالا و بافت سبک", "description": "رژ لب مایع با قلم‌موی دقیق و فینیش مات مخملی؛ رنگ تم‌برائی محبوب برای میکاپ ماندگار روز و شب.", "usage_guide": "لایه نازک بزنید و اجازه دهید خشک شود؛ برای لمسه از مداد لب استفاده کنید.", "warnings": "پس از استفاده درپوش را محکم ببندید.", "attributes": [{ "k": "نوع", "v": "رژ لب مایع مات" }], "variants": [], "price": 265000, "sale_price": 219000, "stock_status": "in_stock", "qty": 18, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.4, "count": 15 }, "image": "images/products/r05.webp", "thumb": "images/products/r05-thumb.webp", "created_at": "2026-12-05", "reviews": [] },
-    { "id": 6, "slug": "everyday-makeup-kit", "sku": "NLY-006", "name": "ست آرایش روزمره با براش", "category": "makeup-face", "brand": "flormar", "short_description": "رژ، رژگونه و براش در یک ست کامل برای شروع", "description": "ست آرایش روزمره شامل رژ لب، رژگونه و براش مناسب؛ همه‌چیز برای یک میکاپ ساده و شیک در یک باکس.", "usage_guide": "ابتدا رژگونه، سپس رژ لب را اعمال کنید.", "warnings": "پس از استفاده ابزارها را تمیز کنید.", "attributes": [{ "k": "نوع", "v": "ست آرایش" }], "variants": [], "price": 780000, "sale_price": 699000, "stock_status": "in_stock", "qty": 7, "is_demo": true, "is_featured": true, "is_bestseller": false, "rating": { "avg": 4.5, "count": 11 }, "image": "images/products/r06.webp", "thumb": "images/products/r06-thumb.webp", "created_at": "2026-12-06", "reviews": [] },
-    { "id": 7, "slug": "rosegold-makeup-collection", "sku": "NLY-007", "name": "کالکشن آرایش رزگلد", "category": "makeup-face", "brand": "niliya-select", "short_description": "کالکشن کامل صورت با بسته‌بندی رزگلد لوکس", "description": "کالکشن رزگلد شامل فاندیشن، پنکیک و ابزار؛ طراحی لوکس برای میکاپ حرفه‌ای روزمره.", "usage_guide": "برای فینیش طبیعی، فاندیشن را با اسفنج مرطوب پخش کنید.", "warnings": "تا مصرف مجدد درپوش بسته بماند.", "attributes": [{ "k": "نوع", "v": "کالکشن کامل" }], "variants": [], "price": 1250000, "sale_price": 1090000, "stock_status": "in_stock", "qty": 5, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.9, "count": 27 }, "image": "images/products/r07.webp", "thumb": "images/products/r07-thumb.webp", "created_at": "2026-12-07", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "بسته‌بندی و کیفیت فوق‌العاده بود. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۵" }] },
-    { "id": 8, "slug": "natural-finish-foundation", "sku": "NLY-008", "name": "کرم پودر مایع — فینیش طبیعی", "category": "makeup-face", "brand": "flormar", "short_description": "بافت سبک با پوشش متوسط؛ فینیش نرم و طبیعی", "description": "کرم پودر با بافت سبک و پوشش قابل تنظیم؛ منافذ را نمی‌بندد و فینیش طبیعی و درخشان می‌دهد.", "usage_guide": "روی پوست مرطوب با اسفنج یا براش پخش کنید.", "warnings": "با رنگ پوست خود تطبیق دهید.", "attributes": [{ "k": "نوع", "v": "کرم پودر مایع" }, { "k": "فینیش", "v": "طبیعی" }], "variants": [], "price": 425000, "sale_price": null, "stock_status": "in_stock", "qty": 14, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.4, "count": 16 }, "image": "images/products/r08.webp", "thumb": "images/products/r08-thumb.webp", "created_at": "2026-12-08", "reviews": [] },
-    { "id": 9, "slug": "foundation-shade-range", "sku": "NLY-009", "name": "کرم پودر طیف گسترده — ۱۳ رنگ", "category": "makeup-face", "brand": "golden-rose", "short_description": "طیف ۱۳ رنگی برای همه زیرتون‌ها از روشن تا گندمی", "description": "کرم پودر با طیف گسترده ۱۳ رنگی؛ از روشن‌ترین تا گندمی‌های گرم. فرمول مات مخملی مناسب عکاسی.", "usage_guide": "رنگ مناسب را یک درجه روشن‌تر از رنگ طبیعی انتخاب کنید.", "warnings": "قبل از خرید، رنگ را روی فک تست کنید.", "attributes": [{ "k": "تعداد رنگ", "v": "۱۳ رنگ (نمونه)" }], "variants": [], "price": 465000, "sale_price": 429000, "stock_status": "in_stock", "qty": 11, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.3, "count": 8 }, "image": "images/products/r09.webp", "thumb": "images/products/r09-thumb.webp", "created_at": "2026-12-09", "reviews": [] },
-    { "id": 10, "slug": "powder-blush-compact", "sku": "NLY-010", "name": "رژگونه پودری صورتی", "category": "makeup-face", "brand": "niliya-select", "short_description": "فینیش طبیعی با پیگمنت قابل لایه‌بندی", "description": "رژگونه پودری با رنگ صورتی طبیعی؛ پیگمنت نرم و قابل لایه‌بندی برای فینیش روزمره یا عکاسی.", "usage_guide": "با براش روی گونه‌ها به سمت شقیقه بزنید.", "warnings": "پس از استفاده درپوش را کامل ببندید.", "attributes": [{ "k": "نوع", "v": "رژگونه پودری" }], "variants": [], "price": 215000, "sale_price": 189000, "stock_status": "in_stock", "qty": 16, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.6, "count": 19 }, "image": "images/products/r10.webp", "thumb": "images/products/r10-thumb.webp", "created_at": "2026-12-10", "reviews": [] },
-    { "id": 11, "slug": "gel-nail-polish-pastel", "sku": "NLY-011", "name": "لاک ناخن ژلی — رنگ‌های پاستلی", "category": "makeup-face", "brand": "golden-rose", "short_description": "ماندگاری بالا با فینیش ژلی براق", "description": "لاک ناخن ژلی با رنگ‌های پاستلی محبوب؛ خشک‌شدن سریع، پوشش یکنواخت و ماندگاری بالا.", "usage_guide": "دو لایه نازک بزنید و بین لایه‌ها صبر کنید.", "warnings": "دور از آتش و حرارت نگهداری شود.", "attributes": [{ "k": "نوع", "v": "لاک ژلی" }], "variants": [], "price": 145000, "sale_price": 119000, "stock_status": "in_stock", "qty": 20, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.2, "count": 7 }, "image": "images/products/r11.webp", "thumb": "images/products/r11-thumb.webp", "created_at": "2026-12-11", "reviews": [] },
-    { "id": 12, "slug": "warm-shimmer-eyeshadow", "sku": "NLY-012", "name": "سایه چشم شاین گرم", "category": "makeup-eyes", "brand": "niliya-select", "short_description": "تن‌های گرم شاین برای میکاپ روز و شب", "description": "پالت سایه با تن‌های گرم شاین؛ از هلویی تا مسی — برای میکاپ مخملی گرم و درخشان.", "usage_guide": "با براش سایه را لایه‌لایه روی پلک متحرک اعمال کنید.", "warnings": "دور از رطوبت نگهداری شود.", "attributes": [{ "k": "نوع", "v": "پالت سایه" }], "variants": [], "price": 380000, "sale_price": 339000, "stock_status": "in_stock", "qty": 13, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.7, "count": 22 }, "image": "images/products/r12.webp", "thumb": "images/products/r12-thumb.webp", "created_at": "2026-12-12", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "پیگمنت عالی داشت و روی پلک خیلی خوش‌رنگ می‌شینه. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۲" }] },
-    { "id": 13, "slug": "blue-shimmer-eyeshadow-look", "sku": "NLY-013", "name": "سایه چشم آبی درخشان", "category": "makeup-eyes", "brand": "golden-rose", "short_description": "آبی براق برای میکاپ جسورانه شب", "description": "سایه آبی درخشان با پیگمنت بالا؛ برای میکاپ جسورانه مهمانی و عکاسی. همراه با راهنمای اعمال در بسته.", "usage_guide": "روی پرایمر پلک برای ماندگاری بیشتر اعمال کنید.", "warnings": "برای چشم حساس ابتدا تست کنید.", "attributes": [{ "k": "نوع", "v": "سایه تک‌رنگ" }], "variants": [], "price": 245000, "sale_price": null, "stock_status": "in_stock", "qty": 9, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.3, "count": 6 }, "image": "images/products/r13.webp", "thumb": "images/products/r13-thumb.webp", "created_at": "2026-12-13", "reviews": [] },
-    { "id": 14, "slug": "smoky-eye-palette", "sku": "NLY-014", "name": "پالت سایه اسموکی مخملی", "category": "makeup-eyes", "brand": "niliya-select", "short_description": "تن‌های اسموکی مخملی با براش دو طرفه", "description": "پالت اسموکی با تن‌های زغالی، برنزی و صورتی دودی؛ همراه براش دوطرفه برای گریم شب حرفه‌ای.", "usage_guide": "رنگ اصلی را روی پلک متحرک، تیره‌ترین را در گوشه بیرونی بزنید.", "warnings": "درپوش را بسته نگه دارید.", "attributes": [{ "k": "نوع", "v": "پالت سایه" }], "variants": [], "price": 420000, "sale_price": 365000, "stock_status": "in_stock", "qty": 8, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.8, "count": 25 }, "image": "images/products/r14.webp", "thumb": "images/products/r14-thumb.webp", "created_at": "2026-12-14", "reviews": [] },
-    { "id": 15, "slug": "nude-eye-look-kit", "sku": "NLY-015", "name": "ست آرایش چشم نود", "category": "makeup-eyes", "brand": "flormar", "short_description": "سایه نود و ماسکارا برای نگاه طبیعی", "description": "ست آرایش چشم نود شامل سایه‌های ملایم و ابزار؛ برای نگاهی طبیعی و روزمره که همیشه شیک است.", "usage_guide": "سایه روشن را روی کل پلک و تیره را در چین پلک بزنید.", "warnings": "قبل از خواب آرایش چشم پاک شود.", "attributes": [{ "k": "نوع", "v": "ست چشم" }], "variants": [], "price": 355000, "sale_price": 315000, "stock_status": "in_stock", "qty": 10, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.4, "count": 12 }, "image": "images/products/r15.webp", "thumb": "images/products/r15-thumb.webp", "created_at": "2026-12-15", "reviews": [] },
-    { "id": 16, "slug": "precision-eyeliner", "sku": "NLY-016", "name": "خط چشم ماژیکی مشکی", "category": "makeup-eyes", "brand": "golden-rose", "short_description": "نوک باریک دقیق، مشکی عمیق و ضدآب", "description": "خط چشم ماژیکی با نوک باریک فلزی؛ خطی یکنواخت و مشکی عمیق که ضدآب است و سریع خشک می‌شود.", "usage_guide": "نوک را نزدیک خط مژه به آرامی بکشید؛ برای بال زده، در یک حرکت ادامه دهید.", "warnings": "برای چشم حساس تست حساسیت انجام دهید.", "attributes": [{ "k": "نوع", "v": "خط چشم ماژیکی" }, { "k": "ویژگی", "v": "ضدآب" }], "variants": [], "price": 168000, "sale_price": 139000, "stock_status": "in_stock", "qty": 22, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.5, "count": 17 }, "image": "images/products/r16.webp", "thumb": "images/products/r16-thumb.webp", "created_at": "2026-12-16", "reviews": [] },
-    { "id": 17, "slug": "golden-eau-de-parfum", "sku": "NLY-017", "name": "ادو پرفیوم طلایی — رایحه گرم", "category": "perfume", "brand": "niliya-select", "short_description": "رایحه گرم وانیلی-عنبری با ماندگاری مناسب", "description": "ادو پرفیوم با رایحه گرم وانیلی و عنبر؛ در بطری شیشه‌ای طلایی — انتخابی برای مهمانی و вечер‌های خاص.", "usage_guide": "روی مچ و پشت گوش اسپری کنید؛ به بدن خشک بزنید تا ماندگاری بیشتر شود.", "warnings": "دور از شعله آتش نگهداری شود.", "attributes": [{ "k": "خانواده رایحه", "v": "گرم (وانیل-عنبر)" }, { "k": "حجم", "v": "۵۰ میلی (نمونه)" }], "variants": [], "price": 890000, "sale_price": 795000, "stock_status": "in_stock", "qty": 6, "is_demo": true, "is_featured": true, "is_bestseller": false, "rating": { "avg": 4.6, "count": 14 }, "image": "images/products/r17.webp", "thumb": "images/products/r17-thumb.webp", "created_at": "2026-12-17", "reviews": [] },
-    { "id": 18, "slug": "velvet-gift-perfume", "sku": "NLY-018", "name": "عطر جعبه مخمل قرمز", "category": "perfume", "brand": "niliya-select", "short_description": "بسته‌بندی مخمل لوکس — هدیه‌ای به‌یادماندنی", "description": "عطر در جعبه مخمل قرمز با جزئیات طلایی؛ رایحه شیرین گرم برای هدیه تولد، سالگرد و مناسبت‌ها.", "usage_guide": "برای ماندگاری بیشتر، روی نبض مچ اسپری کنید.", "warnings": "دور از دسترس کودکان باشد.", "attributes": [{ "k": "نوع", "v": "عطر هدیه" }], "variants": [], "price": 1150000, "sale_price": 990000, "stock_status": "in_stock", "qty": 4, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.9, "count": 19 }, "image": "images/products/r18.webp", "thumb": "images/products/r18-thumb.webp", "created_at": "2026-12-18", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "به‌عنوان هدیه خریدم، جعبه‌اش خیلی لوکس بود. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۱" }] },
-    { "id": 19, "slug": "oriental-attar-perfume", "sku": "NLY-019", "name": "عطر شرقی عطاری — رایحه عنبر و عود", "category": "perfume", "brand": "niliya-select", "short_description": "رایحه اصیل شرقی با بطری مزین به نقش‌های سنتی", "description": "عطر شرقی با رایحه عنبر و عود؛ بطری مزین به نقش‌های سنتی — ترکیب اصالت خاورمیانه با سلیقه امروزی.", "usage_guide": "چند قطره روی مچ و گردن بزنید؛ رایحه با گرمای بدن باز می‌شود.", "warnings": "روی لباس متمرکز اسپری نشود.", "attributes": [{ "k": "خانواده رایحه", "v": "شرقی (عنبر-عود)" }], "variants": [], "price": 680000, "sale_price": 595000, "stock_status": "in_stock", "qty": 9, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.8, "count": 23 }, "image": "images/products/r19.webp", "thumb": "images/products/r19-thumb.webp", "created_at": "2026-12-19", "reviews": [] },
-    { "id": 20, "slug": "rose-body-mist", "sku": "NLY-020", "name": "بادی اسپلش گل محمدی", "category": "perfume", "brand": "niliya-select", "short_description": "رایحه گل محمدی با ماندگاری ملایم روزانه", "description": "بادی اسپلش با رایحه گل محمدی؛ سبک و تازه برای استفاده روزانه بعد از حمام یا در طول روز.", "usage_guide": "از فاصله ۱۵ سانتی‌متری روی بدن اسپری کنید.", "warnings": "روی پوست تحریک‌شده استفاده نشود.", "attributes": [{ "k": "رایحه", "v": "گل محمدی" }], "variants": [], "price": 225000, "sale_price": 199000, "stock_status": "in_stock", "qty": 15, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.3, "count": 9 }, "image": "images/products/r20.webp", "thumb": "images/products/r20-thumb.webp", "created_at": "2026-12-20", "reviews": [] },
-    { "id": 21, "slug": "minimal-hydrating-cream", "sku": "NLY-021", "name": "کرم آبرسان مینیمال", "category": "skincare", "brand": "niliya-select", "short_description": "آبرسانی ۲۴ ساعته با بافت سبک", "description": "کرم آبرسان با بافت سبک و جذب سریع؛ مناسب همه پوست‌ها، به‌خصوص پوست‌های خشک تا نرمال.", "usage_guide": "صبح و شب روی پوست تمیز ماساژ دهید.", "warnings": "برای پوست حساس ابتدا تست کنید.", "attributes": [{ "k": "نوع", "v": "کرم آبرسان" }], "variants": [], "price": 355000, "sale_price": null, "stock_status": "in_stock", "qty": 17, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.5, "count": 20 }, "image": "images/products/r21.webp", "thumb": "images/products/r21-thumb.webp", "created_at": "2026-12-21", "reviews": [] },
-    { "id": 22, "slug": "luxury-skincare-set", "sku": "NLY-022", "name": "ست مراقبت پوست لوکس", "category": "skincare", "brand": "niliya-select", "short_description": "سرم، کرم و تونر در یک ست کامل روی مخمل", "description": "ست کامل مراقبت پوست شامل سرم، کرم و تونر با طراحی مینیمال؛ روتین حرفه‌ای سه‌مرحله‌ای برای پوست شاداب.", "usage_guide": "ترتیب استفاده: تونر → سرم → کرم.", "warnings": "دور از نور مستقیم نگهداری شود.", "attributes": [{ "k": "تعداد", "v": "۳ قلم (نمونه)" }], "variants": [], "price": 1480000, "sale_price": 1290000, "stock_status": "in_stock", "qty": 6, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.9, "count": 26 }, "image": "images/products/r22.webp", "thumb": "images/products/r22-thumb.webp", "created_at": "2026-12-22", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "به‌عنوان هدیه گرفتم، کیفیتش عالی بود. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۶" }] },
-    { "id": 23, "slug": "hand-body-cream", "sku": "NLY-023", "name": "کرم مرطوب‌کننده دست و بدن", "category": "skincare", "brand": "flormar", "short_description": "جذب سریع، رایحه ملایم — مناسب فصل سرد", "description": "کرم مرطوب‌کننده دست و بدن با جذب سریع و رایحه ملایم؛ برای پوست‌هایی که در فصل سرما خشک می‌شوند.", "usage_guide": "بعد از هر شست‌وشو روی دست‌ها استفاده کنید.", "warnings": "زخم باز را مرطوب نکنید.", "attributes": [{ "k": "نوع", "v": "کرم بدن" }], "variants": [], "price": 195000, "sale_price": 169000, "stock_status": "in_stock", "qty": 21, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.2, "count": 8 }, "image": "images/products/r23.webp", "thumb": "images/products/r23-thumb.webp", "created_at": "2026-12-23", "reviews": [] },
-    { "id": 24, "slug": "serum-moisturizer-duo", "sku": "NLY-024", "name": "ست سرم و مرطوب‌کننده", "category": "skincare", "brand": "golden-rose", "short_description": "دو قلم پایه روتین شب پوست", "description": "ست سرم و مرطوب‌کننده برای شروع روتین حرفه‌ای شب؛ فرمول‌های سبک که زیر هم لایه می‌شوند.", "usage_guide": "شب‌ها ابتدا سرم، سپس کرم را بزنید.", "warnings": "در ظرف تیره و خنک نگهداری شود.", "attributes": [{ "k": "تعداد", "v": "۲ قلم (نمونه)" }], "variants": [], "price": 720000, "sale_price": 649000, "stock_status": "in_stock", "qty": 9, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.6, "count": 15 }, "image": "images/products/r24.webp", "thumb": "images/products/r24-thumb.webp", "created_at": "2026-12-24", "reviews": [] },
-    { "id": 25, "slug": "rosegold-skincare-flatlay", "sku": "NLY-025", "name": "روتین کامل مراقبت پوست — رزگلد", "category": "skincare", "brand": "niliya-select", "short_description": "پنج قلم کامل روتین با طراحی رزگلد", "description": "روتین کامل پنج‌قلمی مراقبت پوست با طراحی رزگلد؛ از پاک‌سازی تا آبرسانی — کامل‌ترین انتخاب برای هدیه.", "usage_guide": "طبق ترتیب چاپ‌شده روی جعبه استفاده کنید.", "warnings": "پیش از مصرف ترکیبات را بخوانید.", "attributes": [{ "k": "تعداد", "v": "۵ قلم (نمونه)" }], "variants": [], "price": 1890000, "sale_price": 1650000, "stock_status": "in_stock", "qty": 4, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.9, "count": 31 }, "image": "images/products/r25.webp", "thumb": "images/products/r25-thumb.webp", "created_at": "2026-12-25", "reviews": [] },
-    { "id": 26, "slug": "bamboo-night-cream", "sku": "NLY-026", "name": "کرم شب گیاهی با درپوش بامبو", "category": "skincare", "brand": "niliya-select", "short_description": "ترمیم شبانه با عصاره‌های گیاهی", "description": "کرم شب با عصاره‌های گیاهی و درپوش بامبو؛ صبح پوست نرم و سرحال — مناسب پوست‌های خشک و حساس.", "usage_guide": "آخرین مرحله روتین شب، لایه نازک روی صورت.", "warnings": "دور از حرارت نگهداری شود.", "attributes": [{ "k": "نوع", "v": "کرم شب" }], "variants": [], "price": 420000, "sale_price": 379000, "stock_status": "in_stock", "qty": 12, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.5, "count": 13 }, "image": "images/products/r26.webp", "thumb": "images/products/r26-thumb.webp", "created_at": "2026-12-26", "reviews": [] },
-    { "id": 27, "slug": "facial-mist-spray", "sku": "NLY-027", "name": "اسپری آبرسان صورت", "category": "skincare", "brand": "golden-rose", "short_description": "مه ریزک درخشان برای میان‌روز", "description": "اسپری آبرسان با مه ریزک؛ در طول روز پوست را تازه و درخشان نگه می‌دارد و زیر آرایش را تثبیت می‌کند.", "usage_guide": "از فاصله ۲۰ سانتی‌متری اسپری کنید.", "warnings": "قبل از استفاده تکان دهید.", "attributes": [{ "k": "حجم", "v": "۱۰۰ میلی (نمونه)" }], "variants": [], "price": 185000, "sale_price": 159000, "stock_status": "in_stock", "qty": 24, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.4, "count": 18 }, "image": "images/products/r27.webp", "thumb": "images/products/r27-thumb.webp", "created_at": "2026-12-27", "reviews": [] },
-    { "id": 28, "slug": "clay-detox-mask", "sku": "NLY-028", "name": "ماسک خاک رس پاک‌سازی", "category": "skincare", "brand": "niliya-select", "short_description": "دفع آلودگی و منافذ، هفته‌ای یک‌بار", "description": "ماسک خاک رس برای پاک‌سازی عمیق منافذ؛ هفته‌ای یک‌بار پوست را تمیز و متعادل می‌کند.", "usage_guide": "روی پوست خیس ۱۰ دقیقه بگذارید و با آب ولرم آبکشی کنید.", "warnings": "پوست خشک، هفته‌ای یک‌بار بیشتر استفاده نشود.", "attributes": [{ "k": "نوع", "v": "ماسک خاک رس" }], "variants": [], "price": 265000, "sale_price": 235000, "stock_status": "in_stock", "qty": 14, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.3, "count": 10 }, "image": "images/products/r28.webp", "thumb": "images/products/r28-thumb.webp", "created_at": "2026-12-28", "reviews": [] },
-    { "id": 29, "slug": "herbal-shampoo-set", "sku": "NLY-029", "name": "شامپو تقویت‌کننده گیاهی — ست کهربایی", "category": "haircare", "brand": "niliya-select", "short_description": "شامپو و ماسک در بطری کهربایی محافظ", "description": "ست شامپو و ماسک مو با عصاره‌های گیاهی در بطری‌های کهربایی محافظ نور؛ برای موهای ضعیف و رنگ‌شده.", "usage_guide": "شامپو را روی موی خیس ماساژ و آبکشی کنید؛ ماسک هفته‌ای دو بار.", "warnings": "از تماس با چشم بپرهیزید.", "attributes": [{ "k": "نوع", "v": "ست شامپو و ماسک" }], "variants": [], "price": 545000, "sale_price": 489000, "stock_status": "in_stock", "qty": 10, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.7, "count": 21 }, "image": "images/products/r29.webp", "thumb": "images/products/r29-thumb.webp", "created_at": "2026-12-29", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "بعد از سه هفته استفاده شکستگی موهام کمتر شده. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۴" }] },
-    { "id": 30, "slug": "blond-hair-mask", "sku": "NLY-030", "name": "ماسک مو مخصوص موهای روشن", "category": "haircare", "brand": "niliya-select", "short_description": "ترمیم و روشن نگه‌داشتن تن بوند", "description": "ماسک مو مخصوص موهای بلوند و دکلره؛ بنفش ملایم برای خنثی‌سازی زردی و ترمیم ساقه مو.", "usage_guide": "روی موی نمدار ۵ دقیقه بگذارید و آبکشی کنید.", "warnings": "از تماس با چشم بپرهیزید.", "attributes": [{ "k": "نوع", "v": "ماسک مو" }], "variants": [], "price": 385000, "sale_price": null, "stock_status": "in_stock", "qty": 7, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.4, "count": 9 }, "image": "images/products/r30.webp", "thumb": "images/products/r30-thumb.webp", "created_at": "2026-12-30", "reviews": [] },
-    { "id": 31, "slug": "terracotta-shampoo-duo", "sku": "NLY-031", "name": "شامپو و نرم‌کننده تراکوتا", "category": "haircare", "brand": "golden-rose", "short_description": "پاک‌سازی ملایم و نرمی بدون سنگینی", "description": "دوئو شامپو و نرم‌کننده با طراحی تراکوتای مینیمال؛ پاک‌سازی ملایم روزانه و نرمی بدون سنگینی مو.", "usage_guide": "شامپو سپس نرم‌کننده روی ساقه‌ها (نه ریشه).", "warnings": "درپوش را بسته نگه دارید.", "attributes": [{ "k": "تعداد", "v": "۲ قلم (نمونه)" }], "variants": [], "price": 465000, "sale_price": 425000, "stock_status": "in_stock", "qty": 11, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.3, "count": 7 }, "image": "images/products/r31.webp", "thumb": "images/products/r31-thumb.webp", "created_at": "2026-12-31", "reviews": [] },
-    { "id": 32, "slug": "hair-oil-mask-kit", "sku": "NLY-032", "name": "ست روغن و ماسک مو رزماری", "category": "haircare", "brand": "niliya-select", "short_description": "روغن رزماری + ماسک برای رشد و ترمیم", "description": "ست روغن رزماری و ماسک مغذی؛ ترکیب محبوب برای تقویت ریشه و ترمیم موهای آسیب‌دیده.", "usage_guide": "روغن شب‌ها روی ریشه، ماسک هفته‌ای دو بار.", "warnings": "روغن را قبل از خواب با حوله پاک کنید.", "attributes": [{ "k": "تعداد", "v": "۲ قلم (نمونه)" }], "variants": [], "price": 620000, "sale_price": 555000, "stock_status": "in_stock", "qty": 8, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.6, "count": 16 }, "image": "images/products/r32.webp", "thumb": "images/products/r32-thumb.webp", "created_at": "2026-12-32", "reviews": [] },
-    { "id": 33, "slug": "hair-styling-spray", "sku": "NLY-033", "name": "اسپری حالت‌دهی مو", "category": "haircare", "brand": "flormar", "short_description": "حالت‌دهی سبک بدون سفت‌شدن", "description": "اسپری حالت‌دهی با فینیش طبیعی؛ مو را در حالت دلخواه نگه می‌دارد بدون سفت و چسبناک شدن.", "usage_guide": "از فاصله ۲۵ سانتی‌متری روی موی خشک اسپری کنید.", "warnings": "دور از شعله آتش.", "attributes": [{ "k": "فینیش", "v": "طبیعی" }], "variants": [], "price": 235000, "sale_price": 205000, "stock_status": "in_stock", "qty": 13, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.1, "count": 6 }, "image": "images/products/r33.webp", "thumb": "images/products/r33-thumb.webp", "created_at": "2026-12-33", "reviews": [] },
-    { "id": 34, "slug": "rosegold-brush-set", "sku": "NLY-034", "name": "ست براش رزگلد ۱۰ عددی", "category": "tools", "brand": "niliya-select", "short_description": "موی نرم مصنوعی با دسته رزگلد لوکس", "description": "ست ۱۰ عددی براش رزگلد؛ موی نرم مصنوعی برای پخش یکنواخت فاندیشن و پودر — انتخاب لوکس میز آرایش.", "usage_guide": "بعد از هر استفاده با شامپو ملایم بشویید.", "warnings": "از حرارت مستقیم دور نگه دارید.", "attributes": [{ "k": "تعداد", "v": "۱۰ عدد (نمونه)" }], "variants": [], "price": 590000, "sale_price": 525000, "stock_status": "in_stock", "qty": 9, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.7, "count": 20 }, "image": "images/products/r34.webp", "thumb": "images/products/r34-thumb.webp", "created_at": "2026-12-34", "reviews": [] },
-    { "id": 35, "slug": "champagne-brush-collection", "sku": "NLY-035", "name": "ست براش طلایی شامپاینی", "category": "tools", "brand": "golden-rose", "short_description": "۹ براش ضروری با دسته طلایی شامپاینی", "description": "نُه براش ضروری با دسته طلایی شامپاینی؛ پوشش کامل نیازهای گریم از فاندیشن تا سایه چشم.", "usage_guide": "براش‌های پودری را جدا از کرمی بشویید.", "warnings": "برای تمیز کردن آب خیلی داغ استفاده نشود.", "attributes": [{ "k": "تعداد", "v": "۹ عدد (نمونه)" }], "variants": [], "price": 480000, "sale_price": 435000, "stock_status": "in_stock", "qty": 10, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.5, "count": 11 }, "image": "images/products/r35.webp", "thumb": "images/products/r35-thumb.webp", "created_at": "2026-12-35", "reviews": [] },
-    { "id": 36, "slug": "pastel-makeup-organizer", "sku": "NLY-036", "name": "کیف و ست ابزار آرایش پاستلی", "category": "tools", "brand": "niliya-select", "short_description": "کلکسیون پاستلی ابزار و محصولات در یک ست", "description": "ست پاستلی شامل ابزار آرایش و محصولات پایه؛ مرتب و هم‌رنگ برای میز آرایش شیک شما.", "usage_guide": "پس از استفاده در کیف مخصوص قرار دهید.", "warnings": "دور از رطوبت نگهداری شود.", "attributes": [{ "k": "نوع", "v": "ست ابزار" }], "variants": [], "price": 640000, "sale_price": 579000, "stock_status": "in_stock", "qty": 6, "is_demo": true, "is_featured": false, "is_bestseller": false, "rating": { "avg": 4.4, "count": 8 }, "image": "images/products/r36.webp", "thumb": "images/products/r36-thumb.webp", "created_at": "2026-12-36", "reviews": [] },
-    { "id": 37, "slug": "mini-brush-set", "sku": "NLY-037", "name": "ست براش مینی ۷ عددی", "category": "tools", "brand": "flormar", "short_description": "کم‌حجم و سبک — مناسب کیف و سفر", "description": "ست مینی ۷ عددی با دسته‌های گرادیان پاستلی؛ سبک و کم‌حجم برای کیف دستی و سفر.", "usage_guide": "برای روتوش در طول روز عالی است.", "warnings": "دست‌ها را از موی براش دور نگه دارید.", "attributes": [{ "k": "تعداد", "v": "۷ عدد (نمونه)" }], "variants": [], "price": 320000, "sale_price": 289000, "stock_status": "in_stock", "qty": 18, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.5, "count": 14 }, "image": "images/products/r37.webp", "thumb": "images/products/r37-thumb.webp", "created_at": "2026-12-37", "reviews": [] },
-    { "id": 38, "slug": "pro-brush-collection", "sku": "NLY-038", "name": "ست براش حرفه‌ای مشکی-زرشکی", "category": "tools", "brand": "niliya-select", "short_description": "سری حرفه‌ای شماره‌گذاری‌شده برای میکاپ‌آرتیست", "description": "ست حرفه‌ای با دسته‌های زرشکی تیره و شماره‌گذاری؛ انتخاب میکاپ‌آرتیست‌ها برای گریم عروس و عکاسی.", "usage_guide": "قبل از هر گریم تمیز کنید.", "warnings": "با ماده ضدعفونی مخصوص براش تمیز شود.", "attributes": [{ "k": "سطح", "v": "حرفه‌ای" }], "variants": [], "price": 890000, "sale_price": 799000, "stock_status": "in_stock", "qty": 5, "is_demo": true, "is_featured": true, "is_bestseller": false, "rating": { "avg": 4.8, "count": 17 }, "image": "images/products/r38.webp", "thumb": "images/products/r38-thumb.webp", "created_at": "2026-12-38", "reviews": [] },
-    { "id": 39, "slug": "glow-primer-base", "sku": "NLY-039", "name": "پرایمر درخشان‌کننده پوست", "category": "makeup-face", "brand": "flormar", "short_description": "زیر آرایش با فینیش شبنم درخشان", "description": "پرایمر با فینیش شبنم؛ پوست را برای آرایش آماده می‌کند و درخشش طبیعی پوست سالم را نمایش می‌دهد.", "usage_guide": "روی کرم مرطوب‌کننده و قبل از کرم پودر.", "warnings": "برای پوست چرب از نسخه مات استفاده کنید.", "attributes": [{ "k": "فینیش", "v": "درخشان" }], "variants": [], "price": 345000, "sale_price": 309000, "stock_status": "in_stock", "qty": 15, "is_demo": true, "is_featured": false, "is_bestseller": true, "rating": { "avg": 4.6, "count": 19 }, "image": "images/products/r39.webp", "thumb": "images/products/r39-thumb.webp", "created_at": "2026-12-39", "reviews": [] },
-    { "id": 40, "slug": "pink-makeup-bundle", "sku": "NLY-040", "name": "باندل کامل صورتی — همه‌چیز برای میکاپ", "category": "tools", "brand": "niliya-select", "short_description": "کالکشن صورتی از سرم تا ابزار در یک ست", "description": "باندل کامل صورتی شامل سرم درخشان، ابزار و محصولات پایه میکاپ؛ کامل‌ترین شروع برای میز آرایش نو.", "usage_guide": "طبق راهنمای چاپ‌شده داخل جعبه استفاده کنید.", "warnings": "دور از حرارت و رطوبت نگهداری شود.", "attributes": [{ "k": "تعداد", "v": "۵+ قلم (نمونه)" }], "variants": [], "price": 2150000, "sale_price": 1890000, "stock_status": "in_stock", "qty": 3, "is_demo": true, "is_featured": true, "is_bestseller": true, "rating": { "avg": 4.9, "count": 28 }, "image": "images/products/r40.webp", "thumb": "images/products/r40-thumb.webp", "created_at": "2026-12-40", "reviews": [{ "name": "کاربر نمایشی", "rating": 5, "comment": "همه‌چیز یکجا بود، ارزش خرید داشت. (نظر نمایشی)", "date": "۱۴۰۵/۰۹/۰۳" }] }
-  ],
-  "shipping_methods": [
-    { "id": 1, "name": "پست پیشتاز", "description": "هزینه واقعی ارسال پس از تأیید مدیر در پنل ثبت و فعال می‌شود.", "cost": 0, "active": false },
-    { "id": 2, "name": "تیپاکس", "description": "هزینه واقعی ارسال پس از تأیید مدیر در پنل ثبت و فعال می‌شود.", "cost": 0, "active": false }
-  ],
-  "coupons": [{ "code": "NILIYA10", "type": "percent", "value": 10, "min_order_amount": 300000, "max_discount": 100000, "is_demo": true }],
-  "pages": {
-    "about": { "title": "درباره شاپ نیلیا", "html": "<p><strong>شاپ نیلیا</strong> فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی است که با هدف انتخاب ساده و مطمئن محصولات زیبایی برای شما ساخته شده است. مدیر فروشگاه، خانم نگار راهب، و تیم پشتیبانی هر روز کنار شما هستند.</p><p>ما در نیلیا باور داریم خرید محصولات زیبایی باید شفاف، سریع و لذت‌بخش باشد؛ به همین دلیل اطلاعات هر محصول را کامل ارائه می‌دهیم و پاسخ‌گویی از طریق واتساپ، اینستاگرام و بله همیشه در دسترس است.</p><p>ارسال سفارش به تمام نقاط ایران انجام می‌شود و تلاش ما این است که تجربه خرید از شاپ نیلیا در موبایل هم به‌سادگی و زیبایی انجام شود.</p>" },
-    "contact": { "title": "تماس با ما", "html": "<p>برای مشاوره خرید، پیگیری سفارش یا هر سؤال دیگر می‌توانید از راه‌های زیر با ما در تماس باشید:</p><ul><li><strong>واتساپ و تماس:</strong> 09050870367</li><li><strong>اینستاگرام:</strong> shopniliya@</li><li><strong>بله:</strong> کانال و پیام‌رسان بله</li></ul><p>ساعات پاسخ‌گویی: هر روز از ۹ صبح تا ۹ شب. معمولاً در کمتر از چند ساعت پاسخ می‌دهیم.</p>" },
-    "terms": { "title": "قوانین و مقررات", "html": "<p>با ثبت سفارش در شاپ نیلیا، شما موارد زیر را می‌پذیرید:</p><ul><li>قیمت‌ها و موجودی محصولات در زمان ثبت سفارش ملاک عمل است.</li><li>سفارش پس از تأیید پرداخت وارد مرحله پردازش می‌شود.</li><li>اطلاعات تماس و نشانی باید دقیق باشد؛ مسئولیت اطلاعات نادرست با خریدار است.</li><li>این متن قالب اولیه است و نسخه نهایی پس از تأیید مدیر فروشگاه جایگزین می‌شود.</li></ul>" },
-    "shipping": { "title": "شرایط ارسال", "html": "<p>سفارش‌ها به تمام نقاط ایران ارسال می‌شوند.</p><ul><li>روش‌های ارسال: پست پیشتاز و تیپاکس (پس از فعال‌سازی توسط مدیر).</li><li>هزینه ارسال بر اساس مقصد و روش انتخابی محاسبه می‌شود و پیش از پرداخت نمایش داده خواهد شد.</li><li>کد رهگیری پس از تحویل مرسوله به پست، در پنل کاربری و پیام‌رسان اعلام می‌شود.</li><li>زمان دقیق هزینه‌ها پس از تأییدشده توسط مدیر فروشگاه اعلام می‌شود.</li></ul>" },
-    "returns": { "title": "شرایط مرجوعی", "html": "<p>رضایت شما برای ما مهم است؛ شرایط مرجوعی کالا به‌شرح زیر است:</p><ul><li>کالای باز نشده و سالم تا ۷ روز پس از تحویل قابل مرجوع است.</li><li>به دلایل بهداشتی، محصولات بازشده آرایشی و بهداشتی پذیرش نمی‌شوند.</li><li>در صورت مغایرت کالا با سفارش، هزینه بازگشت با فروشگاه است.</li><li>برای ثبت درخواست مرجوعی با واتساپ 09050870367 در تماس باشید.</li></ul>" },
-    "privacy": { "title": "حریم خصوصی", "html": "<p>اطلاعات شما فقط برای پردازش سفارش، ارسال و تماس‌های پشتیبانی استفاده می‌شود و در اختیار شخص ثالث قرار نمی‌گیرد.</p><ul><li>اطلاعات پرداخت مستقیماً در درگاه بانکی ثبت می‌شود و در سایت ما ذخیره نمی‌شود.</li><li>شماره موبایل برای اطلاع‌رسانی وضعیت سفارش استفاده می‌شود.</li><li>در هر زمان می‌توانید حذف اطلاعات حساب خود را درخواست کنید.</li></ul>" }
+ "hero": [
+  {
+   "model_image": "images/models/hero1.webp",
+   "model_pos": "50% 32%",
+   "product_image": "images/banners/hp1.webp",
+   "product_pos": "50% 50%",
+   "title_top": "درخشش تو از اینجا",
+   "title_grad": "شروع می‌شود",
+   "subtitle": "محصولات آرایشی، مراقبت پوست و زیبایی — با کیفیتی که لایق توست",
+   "cta1": {
+    "label": "خرید محصولات",
+    "link": "/shop"
+   },
+   "cta2": {
+    "label": "دسته‌بندی‌ها",
+    "link": "#cats"
+   },
+   "height": "md",
+   "text_align": "center"
   },
-  "faqs": [
-    { "q": "چقدر طول می‌کشد سفارشم برسد؟", "a": "پس از تأیید پرداخت، سفارش در روزهای کاری پردازش و ارسال می‌شود. زمان تحویل بسته به مقصد معمولاً ۲ تا ۵ روز کاری است." },
-    { "q": "آیا به شهرستان هم ارسال می‌کنید؟", "a": "بله، ارسال به تمام نقاط ایران انجام می‌شود." },
-    { "q": "هزینه ارسال چقدر است؟", "a": "هزینه ارسال بر اساس مقصد و روش ارسال محاسبه می‌شود و پیش از پرداخت نهایی به شما نمایش داده می‌شود." },
-    { "q": "چطور می‌توانم سفارشم را پیگیری کنم؟", "a": "پس از ارسال، کد رهگیری برای شما اعلام می‌شود؛ همچنین از صفحه «پیگیری سفارش» در سایت با کد سفارش می‌توانید وضعیت را ببینید." },
-    { "q": "محصولات اصل هستند؟", "a": "تمام محصولات از تأمین‌کنندگان معتبر تهیه می‌شوند و اصالت کالا برای ما خط قرمز است." },
-    { "q": "آیا امکان مرجوع کردن کالا وجود دارد؟", "a": "کالای باز نشده تا ۷ روز قابل مرجوع است؛ جزئیات کامل در صفحه شرایط مرجوعی آمده است." },
-    { "q": "برای مشاوره خرید از کجا بپرسم؟", "a": "از طریق واتساپ 09050870367 یا دایرکت اینستاگرام shopniliya@ در خدمت شما هستیم." },
-    { "q": "آیا کد تخفیف دارید؟", "a": "کدهای تخفیف فصلی در صفحه اینستاگرام و کانال بله اعلام می‌شود." }
-  ],
-  "blog": [
-    {
-      "slug": "choosing-lipstick-shade",
-      "title": "چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟",
-      "excerpt": "راهنمای ساده انتخاب رنگ رژ لب بر اساس رنگ پوست و موقعیت استفاده. (محتوای نمایشی)",
-      "category": "آموزش آرایش",
-      "date": "۱۳ آذر ۱۴۰۵",
-      "cover": "images/products/r02.webp",
-      "html": "<p>انتخاب رنگ رژ لب بیشتر از اینکه سلیقه‌ای باشد، به <strong>زیرتون پوست</strong> بستگی دارد. اگر زیرتون پوست شما گرم است، رنگ‌های قرمز نارنجی و بریک درخشان‌تر دیده می‌شوند و اگر زیرتون سرد دارید، قرمزهای آبی‌پایه و تمبرائی انتخاب بهتری هستند.</p><p>برای استفاده روزمره، رژهای نود و صورتی ملایم مناسب‌اند و برای مهمانی، رنگ‌های پررنگ‌تر مات ماندگاری بهتری می‌دهند. نکته مهم دیگر بافت رژ است؛ لب‌های خشک با رژهای مات خشک‌تر به نظر می‌رسند، پس ابتدا لب را با بالم مرطوب کنید.</p><p><em>این مقاله محتوای نمایشی برای پر کردن وبلاگ است و پس از تأیید مدیر جایگزین محتوای اصلی می‌شود.</em></p>"
-    },
-    {
-      "slug": "daily-skincare-routine",
-      "title": "روتین ساده و مؤثر مراقبت پوست در ۵ قدم",
-      "excerpt": "روتین پایه مراقبت پوست برای صبح و شب؛ از پاک‌سازی تا ضدآفتاب. (محتوای نمایشی)",
-      "category": "مراقبت پوست",
-      "date": "۱۶ آذر ۱۴۰۵",
-      "cover": "images/products/r27.webp",
-      "html": "<p>روتین مراقبت پوست لازم نیست پیچیده باشد. پنج قدم پایه کافی است: <strong>پاک‌سازی</strong> با فوم ملایم، <strong>آبرسانی</strong> با تونر یا مالتی‌میس، <strong>سرم</strong> متناسب با نیاز پوست (ویتامین C برای روشنی)، <strong>مرطوب‌کننده</strong> و در نهایت <strong>ضدآفتاب</strong> در طول روز.</p><p>مهم‌ترین قدم که اغلب فراموش می‌شود ضدآفتاب است؛ استفاده روزانه از SPF50 بهترین سرمایه‌گذاری برای سلامت و جوانی پوست است.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
-    },
-    {
-      "slug": "shop-niliya-launch",
-      "title": "شاپ نیلیا راه‌اندازی شد؛ داستان ما",
-      "excerpt": "معرفی فروشگاه اینترنتی شاپ نیلیا و مسیر پیش رو. (محتوای نمایشی)",
-      "category": "اخبار فروشگاه",
-      "date": "۲۰ آذر ۱۴۰۵",
-      "cover": "images/products/r25.webp",
-      "html": "<p>شاپ نیلیا با این باور شروع شد که خرید محصولات آرایشی و بهداشتی باید شفاف، ساده و خوشایند باشد. در فروشگاه نیلیا محصولات برندهای معتبر مانند فلورمار و گلدن رز را با توضیحات کامل و پشتیبانی واقعی پیدا می‌کنید.</p><p>ما هر روز از ساعت ۹ تا ۲۱ از طریق واتساپ و اینستاگرام پاسخ‌گوی شما هستیم و سفارش‌ها به تمام نقاط ایران ارسال می‌شود.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
-    }
-  ],
-  "site": {
-    "title": "شاپ نیلیا",
-    "tagline": "فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی",
-    "manager": "نگار راهب",
-    "phone": "09050870367",
-    "whatsapp": "09050870367",
-    "instagram": "shopniliya",
-    "bale": "https://ble.ir/shopniliya",
-    "hours": "هر روز ۹ صبح تا ۹ شب",
-    "shipping_scope": "تمام نقاط ایران",
-    "currency": "تومان"
+  {
+   "model_image": "images/models/hero2.webp",
+   "model_pos": "50% 24%",
+   "product_image": "images/banners/hp2.webp",
+   "product_pos": "50% 42%",
+   "title_top": "زیبایی طبیعی،",
+   "title_grad": "از روتین ساده",
+   "subtitle": "روتین روزانه مراقبت پوست با محصولات اصل و انتخاب‌شده برای پوست شما",
+   "cta1": {
+    "label": "مراقبت پوست",
+    "link": "/category/skincare"
+   },
+   "cta2": {
+    "label": "مشاهده فروشگاه",
+    "link": "/shop"
+   },
+   "height": "md",
+   "text_align": "center"
+  },
+  {
+   "model_image": "images/models/hero3.webp",
+   "model_pos": "50% 28%",
+   "product_image": "images/banners/hp3.webp",
+   "product_pos": "50% 45%",
+   "title_top": "ظرافت شرقی،",
+   "title_grad": "مدرنِ امروز",
+   "subtitle": "عطرهای شرقی، آرایش حجاب و محصولات منتخب برای بانوی ایرانی",
+   "cta1": {
+    "label": "عطر و بهداشتی",
+    "link": "/category/perfume"
+   },
+   "cta2": {
+    "label": "خرید محصولات",
+    "link": "/shop"
+   },
+   "height": "md",
+   "text_align": "center"
   }
+ ],
+ "notice": "✨ تخفیف ویژه محصولات منتخب · ارسال به سراسر ایران · پشتیبانی واتساپ ۰۹۰۵۰۸۷۰۳۶۷ ✨",
+ "cat_cards": [
+  {
+   "slug": "makeup-lips",
+   "title": "آرایشی لب",
+   "color": "purple",
+   "image": "images/products/r01.webp"
+  },
+  {
+   "slug": "hygiene",
+   "title": "بهداشتی و خانگی",
+   "color": "green",
+   "image": "images/products/r42.webp"
+  },
+  {
+   "slug": "skincare",
+   "title": "مراقبت پوست",
+   "color": "pink",
+   "image": "images/products/r25.webp"
+  },
+  {
+   "slug": "perfume",
+   "title": "عطر و ادکلن",
+   "color": "amber",
+   "image": "images/products/r19.webp"
+  },
+  {
+   "slug": "haircare",
+   "title": "محصولات مو",
+   "color": "green",
+   "image": "images/products/r29.webp"
+  },
+  {
+   "slug": "tools",
+   "title": "ابزار آرایشی",
+   "color": "blue",
+   "image": "images/products/r34.webp"
+  }
+ ],
+ "lifestyle": [
+  {
+   "image": "images/banners/bn-bridal.webp",
+   "title": "آرایش عروس، حرفه‌ای مثل یک روز خاص",
+   "text": "از پرایمر و کرم پودر تا رژگونه و رژ لب ماندگار — هر چیزی که یک روز به‌یادماندنی می‌سازد، در نیلیا جمع شده است.",
+   "link": "/category/makeup-face",
+   "cta": "محصولات آرایش صورت"
+  },
+  {
+   "image": "images/banners/bn-apply.webp",
+   "title": "رژ قرمز، امضای تو",
+   "text": "قرمزهای آبی‌پایه، قرمزهای نارنجی و نودهای روزمره — رژ لب مناسب زیرتون پوستت را پیدا کن.",
+   "link": "/category/makeup-lips",
+   "cta": "کالکشن رژ لب"
+  }
+ ],
+ "categories": [
+  {
+   "id": 1,
+   "slug": "makeup-lips",
+   "name": "آرایشی لب",
+   "description": "رژ لب جامد و مایع، براق‌کننده و مداد لب",
+   "icon": "💄"
+  },
+  {
+   "id": 2,
+   "slug": "makeup-face",
+   "name": "آرایشی صورت",
+   "description": "پنکیک، کرم پودر، رژگونه، پرایمر و لاک",
+   "icon": "🌸"
+  },
+  {
+   "id": 3,
+   "slug": "makeup-eyes",
+   "name": "آرایشی چشم",
+   "description": "سایه، ریمل، خط چشم و مداد ابرو",
+   "icon": "👁"
+  },
+  {
+   "id": 4,
+   "slug": "skincare",
+   "name": "مراقبت پوست",
+   "description": "سرم، کرم آبرسان، ماسک و ضدآفتاب",
+   "icon": "🌿"
+  },
+  {
+   "id": 5,
+   "slug": "haircare",
+   "name": "محصولات مو",
+   "description": "شامپو، ماسک مو و روغن‌های مغذی",
+   "icon": "✨"
+  },
+  {
+   "id": 6,
+   "slug": "perfume",
+   "name": "عطر و ادکلن",
+   "description": "عطر شرقی، ادو پرفیوم و بادی اسپلش",
+   "icon": "🕊"
+  },
+  {
+   "id": 7,
+   "slug": "tools",
+   "name": "ابزار آرایشی",
+   "description": "براش، اسفنج و کیف ابزار آرایش",
+   "icon": "🖌"
+  },
+  {
+   "id": 8,
+   "slug": "hygiene",
+   "name": "بهداشتی و خانگی",
+   "description": "مایع دستشویی، اسپری و محصولات بهداشتی روزمره",
+   "icon": "🧼"
+  }
+ ],
+ "brands": [
+  {
+   "id": 1,
+   "slug": "flormar",
+   "name": "Flormar",
+   "description": "برند آرایشی معتبر ترکیه"
+  },
+  {
+   "id": 2,
+   "slug": "golden-rose",
+   "name": "Golden Rose",
+   "description": "برند آرایشی معتبر"
+  },
+  {
+   "id": 3,
+   "slug": "niliya-select",
+   "name": "انتخاب نیلیا",
+   "description": "برندهای منتخب نیلیا — نام‌گذاری نمایشی"
+  }
+ ],
+ "products": [
+  {
+   "id": 1,
+   "slug": "velvet-matte-lipstick-set",
+   "sku": "NLY-001",
+   "name": "رژ لب جامد مخملی — ست رنگ‌های روزمره",
+   "category": "makeup-lips",
+   "brand": "flormar",
+   "short_description": "چهار رنگ محبوب روزمره با فینیش مخملی و پوشش کامل",
+   "description": "ست رژ لب جامد مخملی با چهار رنگ پرفروش روزمره؛ از نود ملایم تا گلبهی گرم. بافت کرمی راحت روی لب می‌نشیند و پوشش یکنواختی می‌دهد.",
+   "usage_guide": "روی لب خشک و تمیز از مرکز لب به سمت بیرون اعمال کنید.",
+   "warnings": "دور از دسترس کودکان نگهداری شود. در صورت بروز حساسیت مصرف را قطع کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "رژ لب جامد مات"
+    },
+    {
+     "k": "تعداد رنگ",
+     "v": "۴ رنگ (نمونه)"
+    }
+   ],
+   "variants": [
+    {
+     "id": 1,
+     "name": "نود روزمره",
+     "hex": "#B96E62"
+    },
+    {
+     "id": 2,
+     "name": "صورتی گلی",
+     "hex": "#D65E93"
+    }
+   ],
+   "price": 498000,
+   "sale_price": 449000,
+   "stock_status": "in_stock",
+   "qty": 15,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.7,
+    "count": 24
+   },
+   "image": "images/products/r01.webp",
+   "thumb": "images/products/r01-thumb.webp",
+   "created_at": "2026-12-01",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "رنگ‌هاش دقیقاً مثل عکس بود، ماندگاری خوبی داشت. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۱۰"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "slug": "satin-lipstick-trio",
+   "sku": "NLY-002",
+   "name": "رژ لب ساتن — سه‌تایی کریستالی",
+   "category": "makeup-lips",
+   "brand": "golden-rose",
+   "short_description": "سه رنگ کورال، موو و رز با فینیش ساتن براق",
+   "description": "رژ لب ساتن با تن‌های کورال، موو و رز؛ فینیش نرم و براق برای میکاپ روز و شب. بافت سبک آن لب را خشک نمی‌کند.",
+   "usage_guide": "از مرکز لب به بیرون اعمال کنید؛ برای فینیش مات‌تر با دستمال فشار دهید.",
+   "warnings": "دور از حرارت و نور مستقیم آفتاب نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "رژ لب ساتن"
+    },
+    {
+     "k": "تعداد",
+     "v": "۳ عدد (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 545000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 12,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.6,
+    "count": 18
+   },
+   "image": "images/products/r02.webp",
+   "thumb": "images/products/r02-thumb.webp",
+   "created_at": "2026-12-02",
+   "reviews": []
+  },
+  {
+   "id": 3,
+   "slug": "classic-red-lipstick",
+   "sku": "NLY-003",
+   "name": "رژ لب قرمز کلاسیک — دو عددی",
+   "category": "makeup-lips",
+   "brand": "flormar",
+   "short_description": "قرمز آبی‌پایه و قرمز گلبهی؛ امضای همیشه‌شیک",
+   "description": "دو رژ لب قرمز کلاسیک با پیگمنت بالا؛ قرمز آبی‌پایه برای زیرتون سرد و قرمز گلبهی برای زیرتون گرم. مناسب مهمانی و عکاسی.",
+   "usage_guide": "ابتدا خط لب بکشید سپس رژ را اعمال کنید؛ برای ماندگاری با دستمال فشار دهید.",
+   "warnings": "قبل از مصرف روی مچ دست تست کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "رژ لب کلاسیک"
+    }
+   ],
+   "variants": [
+    {
+     "id": 1,
+     "name": "قرمز آبی‌پایه",
+     "hex": "#B3384E"
+    },
+    {
+     "id": 2,
+     "name": "قرمز گلبهی",
+     "hex": "#D64560"
+    }
+   ],
+   "price": 430000,
+   "sale_price": 389000,
+   "stock_status": "in_stock",
+   "qty": 10,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.8,
+    "count": 21
+   },
+   "image": "images/products/r03.webp",
+   "thumb": "images/products/r03-thumb.webp",
+   "created_at": "2026-12-03",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "قرمزش دقیقاً همون قرمز کلاسیکیه که دنبالش بودم. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۸"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "slug": "lip-gloss-makeup-set",
+   "sku": "NLY-004",
+   "name": "ست براق‌کننده و رژ — رزگلد",
+   "category": "makeup-lips",
+   "brand": "golden-rose",
+   "short_description": "ست کامل لب با براق‌کننده، رژ و ماسکارا در جعبه رزگلد",
+   "description": "ست رزگلد شامل رژ لب، براق‌کننده و ماسکارا؛ انتخابی کامل برای هدیه یا شروع میکاپ‌باکس شخصی.",
+   "usage_guide": "برای فینیش براق، روی رژ لب یک لایه براق‌کننده بزنید.",
+   "warnings": "دور از رطوبت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ست هدیه آرایشی"
+    }
+   ],
+   "variants": [],
+   "price": 690000,
+   "sale_price": 625000,
+   "stock_status": "in_stock",
+   "qty": 8,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.5,
+    "count": 9
+   },
+   "image": "images/products/r04.webp",
+   "thumb": "images/products/r04-thumb.webp",
+   "created_at": "2026-12-04",
+   "reviews": []
+  },
+  {
+   "id": 5,
+   "slug": "matte-liquid-lipstick-mauve",
+   "sku": "NLY-005",
+   "name": "رژ لب مایع مات — تم‌برائی",
+   "category": "makeup-lips",
+   "brand": "golden-rose",
+   "short_description": "فینیش مات مخملی با ماندگاری بالا و بافت سبک",
+   "description": "رژ لب مایع با قلم‌موی دقیق و فینیش مات مخملی؛ رنگ تم‌برائی محبوب برای میکاپ ماندگار روز و شب.",
+   "usage_guide": "لایه نازک بزنید و اجازه دهید خشک شود؛ برای لمسه از مداد لب استفاده کنید.",
+   "warnings": "پس از استفاده درپوش را محکم ببندید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "رژ لب مایع مات"
+    }
+   ],
+   "variants": [],
+   "price": 265000,
+   "sale_price": 219000,
+   "stock_status": "in_stock",
+   "qty": 18,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.4,
+    "count": 15
+   },
+   "image": "images/products/r05.webp",
+   "thumb": "images/products/r05-thumb.webp",
+   "created_at": "2026-12-05",
+   "reviews": []
+  },
+  {
+   "id": 6,
+   "slug": "everyday-makeup-kit",
+   "sku": "NLY-006",
+   "name": "ست آرایش روزمره با براش",
+   "category": "makeup-face",
+   "brand": "flormar",
+   "short_description": "رژ، رژگونه و براش در یک ست کامل برای شروع",
+   "description": "ست آرایش روزمره شامل رژ لب، رژگونه و براش مناسب؛ همه‌چیز برای یک میکاپ ساده و شیک در یک باکس.",
+   "usage_guide": "ابتدا رژگونه، سپس رژ لب را اعمال کنید.",
+   "warnings": "پس از استفاده ابزارها را تمیز کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ست آرایش"
+    }
+   ],
+   "variants": [],
+   "price": 780000,
+   "sale_price": 699000,
+   "stock_status": "in_stock",
+   "qty": 7,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.5,
+    "count": 11
+   },
+   "image": "images/products/r06.webp",
+   "thumb": "images/products/r06-thumb.webp",
+   "created_at": "2026-12-06",
+   "reviews": []
+  },
+  {
+   "id": 7,
+   "slug": "rosegold-makeup-collection",
+   "sku": "NLY-007",
+   "name": "کالکشن آرایش رزگلد",
+   "category": "makeup-face",
+   "brand": "niliya-select",
+   "short_description": "کالکشن کامل صورت با بسته‌بندی رزگلد لوکس",
+   "description": "کالکشن رزگلد شامل فاندیشن، پنکیک و ابزار؛ طراحی لوکس برای میکاپ حرفه‌ای روزمره.",
+   "usage_guide": "برای فینیش طبیعی، فاندیشن را با اسفنج مرطوب پخش کنید.",
+   "warnings": "تا مصرف مجدد درپوش بسته بماند.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کالکشن کامل"
+    }
+   ],
+   "variants": [],
+   "price": 1250000,
+   "sale_price": 1090000,
+   "stock_status": "in_stock",
+   "qty": 5,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.9,
+    "count": 27
+   },
+   "image": "images/products/r07.webp",
+   "thumb": "images/products/r07-thumb.webp",
+   "created_at": "2026-12-07",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "بسته‌بندی و کیفیت فوق‌العاده بود. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۵"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "slug": "natural-finish-foundation",
+   "sku": "NLY-008",
+   "name": "کرم پودر مایع — فینیش طبیعی",
+   "category": "makeup-face",
+   "brand": "flormar",
+   "short_description": "بافت سبک با پوشش متوسط؛ فینیش نرم و طبیعی",
+   "description": "کرم پودر با بافت سبک و پوشش قابل تنظیم؛ منافذ را نمی‌بندد و فینیش طبیعی و درخشان می‌دهد.",
+   "usage_guide": "روی پوست مرطوب با اسفنج یا براش پخش کنید.",
+   "warnings": "با رنگ پوست خود تطبیق دهید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کرم پودر مایع"
+    },
+    {
+     "k": "فینیش",
+     "v": "طبیعی"
+    }
+   ],
+   "variants": [],
+   "price": 425000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 14,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.4,
+    "count": 16
+   },
+   "image": "images/products/r08.webp",
+   "thumb": "images/products/r08-thumb.webp",
+   "created_at": "2026-12-08",
+   "reviews": []
+  },
+  {
+   "id": 9,
+   "slug": "foundation-shade-range",
+   "sku": "NLY-009",
+   "name": "کرم پودر طیف گسترده — ۱۳ رنگ",
+   "category": "makeup-face",
+   "brand": "golden-rose",
+   "short_description": "طیف ۱۳ رنگی برای همه زیرتون‌ها از روشن تا گندمی",
+   "description": "کرم پودر با طیف گسترده ۱۳ رنگی؛ از روشن‌ترین تا گندمی‌های گرم. فرمول مات مخملی مناسب عکاسی.",
+   "usage_guide": "رنگ مناسب را یک درجه روشن‌تر از رنگ طبیعی انتخاب کنید.",
+   "warnings": "قبل از خرید، رنگ را روی فک تست کنید.",
+   "attributes": [
+    {
+     "k": "تعداد رنگ",
+     "v": "۱۳ رنگ (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 465000,
+   "sale_price": 429000,
+   "stock_status": "in_stock",
+   "qty": 11,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.3,
+    "count": 8
+   },
+   "image": "images/products/r09.webp",
+   "thumb": "images/products/r09-thumb.webp",
+   "created_at": "2026-12-09",
+   "reviews": []
+  },
+  {
+   "id": 10,
+   "slug": "powder-blush-compact",
+   "sku": "NLY-010",
+   "name": "رژگونه پودری صورتی",
+   "category": "makeup-face",
+   "brand": "niliya-select",
+   "short_description": "فینیش طبیعی با پیگمنت قابل لایه‌بندی",
+   "description": "رژگونه پودری با رنگ صورتی طبیعی؛ پیگمنت نرم و قابل لایه‌بندی برای فینیش روزمره یا عکاسی.",
+   "usage_guide": "با براش روی گونه‌ها به سمت شقیقه بزنید.",
+   "warnings": "پس از استفاده درپوش را کامل ببندید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "رژگونه پودری"
+    }
+   ],
+   "variants": [],
+   "price": 215000,
+   "sale_price": 189000,
+   "stock_status": "in_stock",
+   "qty": 16,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.6,
+    "count": 19
+   },
+   "image": "images/products/r10.webp",
+   "thumb": "images/products/r10-thumb.webp",
+   "created_at": "2026-12-10",
+   "reviews": []
+  },
+  {
+   "id": 11,
+   "slug": "gel-nail-polish-pastel",
+   "sku": "NLY-011",
+   "name": "لاک ناخن ژلی — رنگ‌های پاستلی",
+   "category": "makeup-face",
+   "brand": "golden-rose",
+   "short_description": "ماندگاری بالا با فینیش ژلی براق",
+   "description": "لاک ناخن ژلی با رنگ‌های پاستلی محبوب؛ خشک‌شدن سریع، پوشش یکنواخت و ماندگاری بالا.",
+   "usage_guide": "دو لایه نازک بزنید و بین لایه‌ها صبر کنید.",
+   "warnings": "دور از آتش و حرارت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "لاک ژلی"
+    }
+   ],
+   "variants": [],
+   "price": 145000,
+   "sale_price": 119000,
+   "stock_status": "in_stock",
+   "qty": 20,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.2,
+    "count": 7
+   },
+   "image": "images/products/r11.webp",
+   "thumb": "images/products/r11-thumb.webp",
+   "created_at": "2026-12-11",
+   "reviews": []
+  },
+  {
+   "id": 12,
+   "slug": "warm-shimmer-eyeshadow",
+   "sku": "NLY-012",
+   "name": "سایه چشم شاین گرم",
+   "category": "makeup-eyes",
+   "brand": "niliya-select",
+   "short_description": "تن‌های گرم شاین برای میکاپ روز و شب",
+   "description": "پالت سایه با تن‌های گرم شاین؛ از هلویی تا مسی — برای میکاپ مخملی گرم و درخشان.",
+   "usage_guide": "با براش سایه را لایه‌لایه روی پلک متحرک اعمال کنید.",
+   "warnings": "دور از رطوبت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "پالت سایه"
+    }
+   ],
+   "variants": [],
+   "price": 380000,
+   "sale_price": 339000,
+   "stock_status": "in_stock",
+   "qty": 13,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.7,
+    "count": 22
+   },
+   "image": "images/products/r12.webp",
+   "thumb": "images/products/r12-thumb.webp",
+   "created_at": "2026-12-12",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "پیگمنت عالی داشت و روی پلک خیلی خوش‌رنگ می‌شینه. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۲"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "slug": "blue-shimmer-eyeshadow-look",
+   "sku": "NLY-013",
+   "name": "سایه چشم آبی درخشان",
+   "category": "makeup-eyes",
+   "brand": "golden-rose",
+   "short_description": "آبی براق برای میکاپ جسورانه شب",
+   "description": "سایه آبی درخشان با پیگمنت بالا؛ برای میکاپ جسورانه مهمانی و عکاسی. همراه با راهنمای اعمال در بسته.",
+   "usage_guide": "روی پرایمر پلک برای ماندگاری بیشتر اعمال کنید.",
+   "warnings": "برای چشم حساس ابتدا تست کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "سایه تک‌رنگ"
+    }
+   ],
+   "variants": [],
+   "price": 245000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 9,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.3,
+    "count": 6
+   },
+   "image": "images/products/r13.webp",
+   "thumb": "images/products/r13-thumb.webp",
+   "created_at": "2026-12-13",
+   "reviews": []
+  },
+  {
+   "id": 14,
+   "slug": "smoky-eye-palette",
+   "sku": "NLY-014",
+   "name": "پالت سایه اسموکی مخملی",
+   "category": "makeup-eyes",
+   "brand": "niliya-select",
+   "short_description": "تن‌های اسموکی مخملی با براش دو طرفه",
+   "description": "پالت اسموکی با تن‌های زغالی، برنزی و صورتی دودی؛ همراه براش دوطرفه برای گریم شب حرفه‌ای.",
+   "usage_guide": "رنگ اصلی را روی پلک متحرک، تیره‌ترین را در گوشه بیرونی بزنید.",
+   "warnings": "درپوش را بسته نگه دارید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "پالت سایه"
+    }
+   ],
+   "variants": [],
+   "price": 420000,
+   "sale_price": 365000,
+   "stock_status": "in_stock",
+   "qty": 8,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.8,
+    "count": 25
+   },
+   "image": "images/products/r14.webp",
+   "thumb": "images/products/r14-thumb.webp",
+   "created_at": "2026-12-14",
+   "reviews": []
+  },
+  {
+   "id": 15,
+   "slug": "nude-eye-look-kit",
+   "sku": "NLY-015",
+   "name": "ست آرایش چشم نود",
+   "category": "makeup-eyes",
+   "brand": "flormar",
+   "short_description": "سایه نود و ماسکارا برای نگاه طبیعی",
+   "description": "ست آرایش چشم نود شامل سایه‌های ملایم و ابزار؛ برای نگاهی طبیعی و روزمره که همیشه شیک است.",
+   "usage_guide": "سایه روشن را روی کل پلک و تیره را در چین پلک بزنید.",
+   "warnings": "قبل از خواب آرایش چشم پاک شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ست چشم"
+    }
+   ],
+   "variants": [],
+   "price": 355000,
+   "sale_price": 315000,
+   "stock_status": "in_stock",
+   "qty": 10,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.4,
+    "count": 12
+   },
+   "image": "images/products/r15.webp",
+   "thumb": "images/products/r15-thumb.webp",
+   "created_at": "2026-12-15",
+   "reviews": []
+  },
+  {
+   "id": 16,
+   "slug": "precision-eyeliner",
+   "sku": "NLY-016",
+   "name": "خط چشم ماژیکی مشکی",
+   "category": "makeup-eyes",
+   "brand": "golden-rose",
+   "short_description": "نوک باریک دقیق، مشکی عمیق و ضدآب",
+   "description": "خط چشم ماژیکی با نوک باریک فلزی؛ خطی یکنواخت و مشکی عمیق که ضدآب است و سریع خشک می‌شود.",
+   "usage_guide": "نوک را نزدیک خط مژه به آرامی بکشید؛ برای بال زده، در یک حرکت ادامه دهید.",
+   "warnings": "برای چشم حساس تست حساسیت انجام دهید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "خط چشم ماژیکی"
+    },
+    {
+     "k": "ویژگی",
+     "v": "ضدآب"
+    }
+   ],
+   "variants": [],
+   "price": 168000,
+   "sale_price": 139000,
+   "stock_status": "in_stock",
+   "qty": 22,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.5,
+    "count": 17
+   },
+   "image": "images/products/r16.webp",
+   "thumb": "images/products/r16-thumb.webp",
+   "created_at": "2026-12-16",
+   "reviews": []
+  },
+  {
+   "id": 17,
+   "slug": "golden-eau-de-parfum",
+   "sku": "NLY-017",
+   "name": "ادو پرفیوم طلایی — رایحه گرم",
+   "category": "perfume",
+   "brand": "niliya-select",
+   "short_description": "رایحه گرم وانیلی-عنبری با ماندگاری مناسب",
+   "description": "ادو پرفیوم با رایحه گرم وانیلی و عنبر؛ در بطری شیشه‌ای طلایی — انتخابی برای مهمانی و вечер‌های خاص.",
+   "usage_guide": "روی مچ و پشت گوش اسپری کنید؛ به بدن خشک بزنید تا ماندگاری بیشتر شود.",
+   "warnings": "دور از شعله آتش نگهداری شود.",
+   "attributes": [
+    {
+     "k": "خانواده رایحه",
+     "v": "گرم (وانیل-عنبر)"
+    },
+    {
+     "k": "حجم",
+     "v": "۵۰ میلی (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 890000,
+   "sale_price": 795000,
+   "stock_status": "in_stock",
+   "qty": 6,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.6,
+    "count": 14
+   },
+   "image": "images/products/r17.webp",
+   "thumb": "images/products/r17-thumb.webp",
+   "created_at": "2026-12-17",
+   "reviews": []
+  },
+  {
+   "id": 18,
+   "slug": "velvet-gift-perfume",
+   "sku": "NLY-018",
+   "name": "عطر جعبه مخمل قرمز",
+   "category": "perfume",
+   "brand": "niliya-select",
+   "short_description": "بسته‌بندی مخمل لوکس — هدیه‌ای به‌یادماندنی",
+   "description": "عطر در جعبه مخمل قرمز با جزئیات طلایی؛ رایحه شیرین گرم برای هدیه تولد، سالگرد و مناسبت‌ها.",
+   "usage_guide": "برای ماندگاری بیشتر، روی نبض مچ اسپری کنید.",
+   "warnings": "دور از دسترس کودکان باشد.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "عطر هدیه"
+    }
+   ],
+   "variants": [],
+   "price": 1150000,
+   "sale_price": 990000,
+   "stock_status": "in_stock",
+   "qty": 4,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.9,
+    "count": 19
+   },
+   "image": "images/products/r18.webp",
+   "thumb": "images/products/r18-thumb.webp",
+   "created_at": "2026-12-18",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "به‌عنوان هدیه خریدم، جعبه‌اش خیلی لوکس بود. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۱"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "slug": "oriental-attar-perfume",
+   "sku": "NLY-019",
+   "name": "عطر شرقی عطاری — رایحه عنبر و عود",
+   "category": "perfume",
+   "brand": "niliya-select",
+   "short_description": "رایحه اصیل شرقی با بطری مزین به نقش‌های سنتی",
+   "description": "عطر شرقی با رایحه عنبر و عود؛ بطری مزین به نقش‌های سنتی — ترکیب اصالت خاورمیانه با سلیقه امروزی.",
+   "usage_guide": "چند قطره روی مچ و گردن بزنید؛ رایحه با گرمای بدن باز می‌شود.",
+   "warnings": "روی لباس متمرکز اسپری نشود.",
+   "attributes": [
+    {
+     "k": "خانواده رایحه",
+     "v": "شرقی (عنبر-عود)"
+    }
+   ],
+   "variants": [],
+   "price": 680000,
+   "sale_price": 595000,
+   "stock_status": "in_stock",
+   "qty": 9,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.8,
+    "count": 23
+   },
+   "image": "images/products/r19.webp",
+   "thumb": "images/products/r19-thumb.webp",
+   "created_at": "2026-12-19",
+   "reviews": []
+  },
+  {
+   "id": 20,
+   "slug": "rose-body-mist",
+   "sku": "NLY-020",
+   "name": "بادی اسپلش گل محمدی",
+   "category": "perfume",
+   "brand": "niliya-select",
+   "short_description": "رایحه گل محمدی با ماندگاری ملایم روزانه",
+   "description": "بادی اسپلش با رایحه گل محمدی؛ سبک و تازه برای استفاده روزانه بعد از حمام یا در طول روز.",
+   "usage_guide": "از فاصله ۱۵ سانتی‌متری روی بدن اسپری کنید.",
+   "warnings": "روی پوست تحریک‌شده استفاده نشود.",
+   "attributes": [
+    {
+     "k": "رایحه",
+     "v": "گل محمدی"
+    }
+   ],
+   "variants": [],
+   "price": 225000,
+   "sale_price": 199000,
+   "stock_status": "in_stock",
+   "qty": 15,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.3,
+    "count": 9
+   },
+   "image": "images/products/r20.webp",
+   "thumb": "images/products/r20-thumb.webp",
+   "created_at": "2026-12-20",
+   "reviews": []
+  },
+  {
+   "id": 21,
+   "slug": "minimal-hydrating-cream",
+   "sku": "NLY-021",
+   "name": "کرم آبرسان مینیمال",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "آبرسانی ۲۴ ساعته با بافت سبک",
+   "description": "کرم آبرسان با بافت سبک و جذب سریع؛ مناسب همه پوست‌ها، به‌خصوص پوست‌های خشک تا نرمال.",
+   "usage_guide": "صبح و شب روی پوست تمیز ماساژ دهید.",
+   "warnings": "برای پوست حساس ابتدا تست کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کرم آبرسان"
+    }
+   ],
+   "variants": [],
+   "price": 355000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 17,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.5,
+    "count": 20
+   },
+   "image": "images/products/r21.webp",
+   "thumb": "images/products/r21-thumb.webp",
+   "created_at": "2026-12-21",
+   "reviews": []
+  },
+  {
+   "id": 22,
+   "slug": "luxury-skincare-set",
+   "sku": "NLY-022",
+   "name": "ست مراقبت پوست لوکس",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "سرم، کرم و تونر در یک ست کامل روی مخمل",
+   "description": "ست کامل مراقبت پوست شامل سرم، کرم و تونر با طراحی مینیمال؛ روتین حرفه‌ای سه‌مرحله‌ای برای پوست شاداب.",
+   "usage_guide": "ترتیب استفاده: تونر → سرم → کرم.",
+   "warnings": "دور از نور مستقیم نگهداری شود.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۳ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 1480000,
+   "sale_price": 1290000,
+   "stock_status": "in_stock",
+   "qty": 6,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.9,
+    "count": 26
+   },
+   "image": "images/products/r22.webp",
+   "thumb": "images/products/r22-thumb.webp",
+   "created_at": "2026-12-22",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "به‌عنوان هدیه گرفتم، کیفیتش عالی بود. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۶"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "slug": "hand-body-cream",
+   "sku": "NLY-023",
+   "name": "کرم مرطوب‌کننده دست و بدن",
+   "category": "skincare",
+   "brand": "flormar",
+   "short_description": "جذب سریع، رایحه ملایم — مناسب فصل سرد",
+   "description": "کرم مرطوب‌کننده دست و بدن با جذب سریع و رایحه ملایم؛ برای پوست‌هایی که در فصل سرما خشک می‌شوند.",
+   "usage_guide": "بعد از هر شست‌وشو روی دست‌ها استفاده کنید.",
+   "warnings": "زخم باز را مرطوب نکنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کرم بدن"
+    }
+   ],
+   "variants": [],
+   "price": 195000,
+   "sale_price": 169000,
+   "stock_status": "in_stock",
+   "qty": 21,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.2,
+    "count": 8
+   },
+   "image": "images/products/r23.webp",
+   "thumb": "images/products/r23-thumb.webp",
+   "created_at": "2026-12-23",
+   "reviews": []
+  },
+  {
+   "id": 24,
+   "slug": "serum-moisturizer-duo",
+   "sku": "NLY-024",
+   "name": "ست سرم و مرطوب‌کننده",
+   "category": "skincare",
+   "brand": "golden-rose",
+   "short_description": "دو قلم پایه روتین شب پوست",
+   "description": "ست سرم و مرطوب‌کننده برای شروع روتین حرفه‌ای شب؛ فرمول‌های سبک که زیر هم لایه می‌شوند.",
+   "usage_guide": "شب‌ها ابتدا سرم، سپس کرم را بزنید.",
+   "warnings": "در ظرف تیره و خنک نگهداری شود.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۲ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 720000,
+   "sale_price": 649000,
+   "stock_status": "in_stock",
+   "qty": 9,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.6,
+    "count": 15
+   },
+   "image": "images/products/r24.webp",
+   "thumb": "images/products/r24-thumb.webp",
+   "created_at": "2026-12-24",
+   "reviews": []
+  },
+  {
+   "id": 25,
+   "slug": "rosegold-skincare-flatlay",
+   "sku": "NLY-025",
+   "name": "روتین کامل مراقبت پوست — رزگلد",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "پنج قلم کامل روتین با طراحی رزگلد",
+   "description": "روتین کامل پنج‌قلمی مراقبت پوست با طراحی رزگلد؛ از پاک‌سازی تا آبرسانی — کامل‌ترین انتخاب برای هدیه.",
+   "usage_guide": "طبق ترتیب چاپ‌شده روی جعبه استفاده کنید.",
+   "warnings": "پیش از مصرف ترکیبات را بخوانید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۵ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 1890000,
+   "sale_price": 1650000,
+   "stock_status": "in_stock",
+   "qty": 4,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.9,
+    "count": 31
+   },
+   "image": "images/products/r25.webp",
+   "thumb": "images/products/r25-thumb.webp",
+   "created_at": "2026-12-25",
+   "reviews": []
+  },
+  {
+   "id": 26,
+   "slug": "bamboo-night-cream",
+   "sku": "NLY-026",
+   "name": "کرم شب گیاهی با درپوش بامبو",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "ترمیم شبانه با عصاره‌های گیاهی",
+   "description": "کرم شب با عصاره‌های گیاهی و درپوش بامبو؛ صبح پوست نرم و سرحال — مناسب پوست‌های خشک و حساس.",
+   "usage_guide": "آخرین مرحله روتین شب، لایه نازک روی صورت.",
+   "warnings": "دور از حرارت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کرم شب"
+    }
+   ],
+   "variants": [],
+   "price": 420000,
+   "sale_price": 379000,
+   "stock_status": "in_stock",
+   "qty": 12,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.5,
+    "count": 13
+   },
+   "image": "images/products/r26.webp",
+   "thumb": "images/products/r26-thumb.webp",
+   "created_at": "2026-12-26",
+   "reviews": []
+  },
+  {
+   "id": 27,
+   "slug": "facial-mist-spray",
+   "sku": "NLY-027",
+   "name": "اسپری آبرسان صورت",
+   "category": "skincare",
+   "brand": "golden-rose",
+   "short_description": "مه ریزک درخشان برای میان‌روز",
+   "description": "اسپری آبرسان با مه ریزک؛ در طول روز پوست را تازه و درخشان نگه می‌دارد و زیر آرایش را تثبیت می‌کند.",
+   "usage_guide": "از فاصله ۲۰ سانتی‌متری اسپری کنید.",
+   "warnings": "قبل از استفاده تکان دهید.",
+   "attributes": [
+    {
+     "k": "حجم",
+     "v": "۱۰۰ میلی (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 185000,
+   "sale_price": 159000,
+   "stock_status": "in_stock",
+   "qty": 24,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.4,
+    "count": 18
+   },
+   "image": "images/products/r27.webp",
+   "thumb": "images/products/r27-thumb.webp",
+   "created_at": "2026-12-27",
+   "reviews": []
+  },
+  {
+   "id": 28,
+   "slug": "clay-detox-mask",
+   "sku": "NLY-028",
+   "name": "ماسک خاک رس پاک‌سازی",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "دفع آلودگی و منافذ، هفته‌ای یک‌بار",
+   "description": "ماسک خاک رس برای پاک‌سازی عمیق منافذ؛ هفته‌ای یک‌بار پوست را تمیز و متعادل می‌کند.",
+   "usage_guide": "روی پوست خیس ۱۰ دقیقه بگذارید و با آب ولرم آبکشی کنید.",
+   "warnings": "پوست خشک، هفته‌ای یک‌بار بیشتر استفاده نشود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ماسک خاک رس"
+    }
+   ],
+   "variants": [],
+   "price": 265000,
+   "sale_price": 235000,
+   "stock_status": "in_stock",
+   "qty": 14,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.3,
+    "count": 10
+   },
+   "image": "images/products/r28.webp",
+   "thumb": "images/products/r28-thumb.webp",
+   "created_at": "2026-12-28",
+   "reviews": []
+  },
+  {
+   "id": 29,
+   "slug": "herbal-shampoo-set",
+   "sku": "NLY-029",
+   "name": "شامپو تقویت‌کننده گیاهی — ست کهربایی",
+   "category": "haircare",
+   "brand": "niliya-select",
+   "short_description": "شامپو و ماسک در بطری کهربایی محافظ",
+   "description": "ست شامپو و ماسک مو با عصاره‌های گیاهی در بطری‌های کهربایی محافظ نور؛ برای موهای ضعیف و رنگ‌شده.",
+   "usage_guide": "شامپو را روی موی خیس ماساژ و آبکشی کنید؛ ماسک هفته‌ای دو بار.",
+   "warnings": "از تماس با چشم بپرهیزید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ست شامپو و ماسک"
+    }
+   ],
+   "variants": [],
+   "price": 545000,
+   "sale_price": 489000,
+   "stock_status": "in_stock",
+   "qty": 10,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.7,
+    "count": 21
+   },
+   "image": "images/products/r29.webp",
+   "thumb": "images/products/r29-thumb.webp",
+   "created_at": "2026-12-29",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "بعد از سه هفته استفاده شکستگی موهام کمتر شده. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۴"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "slug": "blond-hair-mask",
+   "sku": "NLY-030",
+   "name": "ماسک مو مخصوص موهای روشن",
+   "category": "haircare",
+   "brand": "niliya-select",
+   "short_description": "ترمیم و روشن نگه‌داشتن تن بوند",
+   "description": "ماسک مو مخصوص موهای بلوند و دکلره؛ بنفش ملایم برای خنثی‌سازی زردی و ترمیم ساقه مو.",
+   "usage_guide": "روی موی نمدار ۵ دقیقه بگذارید و آبکشی کنید.",
+   "warnings": "از تماس با چشم بپرهیزید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ماسک مو"
+    }
+   ],
+   "variants": [],
+   "price": 385000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 7,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.4,
+    "count": 9
+   },
+   "image": "images/products/r30.webp",
+   "thumb": "images/products/r30-thumb.webp",
+   "created_at": "2026-12-30",
+   "reviews": []
+  },
+  {
+   "id": 31,
+   "slug": "terracotta-shampoo-duo",
+   "sku": "NLY-031",
+   "name": "شامپو و نرم‌کننده تراکوتا",
+   "category": "haircare",
+   "brand": "golden-rose",
+   "short_description": "پاک‌سازی ملایم و نرمی بدون سنگینی",
+   "description": "دوئو شامپو و نرم‌کننده با طراحی تراکوتای مینیمال؛ پاک‌سازی ملایم روزانه و نرمی بدون سنگینی مو.",
+   "usage_guide": "شامپو سپس نرم‌کننده روی ساقه‌ها (نه ریشه).",
+   "warnings": "درپوش را بسته نگه دارید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۲ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 465000,
+   "sale_price": 425000,
+   "stock_status": "in_stock",
+   "qty": 11,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.3,
+    "count": 7
+   },
+   "image": "images/products/r31.webp",
+   "thumb": "images/products/r31-thumb.webp",
+   "created_at": "2026-12-31",
+   "reviews": []
+  },
+  {
+   "id": 32,
+   "slug": "hair-oil-mask-kit",
+   "sku": "NLY-032",
+   "name": "ست روغن و ماسک مو رزماری",
+   "category": "haircare",
+   "brand": "niliya-select",
+   "short_description": "روغن رزماری + ماسک برای رشد و ترمیم",
+   "description": "ست روغن رزماری و ماسک مغذی؛ ترکیب محبوب برای تقویت ریشه و ترمیم موهای آسیب‌دیده.",
+   "usage_guide": "روغن شب‌ها روی ریشه، ماسک هفته‌ای دو بار.",
+   "warnings": "روغن را قبل از خواب با حوله پاک کنید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۲ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 620000,
+   "sale_price": 555000,
+   "stock_status": "in_stock",
+   "qty": 8,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.6,
+    "count": 16
+   },
+   "image": "images/products/r32.webp",
+   "thumb": "images/products/r32-thumb.webp",
+   "created_at": "2026-12-32",
+   "reviews": []
+  },
+  {
+   "id": 33,
+   "slug": "hair-styling-spray",
+   "sku": "NLY-033",
+   "name": "اسپری حالت‌دهی مو",
+   "category": "haircare",
+   "brand": "flormar",
+   "short_description": "حالت‌دهی سبک بدون سفت‌شدن",
+   "description": "اسپری حالت‌دهی با فینیش طبیعی؛ مو را در حالت دلخواه نگه می‌دارد بدون سفت و چسبناک شدن.",
+   "usage_guide": "از فاصله ۲۵ سانتی‌متری روی موی خشک اسپری کنید.",
+   "warnings": "دور از شعله آتش.",
+   "attributes": [
+    {
+     "k": "فینیش",
+     "v": "طبیعی"
+    }
+   ],
+   "variants": [],
+   "price": 235000,
+   "sale_price": 205000,
+   "stock_status": "in_stock",
+   "qty": 13,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.1,
+    "count": 6
+   },
+   "image": "images/products/r33.webp",
+   "thumb": "images/products/r33-thumb.webp",
+   "created_at": "2026-12-33",
+   "reviews": []
+  },
+  {
+   "id": 34,
+   "slug": "rosegold-brush-set",
+   "sku": "NLY-034",
+   "name": "ست براش رزگلد ۱۰ عددی",
+   "category": "tools",
+   "brand": "niliya-select",
+   "short_description": "موی نرم مصنوعی با دسته رزگلد لوکس",
+   "description": "ست ۱۰ عددی براش رزگلد؛ موی نرم مصنوعی برای پخش یکنواخت فاندیشن و پودر — انتخاب لوکس میز آرایش.",
+   "usage_guide": "بعد از هر استفاده با شامپو ملایم بشویید.",
+   "warnings": "از حرارت مستقیم دور نگه دارید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۱۰ عدد (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 590000,
+   "sale_price": 525000,
+   "stock_status": "in_stock",
+   "qty": 9,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.7,
+    "count": 20
+   },
+   "image": "images/products/r34.webp",
+   "thumb": "images/products/r34-thumb.webp",
+   "created_at": "2026-12-34",
+   "reviews": []
+  },
+  {
+   "id": 35,
+   "slug": "champagne-brush-collection",
+   "sku": "NLY-035",
+   "name": "ست براش طلایی شامپاینی",
+   "category": "tools",
+   "brand": "golden-rose",
+   "short_description": "۹ براش ضروری با دسته طلایی شامپاینی",
+   "description": "نُه براش ضروری با دسته طلایی شامپاینی؛ پوشش کامل نیازهای گریم از فاندیشن تا سایه چشم.",
+   "usage_guide": "براش‌های پودری را جدا از کرمی بشویید.",
+   "warnings": "برای تمیز کردن آب خیلی داغ استفاده نشود.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۹ عدد (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 480000,
+   "sale_price": 435000,
+   "stock_status": "in_stock",
+   "qty": 10,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.5,
+    "count": 11
+   },
+   "image": "images/products/r35.webp",
+   "thumb": "images/products/r35-thumb.webp",
+   "created_at": "2026-12-35",
+   "reviews": []
+  },
+  {
+   "id": 36,
+   "slug": "pastel-makeup-organizer",
+   "sku": "NLY-036",
+   "name": "کیف و ست ابزار آرایش پاستلی",
+   "category": "tools",
+   "brand": "niliya-select",
+   "short_description": "کلکسیون پاستلی ابزار و محصولات در یک ست",
+   "description": "ست پاستلی شامل ابزار آرایش و محصولات پایه؛ مرتب و هم‌رنگ برای میز آرایش شیک شما.",
+   "usage_guide": "پس از استفاده در کیف مخصوص قرار دهید.",
+   "warnings": "دور از رطوبت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ست ابزار"
+    }
+   ],
+   "variants": [],
+   "price": 640000,
+   "sale_price": 579000,
+   "stock_status": "in_stock",
+   "qty": 6,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.4,
+    "count": 8
+   },
+   "image": "images/products/r36.webp",
+   "thumb": "images/products/r36-thumb.webp",
+   "created_at": "2026-12-36",
+   "reviews": []
+  },
+  {
+   "id": 37,
+   "slug": "mini-brush-set",
+   "sku": "NLY-037",
+   "name": "ست براش مینی ۷ عددی",
+   "category": "tools",
+   "brand": "flormar",
+   "short_description": "کم‌حجم و سبک — مناسب کیف و سفر",
+   "description": "ست مینی ۷ عددی با دسته‌های گرادیان پاستلی؛ سبک و کم‌حجم برای کیف دستی و سفر.",
+   "usage_guide": "برای روتوش در طول روز عالی است.",
+   "warnings": "دست‌ها را از موی براش دور نگه دارید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۷ عدد (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 320000,
+   "sale_price": 289000,
+   "stock_status": "in_stock",
+   "qty": 18,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.5,
+    "count": 14
+   },
+   "image": "images/products/r37.webp",
+   "thumb": "images/products/r37-thumb.webp",
+   "created_at": "2026-12-37",
+   "reviews": []
+  },
+  {
+   "id": 38,
+   "slug": "pro-brush-collection",
+   "sku": "NLY-038",
+   "name": "ست براش حرفه‌ای مشکی-زرشکی",
+   "category": "tools",
+   "brand": "niliya-select",
+   "short_description": "سری حرفه‌ای شماره‌گذاری‌شده برای میکاپ‌آرتیست",
+   "description": "ست حرفه‌ای با دسته‌های زرشکی تیره و شماره‌گذاری؛ انتخاب میکاپ‌آرتیست‌ها برای گریم عروس و عکاسی.",
+   "usage_guide": "قبل از هر گریم تمیز کنید.",
+   "warnings": "با ماده ضدعفونی مخصوص براش تمیز شود.",
+   "attributes": [
+    {
+     "k": "سطح",
+     "v": "حرفه‌ای"
+    }
+   ],
+   "variants": [],
+   "price": 890000,
+   "sale_price": 799000,
+   "stock_status": "in_stock",
+   "qty": 5,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": false,
+   "rating": {
+    "avg": 4.8,
+    "count": 17
+   },
+   "image": "images/products/r38.webp",
+   "thumb": "images/products/r38-thumb.webp",
+   "created_at": "2026-12-38",
+   "reviews": []
+  },
+  {
+   "id": 39,
+   "slug": "glow-primer-base",
+   "sku": "NLY-039",
+   "name": "پرایمر درخشان‌کننده پوست",
+   "category": "makeup-face",
+   "brand": "flormar",
+   "short_description": "زیر آرایش با فینیش شبنم درخشان",
+   "description": "پرایمر با فینیش شبنم؛ پوست را برای آرایش آماده می‌کند و درخشش طبیعی پوست سالم را نمایش می‌دهد.",
+   "usage_guide": "روی کرم مرطوب‌کننده و قبل از کرم پودر.",
+   "warnings": "برای پوست چرب از نسخه مات استفاده کنید.",
+   "attributes": [
+    {
+     "k": "فینیش",
+     "v": "درخشان"
+    }
+   ],
+   "variants": [],
+   "price": 345000,
+   "sale_price": 309000,
+   "stock_status": "in_stock",
+   "qty": 15,
+   "is_demo": true,
+   "is_featured": false,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.6,
+    "count": 19
+   },
+   "image": "images/products/r39.webp",
+   "thumb": "images/products/r39-thumb.webp",
+   "created_at": "2026-12-39",
+   "reviews": []
+  },
+  {
+   "id": 40,
+   "slug": "pink-makeup-bundle",
+   "sku": "NLY-040",
+   "name": "باندل کامل صورتی — همه‌چیز برای میکاپ",
+   "category": "tools",
+   "brand": "niliya-select",
+   "short_description": "کالکشن صورتی از سرم تا ابزار در یک ست",
+   "description": "باندل کامل صورتی شامل سرم درخشان، ابزار و محصولات پایه میکاپ؛ کامل‌ترین شروع برای میز آرایش نو.",
+   "usage_guide": "طبق راهنمای چاپ‌شده داخل جعبه استفاده کنید.",
+   "warnings": "دور از حرارت و رطوبت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۵+ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 2150000,
+   "sale_price": 1890000,
+   "stock_status": "in_stock",
+   "qty": 3,
+   "is_demo": true,
+   "is_featured": true,
+   "is_bestseller": true,
+   "rating": {
+    "avg": 4.9,
+    "count": 28
+   },
+   "image": "images/products/r40.webp",
+   "thumb": "images/products/r40-thumb.webp",
+   "created_at": "2026-12-40",
+   "reviews": [
+    {
+     "name": "کاربر نمایشی",
+     "rating": 5,
+     "comment": "همه‌چیز یکجا بود، ارزش خرید داشت. (نظر نمایشی)",
+     "date": "۱۴۰۵/۰۹/۰۳"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "slug": "spf50-matte-sunscreen",
+   "sku": "NLY-041",
+   "name": "ضدآفتاب مات SPF50 — فینیش مخملی",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "حفاظت گسترده UVA/UVB با فینیش مات بدون سفیدی",
+   "description": "<p>ضدآفتاب با SPF50 و فینیش مات مخملی؛ اثر سفیدی ندارد و زیر آرایش عالی می‌نشیند. مناسب پوست‌های نرمال تا چرب و استفاده روزانه شهری.</p>",
+   "usage_guide": "۱۵ دقیقه قبل از خروج، مقدار کافی روی صورت و گردن بزنید و هر ۳ ساعت تجدید کنید.",
+   "warnings": "دور از نور مستقیم نگهداری شود.",
+   "attributes": [
+    {
+     "k": "SPF",
+     "v": "۵۰ (نمونه)"
+    },
+    {
+     "k": "فینیش",
+     "v": "مات"
+    }
+   ],
+   "variants": [],
+   "price": 420000,
+   "sale_price": 385000,
+   "stock_status": "in_stock",
+   "qty": 18,
+   "is_demo": true,
+   "is_featured": 1,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.7,
+    "count": 21
+   },
+   "image": "images/products/r41.webp",
+   "thumb": "images/products/r41-thumb.webp",
+   "created_at": "2026-12-81",
+   "reviews": []
+  },
+  {
+   "id": 42,
+   "slug": "luxury-black-soap-dispenser",
+   "sku": "NLY-042",
+   "name": "مایع دستشویی لوکس — پمپ مشکی مخملی",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "طراحی مینیمال مشکی با پمپ برنزی برای سرویس مدرن",
+   "description": "<p>مایع دستشویی با بسته‌بندی لوکس پمپ مشکی مخملی؛ رایحه ملایم و فرمول نرم‌کننده — هم برای سرویس خانه، هم برای هدیه خانه‌داری شیک.</p>",
+   "usage_guide": "چند پمپ روی دست خیس، کف کنید و آبکشی کنید.",
+   "warnings": "از تماس با چشم بپرهیزید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "مایع دستشویی"
+    }
+   ],
+   "variants": [],
+   "price": 165000,
+   "sale_price": 145000,
+   "stock_status": "in_stock",
+   "qty": 22,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.5,
+    "count": 12
+   },
+   "image": "images/products/r42.webp",
+   "thumb": "images/products/r42-thumb.webp",
+   "created_at": "2026-12-82",
+   "reviews": []
+  },
+  {
+   "id": 43,
+   "slug": "home-care-dispenser-set",
+   "sku": "NLY-043",
+   "name": "ست چهارقلمی مایعات خانه — شست‌وشوی کامل",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "دستشویی، ظرفشویی، مکمل و شوینده در یک ست هم‌رنگ",
+   "description": "<p>ست کامل مایعات خانه با برچسب‌های خوانا و طراحی هم‌خانواده؛ آشپزخانه و سرویس را مرتب و هماهنگ می‌کند.</p>",
+   "usage_guide": "طبق برچسب هر بطری استفاده کنید.",
+   "warnings": "دور از دسترس کودکان نگهداری شود.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۴ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 520000,
+   "sale_price": 465000,
+   "stock_status": "in_stock",
+   "qty": 9,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.4,
+    "count": 7
+   },
+   "image": "images/products/r43.webp",
+   "thumb": "images/products/r43-thumb.webp",
+   "created_at": "2026-12-83",
+   "reviews": []
+  },
+  {
+   "id": 44,
+   "slug": "butterfly-soap-dispenser",
+   "sku": "NLY-044",
+   "name": "پماد صابون طرح پروانه — کریستال مشکی",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "صابون مایع با پمپ کریستالی طرح‌دار برای سرویس مهمان",
+   "description": "<p>صابون مایع در بطری طرح پروانه با پمپ کروم؛ یک اکسسوری واقعی برای سرویس مهمان که کاربردی هم هست.</p>",
+   "usage_guide": "روی دست خیس پمپ کنید و آبکشی نمایید.",
+   "warnings": "در جای خشک و خنک نگه دارید.",
+   "attributes": [
+    {
+     "k": "طرح",
+     "v": "پروانه کریستال"
+    }
+   ],
+   "variants": [],
+   "price": 185000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 14,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.3,
+    "count": 6
+   },
+   "image": "images/products/r44.webp",
+   "thumb": "images/products/r44-thumb.webp",
+   "created_at": "2026-12-84",
+   "reviews": []
+  },
+  {
+   "id": 45,
+   "slug": "mint-fresh-room-spray",
+   "sku": "NLY-045",
+   "name": "اسپری محیط نعنای تازه",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "رایحه نعنایی خنک برای تازگی فضا در چند ثانیه",
+   "description": "<p>اسپری محیط با رایحه نعنای تازه؛ برای اتاق، سرویس و پارچه‌ها — در چند ثانیه فضای خانه را خنک و تمیز می‌کند.</p>",
+   "usage_guide": "دو اسپری به سمت هوا، دور از صورت.",
+   "warnings": "دور از شعله و حرارت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "رایحه",
+     "v": "نعنای تازه"
+    }
+   ],
+   "variants": [],
+   "price": 125000,
+   "sale_price": 109000,
+   "stock_status": "in_stock",
+   "qty": 26,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.2,
+    "count": 9
+   },
+   "image": "images/products/r45.webp",
+   "thumb": "images/products/r45-thumb.webp",
+   "created_at": "2026-12-85",
+   "reviews": []
+  },
+  {
+   "id": 46,
+   "slug": "warm-niche-hand-soap",
+   "sku": "NLY-046",
+   "name": "صابون مایع گرم — رایحه ادویه‌ای ملایم",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "پمپ طلایی و بطری مشکی ریب با رایحه گرم",
+   "description": "<p>صابون مایع با رایحه گرم ادویه‌ای و طراحی بتنی مشکی؛ حس یک رستوران لوکس در آشپزخانه شما.</p>",
+   "usage_guide": "روی دست خیس کف کنید و آبکشی کنید.",
+   "warnings": "از یخ‌زدگی دور نگه دارید.",
+   "attributes": [
+    {
+     "k": "رایحه",
+     "v": "گرم ادویه‌ای"
+    }
+   ],
+   "variants": [],
+   "price": 155000,
+   "sale_price": 135000,
+   "stock_status": "in_stock",
+   "qty": 16,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.4,
+    "count": 5
+   },
+   "image": "images/products/r46.webp",
+   "thumb": "images/products/r46-thumb.webp",
+   "created_at": "2026-12-86",
+   "reviews": []
+  },
+  {
+   "id": 47,
+   "slug": "brightening-glow-serum",
+   "sku": "NLY-047",
+   "name": "سرم شفاف‌کننده و روشنی پوست",
+   "category": "skincare",
+   "brand": "golden-rose",
+   "short_description": "ترکیب ویتامین C و نیاسینامید برای درخشش روزانه",
+   "description": "<p>سرم شفاف‌کننده با ویتامین C پایدار و نیاسینامید؛ لک‌های ملایم را کمرنگ و پوست را یکدست و شاداب می‌کند.</p>",
+   "usage_guide": "شب‌ها چند قطره روی پوست تمیز، قبل از کرم شب.",
+   "warnings": "ابتدا روی ساعد تست کنید.",
+   "attributes": [
+    {
+     "k": "ترکیبات",
+     "v": "ویتامین C + نیاسینامید"
+    }
+   ],
+   "variants": [],
+   "price": 485000,
+   "sale_price": 439000,
+   "stock_status": "in_stock",
+   "qty": 12,
+   "is_demo": true,
+   "is_featured": 1,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.6,
+    "count": 18
+   },
+   "image": "images/products/r47.webp",
+   "thumb": "images/products/r47-thumb.webp",
+   "created_at": "2026-12-87",
+   "reviews": []
+  },
+  {
+   "id": 48,
+   "slug": "pink-blender-sponge",
+   "sku": "NLY-048",
+   "name": "اسفنج میکاپ صورتی — فینیش بی‌لک",
+   "category": "tools",
+   "brand": "flormar",
+   "short_description": "بافت متراکم برای پخش یکنواخت کرم پودر",
+   "description": "<p>اسفنج میکاپ با بافت متراکم و نوک تیز؛ کرم پودر و کانسیلر را بدون جذب محصول و بدون لک پخش می‌کند.</p>",
+   "usage_guide": "خیس کنید، آب اضافه را بگیرید و با حرکت ضربه‌ای استفاده کنید.",
+   "warnings": "بعد از استفاده بشویید و خشک کنید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "اسفنج میکاپ"
+    }
+   ],
+   "variants": [],
+   "price": 95000,
+   "sale_price": 85000,
+   "stock_status": "in_stock",
+   "qty": 30,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.5,
+    "count": 16
+   },
+   "image": "images/products/r48.webp",
+   "thumb": "images/products/r48-thumb.webp",
+   "created_at": "2026-12-88",
+   "reviews": []
+  },
+  {
+   "id": 49,
+   "slug": "duo-sponge-set",
+   "sku": "NLY-049",
+   "name": "ست اسفنج دوتایی — حالت خشک و مرطوب",
+   "category": "tools",
+   "brand": "niliya-select",
+   "short_description": "دو اسفنج برای فینیش پوششی و طبیعی",
+   "description": "<p>ست دوتایی اسفنج میکاپ با راهنمای حالت خشک و مرطوب؛ برای پوشش کامل یا فینیش طبیعی روی هر پوستی.</p>",
+   "usage_guide": "اسفنج مرطوب برای فینیش طبیعی، خشک برای پوشش بیشتر.",
+   "warnings": "هر دو هفته بشویید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۲ عدد (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 140000,
+   "sale_price": 119000,
+   "stock_status": "in_stock",
+   "qty": 20,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.3,
+    "count": 8
+   },
+   "image": "images/products/r49.webp",
+   "thumb": "images/products/r49-thumb.webp",
+   "created_at": "2026-12-89",
+   "reviews": []
+  },
+  {
+   "id": 50,
+   "slug": "lip-liner-set-5",
+   "sku": "NLY-050",
+   "name": "ست مداد لب ۵ رنگ — ماندگار و دقیق",
+   "category": "makeup-lips",
+   "brand": "flormar",
+   "short_description": "پنج سایه محبوب برای خط دقیق و ماندگاری رژ",
+   "description": "<p>ست مداد لب با پنج رنگ پرفروش؛ خط لب را دقیق و ماندگاری رژ را چند برابر می‌کند. بافت کرمی که نمی‌کشد.</p>",
+   "usage_guide": "خط لب را بکشید و با مداد کل لب را پر کنید برای ماندگاری بیشتر.",
+   "warnings": "پس از استفاده درپوش را ببندید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۵ رنگ (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 195000,
+   "sale_price": 169000,
+   "stock_status": "in_stock",
+   "qty": 17,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.4,
+    "count": 11
+   },
+   "image": "images/products/r50.webp",
+   "thumb": "images/products/r50-thumb.webp",
+   "created_at": "2026-12-90",
+   "reviews": []
+  },
+  {
+   "id": 51,
+   "slug": "hydrating-sheet-mask",
+   "sku": "NLY-051",
+   "name": "ماسک ورقه‌ای آبرسان — تک‌دوز",
+   "category": "skincare",
+   "brand": "golden-rose",
+   "short_description": "آبرسانی فوری قبل مهمانی یا بعد آفتاب",
+   "description": "<p>ماسک ورقه‌ای آبرسان با سرم غنی؛ در ۱۵ دقیقه پوست خسته را شاداب و براق می‌کند — انتخاب قبل مهمانی.</p>",
+   "usage_guide": "روی پوست تمیز ۱۵ دقیقه بگذارید و مایع باقی را ماساژ دهید.",
+   "warnings": "تک‌مصرف است؛ دوباره استفاده نشود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ماسک ورقه‌ای"
+    }
+   ],
+   "variants": [],
+   "price": 89000,
+   "sale_price": 75000,
+   "stock_status": "in_stock",
+   "qty": 40,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 1,
+   "rating": {
+    "avg": 4.5,
+    "count": 14
+   },
+   "image": "images/products/r51.webp",
+   "thumb": "images/products/r51-thumb.webp",
+   "created_at": "2026-12-91",
+   "reviews": []
+  },
+  {
+   "id": 52,
+   "slug": "gentle-cleansing-tube",
+   "sku": "NLY-052",
+   "name": "شوینده ملایم صورت — تیوبی مینیمال",
+   "category": "hygiene",
+   "brand": "niliya-select",
+   "short_description": "پاک‌سازی روزانه بدون خشکی، مناسب همه پوست‌ها",
+   "description": "<p>شوینده ملایم با pH متعادل؛ آرایش و آلودگی را پاک می‌کند بدون آنکه سد لیپیدی پوست را بشکند.</p>",
+   "usage_guide": "صبح و شب با آب ولرم کف کنید و آبکشی کنید.",
+   "warnings": "از تماس با چشم بپرهیزید.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "شوینده صورت"
+    }
+   ],
+   "variants": [],
+   "price": 135000,
+   "sale_price": null,
+   "stock_status": "in_stock",
+   "qty": 25,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.4,
+    "count": 7
+   },
+   "image": "images/products/r52.webp",
+   "thumb": "images/products/r52-thumb.webp",
+   "created_at": "2026-12-92",
+   "reviews": []
+  },
+  {
+   "id": 53,
+   "slug": "hand-nail-cream-tube",
+   "sku": "NLY-053",
+   "name": "کرم دست و ناخن مغذی",
+   "category": "skincare",
+   "brand": "flormar",
+   "short_description": "جذب سریع با Shea — برای دست‌های خشک فصل سرد",
+   "description": "<p>کرم دست با شی باتر و ویتامین E؛ جذب سریع بدون چربی و مراقبت از کوتیکول ناخن‌ها.</p>",
+   "usage_guide": "بعد از هر شست‌وشو و قبل خواب استفاده کنید.",
+   "warnings": "دور از حرارت نگهداری شود.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "کرم دست"
+    }
+   ],
+   "variants": [],
+   "price": 145000,
+   "sale_price": 129000,
+   "stock_status": "in_stock",
+   "qty": 28,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.3,
+    "count": 9
+   },
+   "image": "images/products/r53.webp",
+   "thumb": "images/products/r53-thumb.webp",
+   "created_at": "2026-12-93",
+   "reviews": []
+  },
+  {
+   "id": 54,
+   "slug": "amber-oil-serum",
+   "sku": "NLY-054",
+   "name": "سرم روغنی عنبر — تغذیه شب پوست",
+   "category": "skincare",
+   "brand": "niliya-select",
+   "short_description": "ترکیب روغن‌های سبک برای تغذیه شبانه",
+   "description": "<p>سرم روغنی با ترکیب سبک جوجوبا و آرگان؛ شب‌ها پوست را تغذیه می‌کند و صبح نرم و انعطاف‌پذیر است.</p>",
+   "usage_guide": "۳-۴ قطره شب‌ها روی پوست کمی نمدار.",
+   "warnings": "در ظرف تیره دور از نور بماند.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "سرم روغنی"
+    }
+   ],
+   "variants": [],
+   "price": 395000,
+   "sale_price": 359000,
+   "stock_status": "in_stock",
+   "qty": 11,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.5,
+    "count": 6
+   },
+   "image": "images/products/r54.webp",
+   "thumb": "images/products/r54-thumb.webp",
+   "created_at": "2026-12-94",
+   "reviews": []
+  },
+  {
+   "id": 55,
+   "slug": "classic-clear-eau-de-parfum",
+   "sku": "NLY-055",
+   "name": "ادو پرفیوم کلاسیک شفاف — رایحه تازه چوبی",
+   "category": "perfume",
+   "brand": "niliya-select",
+   "short_description": "رایحه تازه چوبی با بطری مینیمال طلایی",
+   "description": "<p>ادو پرفیوم با رایحه تازه چوبی و کمی مرکبات؛ امضایی شیک برای استفاده روزانه که هیچ‌وقت سنگین نمی‌شود.</p>",
+   "usage_guide": "روی مچ و پشت گوش اسپری کنید.",
+   "warnings": "دور از آفتاب مستقیم بماند.",
+   "attributes": [
+    {
+     "k": "خانواده رایحه",
+     "v": "تازه چوبی"
+    }
+   ],
+   "variants": [],
+   "price": 760000,
+   "sale_price": 685000,
+   "stock_status": "in_stock",
+   "qty": 8,
+   "is_demo": true,
+   "is_featured": 1,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.6,
+    "count": 10
+   },
+   "image": "images/products/r55.webp",
+   "thumb": "images/products/r55-thumb.webp",
+   "created_at": "2026-12-95",
+   "reviews": []
+  },
+  {
+   "id": 56,
+   "slug": "blue-clay-mask-tube",
+   "sku": "NLY-056",
+   "name": "ماسک و پاک‌کننده تیوبی آبی",
+   "category": "skincare",
+   "brand": "golden-rose",
+   "short_description": "دوکاره: ماسک خاک رس و پاک‌کننده عمیق",
+   "description": "<p>تیوب دوکاره با خاک رس آبی؛ به‌عنوان ماسک هفتگی یا پاک‌کننده عمیق — منافذ را تمیز و پوست را مات می‌کند.</p>",
+   "usage_guide": "به‌عنوان ماسک ۱۰ دقیقه یا شوینده روزانه استفاده کنید.",
+   "warnings": "پوست حساس هفته‌ای یک‌بار.",
+   "attributes": [
+    {
+     "k": "نوع",
+     "v": "ماسک دوکاره"
+    }
+   ],
+   "variants": [],
+   "price": 175000,
+   "sale_price": 155000,
+   "stock_status": "in_stock",
+   "qty": 19,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.2,
+    "count": 6
+   },
+   "image": "images/products/r56.webp",
+   "thumb": "images/products/r56-thumb.webp",
+   "created_at": "2026-12-96",
+   "reviews": []
+  },
+  {
+   "id": 57,
+   "slug": "hotel-style-shampoo-kit",
+   "sku": "NLY-057",
+   "name": "ست شامپو و مکمل استایل هتلی",
+   "category": "haircare",
+   "brand": "golden-rose",
+   "short_description": "بطری‌های هم‌خانواده با درپوش طلایی برای سرویس",
+   "description": "<p>ست شامپو و مکمل با طراحی هتلی و درپوش طلایی؛ برای سرویس مهمان یا شروع یک روتین مرتب و شیک.</p>",
+   "usage_guide": "شامپو روی موی خیس، سپس مکمل روی ساقه‌ها.",
+   "warnings": "درپوش‌ها را بسته نگه دارید.",
+   "attributes": [
+    {
+     "k": "تعداد",
+     "v": "۲ قلم (نمونه)"
+    }
+   ],
+   "variants": [],
+   "price": 610000,
+   "sale_price": 555000,
+   "stock_status": "in_stock",
+   "qty": 10,
+   "is_demo": true,
+   "is_featured": 0,
+   "is_bestseller": 0,
+   "rating": {
+    "avg": 4.3,
+    "count": 5
+   },
+   "image": "images/products/r57.webp",
+   "thumb": "images/products/r57-thumb.webp",
+   "created_at": "2026-12-97",
+   "reviews": []
+  }
+ ],
+ "shipping_methods": [
+  {
+   "id": 1,
+   "name": "پست پیشتاز",
+   "description": "هزینه واقعی ارسال پس از تأیید مدیر در پنل ثبت و فعال می‌شود.",
+   "cost": 0,
+   "active": false
+  },
+  {
+   "id": 2,
+   "name": "تیپاکس",
+   "description": "هزینه واقعی ارسال پس از تأیید مدیر در پنل ثبت و فعال می‌شود.",
+   "cost": 0,
+   "active": false
+  }
+ ],
+ "coupons": [
+  {
+   "code": "NILIYA10",
+   "type": "percent",
+   "value": 10,
+   "min_order_amount": 300000,
+   "max_discount": 100000,
+   "is_demo": true
+  }
+ ],
+ "pages": {
+  "about": {
+   "title": "درباره شاپ نیلیا",
+   "html": "<p><strong>شاپ نیلیا</strong> فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی است که با هدف انتخاب ساده و مطمئن محصولات زیبایی برای شما ساخته شده است. مدیر فروشگاه، خانم نگار راهب، و تیم پشتیبانی هر روز کنار شما هستند.</p><p>ما در نیلیا باور داریم خرید محصولات زیبایی باید شفاف، سریع و لذت‌بخش باشد؛ به همین دلیل اطلاعات هر محصول را کامل ارائه می‌دهیم و پاسخ‌گویی از طریق واتساپ، اینستاگرام و بله همیشه در دسترس است.</p><p>ارسال سفارش به تمام نقاط ایران انجام می‌شود و تلاش ما این است که تجربه خرید از شاپ نیلیا در موبایل هم به‌سادگی و زیبایی انجام شود.</p>"
+  },
+  "contact": {
+   "title": "تماس با ما",
+   "html": "<p>برای مشاوره خرید، پیگیری سفارش یا هر سؤال دیگر می‌توانید از راه‌های زیر با ما در تماس باشید:</p><ul><li><strong>واتساپ و تماس:</strong> 09050870367</li><li><strong>اینستاگرام:</strong> shopniliya@</li><li><strong>بله:</strong> کانال و پیام‌رسان بله</li></ul><p>ساعات پاسخ‌گویی: هر روز از ۹ صبح تا ۹ شب. معمولاً در کمتر از چند ساعت پاسخ می‌دهیم.</p>"
+  },
+  "terms": {
+   "title": "قوانین و مقررات",
+   "html": "<p>با ثبت سفارش در شاپ نیلیا، شما موارد زیر را می‌پذیرید:</p><ul><li>قیمت‌ها و موجودی محصولات در زمان ثبت سفارش ملاک عمل است.</li><li>سفارش پس از تأیید پرداخت وارد مرحله پردازش می‌شود.</li><li>اطلاعات تماس و نشانی باید دقیق باشد؛ مسئولیت اطلاعات نادرست با خریدار است.</li><li>این متن قالب اولیه است و نسخه نهایی پس از تأیید مدیر فروشگاه جایگزین می‌شود.</li></ul>"
+  },
+  "shipping": {
+   "title": "شرایط ارسال",
+   "html": "<p>سفارش‌ها به تمام نقاط ایران ارسال می‌شوند.</p><ul><li>روش‌های ارسال: پست پیشتاز و تیپاکس (پس از فعال‌سازی توسط مدیر).</li><li>هزینه ارسال بر اساس مقصد و روش انتخابی محاسبه می‌شود و پیش از پرداخت نمایش داده خواهد شد.</li><li>کد رهگیری پس از تحویل مرسوله به پست، در پنل کاربری و پیام‌رسان اعلام می‌شود.</li><li>زمان دقیق هزینه‌ها پس از تأییدشده توسط مدیر فروشگاه اعلام می‌شود.</li></ul>"
+  },
+  "returns": {
+   "title": "شرایط مرجوعی",
+   "html": "<p>رضایت شما برای ما مهم است؛ شرایط مرجوعی کالا به‌شرح زیر است:</p><ul><li>کالای باز نشده و سالم تا ۷ روز پس از تحویل قابل مرجوع است.</li><li>به دلایل بهداشتی، محصولات بازشده آرایشی و بهداشتی پذیرش نمی‌شوند.</li><li>در صورت مغایرت کالا با سفارش، هزینه بازگشت با فروشگاه است.</li><li>برای ثبت درخواست مرجوعی با واتساپ 09050870367 در تماس باشید.</li></ul>"
+  },
+  "privacy": {
+   "title": "حریم خصوصی",
+   "html": "<p>اطلاعات شما فقط برای پردازش سفارش، ارسال و تماس‌های پشتیبانی استفاده می‌شود و در اختیار شخص ثالث قرار نمی‌گیرد.</p><ul><li>اطلاعات پرداخت مستقیماً در درگاه بانکی ثبت می‌شود و در سایت ما ذخیره نمی‌شود.</li><li>شماره موبایل برای اطلاع‌رسانی وضعیت سفارش استفاده می‌شود.</li><li>در هر زمان می‌توانید حذف اطلاعات حساب خود را درخواست کنید.</li></ul>"
+  }
+ },
+ "faqs": [
+  {
+   "q": "چقدر طول می‌کشد سفارشم برسد؟",
+   "a": "پس از تأیید پرداخت، سفارش در روزهای کاری پردازش و ارسال می‌شود. زمان تحویل بسته به مقصد معمولاً ۲ تا ۵ روز کاری است."
+  },
+  {
+   "q": "آیا به شهرستان هم ارسال می‌کنید؟",
+   "a": "بله، ارسال به تمام نقاط ایران انجام می‌شود."
+  },
+  {
+   "q": "هزینه ارسال چقدر است؟",
+   "a": "هزینه ارسال بر اساس مقصد و روش ارسال محاسبه می‌شود و پیش از پرداخت نهایی به شما نمایش داده می‌شود."
+  },
+  {
+   "q": "چطور می‌توانم سفارشم را پیگیری کنم؟",
+   "a": "پس از ارسال، کد رهگیری برای شما اعلام می‌شود؛ همچنین از صفحه «پیگیری سفارش» در سایت با کد سفارش می‌توانید وضعیت را ببینید."
+  },
+  {
+   "q": "محصولات اصل هستند؟",
+   "a": "تمام محصولات از تأمین‌کنندگان معتبر تهیه می‌شوند و اصالت کالا برای ما خط قرمز است."
+  },
+  {
+   "q": "آیا امکان مرجوع کردن کالا وجود دارد؟",
+   "a": "کالای باز نشده تا ۷ روز قابل مرجوع است؛ جزئیات کامل در صفحه شرایط مرجوعی آمده است."
+  },
+  {
+   "q": "برای مشاوره خرید از کجا بپرسم؟",
+   "a": "از طریق واتساپ 09050870367 یا دایرکت اینستاگرام shopniliya@ در خدمت شما هستیم."
+  },
+  {
+   "q": "آیا کد تخفیف دارید؟",
+   "a": "کدهای تخفیف فصلی در صفحه اینستاگرام و کانال بله اعلام می‌شود."
+  }
+ ],
+ "blog": [
+  {
+   "slug": "choosing-lipstick-shade",
+   "title": "چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟",
+   "excerpt": "راهنمای ساده انتخاب رنگ رژ لب بر اساس رنگ پوست و موقعیت استفاده. (محتوای نمایشی)",
+   "category": "آموزش آرایش",
+   "date": "۱۳ آذر ۱۴۰۵",
+   "cover": "images/products/r02.webp",
+   "html": "<p>انتخاب رنگ رژ لب بیشتر از اینکه سلیقه‌ای باشد، به <strong>زیرتون پوست</strong> بستگی دارد. اگر زیرتون پوست شما گرم است، رنگ‌های قرمز نارنجی و بریک درخشان‌تر دیده می‌شوند و اگر زیرتون سرد دارید، قرمزهای آبی‌پایه و تمبرائی انتخاب بهتری هستند.</p><p>برای استفاده روزمره، رژهای نود و صورتی ملایم مناسب‌اند و برای مهمانی، رنگ‌های پررنگ‌تر مات ماندگاری بهتری می‌دهند. نکته مهم دیگر بافت رژ است؛ لب‌های خشک با رژهای مات خشک‌تر به نظر می‌رسند، پس ابتدا لب را با بالم مرطوب کنید.</p><p><em>این مقاله محتوای نمایشی برای پر کردن وبلاگ است و پس از تأیید مدیر جایگزین محتوای اصلی می‌شود.</em></p>",
+   "meta_title": "چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟ | وبلاگ شاپ نیلیا",
+   "meta_description": "راهنمای ساده انتخاب رنگ رژ لب بر اساس رنگ پوست و موقعیت استفاده. (محتوای نمایشی)",
+   "cover_alt": "چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟ — تصویر شاخص مقاله وبلاگ شاپ نیلیا"
+  },
+  {
+   "slug": "daily-skincare-routine",
+   "title": "روتین ساده و مؤثر مراقبت پوست در ۵ قدم",
+   "excerpt": "روتین پایه مراقبت پوست برای صبح و شب؛ از پاک‌سازی تا ضدآفتاب. (محتوای نمایشی)",
+   "category": "مراقبت پوست",
+   "date": "۱۶ آذر ۱۴۰۵",
+   "cover": "images/products/r27.webp",
+   "html": "<p>روتین مراقبت پوست لازم نیست پیچیده باشد. پنج قدم پایه کافی است: <strong>پاک‌سازی</strong> با فوم ملایم، <strong>آبرسانی</strong> با تونر یا مالتی‌میس، <strong>سرم</strong> متناسب با نیاز پوست (ویتامین C برای روشنی)، <strong>مرطوب‌کننده</strong> و در نهایت <strong>ضدآفتاب</strong> در طول روز.</p><p>مهم‌ترین قدم که اغلب فراموش می‌شود ضدآفتاب است؛ استفاده روزانه از SPF50 بهترین سرمایه‌گذاری برای سلامت و جوانی پوست است.</p><p><em>محتوای نمایشی وبلاگ.</em></p>",
+   "meta_title": "روتین ساده و مؤثر مراقبت پوست در ۵ قدم | وبلاگ شاپ نیلیا",
+   "meta_description": "روتین پایه مراقبت پوست برای صبح و شب؛ از پاک‌سازی تا ضدآفتاب. (محتوای نمایشی)",
+   "cover_alt": "روتین ساده و مؤثر مراقبت پوست در ۵ قدم — تصویر شاخص مقاله وبلاگ شاپ نیلیا"
+  },
+  {
+   "slug": "shop-niliya-launch",
+   "title": "شاپ نیلیا راه‌اندازی شد؛ داستان ما",
+   "excerpt": "معرفی فروشگاه اینترنتی شاپ نیلیا و مسیر پیش رو. (محتوای نمایشی)",
+   "category": "اخبار فروشگاه",
+   "date": "۲۰ آذر ۱۴۰۵",
+   "cover": "images/products/r25.webp",
+   "html": "<p>شاپ نیلیا با این باور شروع شد که خرید محصولات آرایشی و بهداشتی باید شفاف، ساده و خوشایند باشد. در فروشگاه نیلیا محصولات برندهای معتبر مانند فلورمار و گلدن رز را با توضیحات کامل و پشتیبانی واقعی پیدا می‌کنید.</p><p>ما هر روز از ساعت ۹ تا ۲۱ از طریق واتساپ و اینستاگرام پاسخ‌گوی شما هستیم و سفارش‌ها به تمام نقاط ایران ارسال می‌شود.</p><p><em>محتوای نمایشی وبلاگ.</em></p>",
+   "meta_title": "شاپ نیلیا راه‌اندازی شد؛ داستان ما | وبلاگ شاپ نیلیا",
+   "meta_description": "معرفی فروشگاه اینترنتی شاپ نیلیا و مسیر پیش رو. (محتوای نمایشی)",
+   "cover_alt": "شاپ نیلیا راه‌اندازی شد؛ داستان ما — تصویر شاخص مقاله وبلاگ شاپ نیلیا"
+  },
+  {
+   "slug": "choose-right-foundation",
+   "title": "راهنمای کامل انتخاب کرم پودر متناسب با زیرتون پوست",
+   "excerpt": "چطور از بین طیف رنگ‌ها، کرم پودر مناسب پوست خود را پیدا کنیم؟ راهنمای کاربردی با تکنیک تست رنگ. (محتوای نمایشی)",
+   "category": "آموزش آرایش",
+   "date": "۲۳ آذر ۱۴۰۵",
+   "cover": "images/products/r08.webp",
+   "cover_alt": "کرم پودر مایع با فینیش طبیعی — شاپ نیلیا",
+   "meta_title": "انتخاب کرم پودر مناسب زیرتون پوست | وبلاگ شاپ نیلیا",
+   "meta_description": "راهنمای کاربردی انتخاب کرم پودر: تشخیص زیرتون گرم و سرد، تکنیک تست رنگ روی فک و اشتباهات رایج خرید کرم پودر.",
+   "html": "<p>کرم پودر مناسب، پوست را یکدست می‌کند بدون آنکه «ماسک» به نظر برسد؛ اما انتخاب اشتباه رنگ، حتی بهترین فرمول را خراب می‌کند. در این راهنمای مرحله‌به‌مرحله یاد می‌گیرید رنگ درست را پیدا کنید.</p><h2>قدم اول: زیرتون پوست خود را تشخیص دهید</h2><p>زیرتون همان رنگ ثابت زیر سطح پوست است و با روشنایی یا تیرگی فرق دارد. اگر رگ‌های مچ شما بیشتر سبز دیده می‌شوند، زیرتون گرم دارید؛ اگر آبی یا بنفش‌اند، زیرتون سرد هستید. تست ژوهبدرقه هم ساده است: اگر طلایی زیباتر می‌نشیند گرم‌ید، اگر نقره‌ای سردید.</p><h2>قدم دوم: تست رنگ را درست انجام دهید</h2><h3>کجا تست کنیم؟</h3><p>رنگ را روی <strong>فک</strong> تست کنید نه دست؛ فک به رنگ گردن و صورت نزدیک‌تر است. در نور روز قضاوت کنید و حداقل دو سایه متفاوت را کنار هم بزنید.</p><h3>چند درجه تفاوت طبیعی است؟</h3><p>کرم پودر باید تقریباً محو شود. اگر مرز محصول قابل دیدن است، سایه بعدی را امتحان کنید. در فروشگاه ما، <a href=\"/product/foundation-shade-range\">کرم پودر طیف گسترده ۱۳ رنگی</a> برای پیدا کردن سایه دقیق گزینه خوبی است و <a href=\"/product/natural-finish-foundation\">کرم پودر فینیش طبیعی</a> برای روزهای ساده‌تر.</p><h2>قدم سوم: فرمول متناسب نوع پوست</h2><p>پوست چرب با فرمول مات و پوست خشک با فرمول‌های درخشان بهتر نتیجه می‌گیرند. قبل از کرم پودر، <a href=\"/product/glow-primer-base\">پرایمر درخشان‌کننده</a> ماندگاری را بالا می‌برد. برای ادامه مسیر، <a href=\"/category/makeup-face\">دسته آرایشی صورت</a> را ببینید.</p><p><em>محتوای نمایشی وبلاگ — پس از تأیید مدیر جایگزین می‌شود.</em></p>"
+  },
+  {
+   "slug": "sunscreen-guide-spf",
+   "title": "ضدآفتاب؛ سپر جوانی پوست — همه‌چیز درباره SPF",
+   "excerpt": "چرا ضدآفتاب مهم‌ترین محصول مراقبت پوست است و چطور SPF مناسب را انتخاب و درست استفاده کنیم؟ (محتوای نمایشی)",
+   "category": "مراقبت پوست",
+   "date": "۲۵ آذر ۱۴۰۵",
+   "cover": "images/products/r41.webp",
+   "cover_alt": "ضدآفتاب مات SPF50 با فینیش مخملی — شاپ نیلیا",
+   "meta_title": "راهنمای انتخاب و استفاده از ضدآفتاب SPF | وبلاگ شاپ نیلیا",
+   "meta_description": "تفاوت SPF30 و SPF50، مقدار درست مصرف، تجدید اعمال و ضدآفتاب مناسب زیر آرایش — راهنمای کامل ضدآفتاب.",
+   "html": "<p>اگر فقط یک محصول مراقبت پوست قرار باشد استفاده کنید، باید ضدآفتاب باشد. پرتوهای UVA همه سال و حتی پشت پنجره فعال‌اند و بزرگ‌ترین عامل پیری زودرس و لک هستند.</p><h2>SPF چه چیزی را می‌سنجد؟</h2><p>SPF سطح حفاظت در برابر سوختگی (UVB) است؛ SPF50 حدود ۹۸٪ پرتوها را دفع می‌کند. حفاظت از UVA را با عبارت «Broad Spectrum» یا نشان UVA در یک دایره ببینید.</p><h2>مقدار درست چقدر است؟</h2><h3>قانون دو انگشت</h3><p>برای صورت و گردن، به اندازه دو بند انگشت اشاره محصول لازم است. کم زدن یعنی SPF واقعی بسیار کمتر از روی بسته.</p><h3>کجا تجدید کنیم؟</h3><p>هر سه ساعت و بعد از تعریق یا دست‌زدن به صورت تجدید کنید. برای زیر آرایش، <a href=\"/product/spf50-matte-sunscreen\">ضدآفتاب مات SPF50</a> با فینیش مخملی گزینه مناسبی است و برای تازگی میان‌روز، <a href=\"/product/facial-mist-spray\">اسپری آبرسان</a> تجربه لذت‌بخش‌تری می‌سازد.</p><h2>ضدآفتاب در زمستان هم لازم است؟</h2><p>بله؛ ابر فقط بخشی از UVB را می‌گیرد و UVA تقریباً دست‌نخورده می‌رسد. روتین کامل صبح را در مقاله <a href=\"/blog/daily-skincare-routine\">روتین ۵ قدمی مراقبت پوست</a> ببینید و محصولات را در <a href=\"/category/skincare\">دسته مراقبت پوست</a> پیدا کنید.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
+  },
+  {
+   "slug": "how-to-choose-perfume",
+   "title": "چطور عطر مناسب شخصیت خود را پیدا کنیم؟",
+   "excerpt": "خانواده‌های رایحه، تست درست عطر در فروشگاه و انتخاب رایحه برای فصل و موقعیت — راهنمای عطر. (محتوای نمایشی)",
+   "category": "راهنمای خرید",
+   "date": "۲۷ آذر ۱۴۰۵",
+   "cover": "images/products/r19.webp",
+   "cover_alt": "عطر شرقی با بطری مزین به نقش‌های سنتی — شاپ نیلیا",
+   "meta_title": "راهنمای انتخاب عطر مناسب | وبلاگ شاپ نیلیا",
+   "meta_description": "آشنایی با خانواده‌های رایحه گرم، تازه و شرقی؛ تکنیک تست صحیح عطر و انتخاب عطر مناسب فصل و مهمانی.",
+   "html": "<p>عطر امضای نامرئی شماست؛ اما انتخاب آن با تست چند عطر پشت سر هم، عملاً بینتیجه است. با ساختار خانواده‌های رایحه آشنا شوید و انتخاب هدفمند کنید.</p><h2>سه خانواده اصلی را بشناسید</h2><h3>گرم و شیرین (وانیل-عنبر)</h3><p>برای شب و فصل سرد؛ حس آرامش و لوکس بودن می‌دهد. <a href=\"/product/golden-eau-de-parfum\">ادو پرفیوم طلایی</a> نمونه‌ای از این خانواده است.</p><h3>شرقی و اصیل (عنبر-عود)</h3><p>رایحه‌های ماندگار با هویت خاورمیانه‌ای؛ برای مراسم و شب‌های خاص. <a href=\"/product/oriental-attar-perfume\">عطر شرقی عنبر و عود</a> دقیقاً همین حرف می‌زند.</p><h3>تازه و چوبی</h3><p>برای روز و محیط کار؛ سبک، شیک و بی‌ادعا. <a href=\"/product/classic-clear-eau-de-parfum\">ادو پرفیوم کلاسیک شفاف</a> انتخابی امن برای شروع است.</p><h2>تست درست در سه مرحله</h2><p>حداکثر سه عطر در هر بازدید؛ روی کاغذ بو اول فیلتر کنید، سپس روی مچ بزنید و حداقل ۳۰ دقیقه صبر کنید تا نتهای میانی و پایه باز شوند.</p><h2>رایحه و فصل</h2><p>گرما رایحه را سنگین‌تر نشان می‌دهد؛ در تابستان سبک‌ها و در زمستان گرم‌ها بهتر عمل می‌کنند. برای هدیه هم <a href=\"/product/velvet-gift-perfume\">عطر جعبه مخمل قرمز</a> همیشه جواب می‌دهد. بقیه رایحه‌ها را در <a href=\"/category/perfume\">دسته عطر و ادکلن</a> ببینید.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
+  },
+  {
+   "slug": "hair-care-routine",
+   "title": "روتین مراقبت مو در ۵ قدم برای موهای آسیب‌دیده",
+   "excerpt": "از شامپوی مناسب تا روغن ریشه؛ روتین ساده هفتگی برای کاهش شکستگی و درخشش مو. (محتوای نمایشی)",
+   "category": "مراقبت مو",
+   "date": "۲۹ آذر ۱۴۰۵",
+   "cover": "images/products/r29.webp",
+   "cover_alt": "ست شامپو تقویت‌کننده گیاهی با بطری کهربایی — شاپ نیلیا",
+   "meta_title": "روتین مراقبت مو در ۵ قدم | وبلاگ شاپ نیلیا",
+   "meta_description": "شست‌وشوی درست، ماسک مو، روغن ریشه و خشک کردن صحیح — روتین ۵ قدمی برای موهای ضعیف و رنگ‌شده.",
+   "html": "<p>موهای ضعیف و شکسته معمولاً قربانی شست‌وشوی اشتباه و بی‌توجهی به ساقه‌اند، نه «کم‌موی بودن». این روتین ۵ قدمی را دو هفته اجرا کنید تا تفاوت را حس کنید.</p><h2>قدم ۱: شامپو مناسب و شست‌وشوی درست</h2><p>شامپو را فقط روی کف سر ماساژ دهید؛ ساقه‌ها با کف هنگام آبکشی تمیز می‌شوند. برای موهای رنگ‌شده، <a href=\"/product/herbal-shampoo-set\">ست شامپو گیاهی کهربایی</a> ملایم عمل می‌کند.</p><h2>قدم ۲: نرم‌کننده، فقط ساقه</h2><p>نرم‌کننده یا ماسک را از گوش تا نوک بزنید؛ ریشه به آن نیاز ندارد و فقط سنگین می‌شود. <a href=\"/product/terracotta-shampoo-duo\">دوئو شامپو و نرم‌کننده تراکوتا</a> برای استفاده روزانه سبک است.</p><h2>قدم ۳: ماسک هفتگی</h2><h3>چقدر بماند؟</h3><p>۵ تا ۱۰ دقیقه کافی است؛ بیشتر از آن فایده اضافه ندارد. موی دکلره‌شده به <a href=\"/product/blond-hair-mask\">ماسک مخصوص موهای روشن</a> با بنفش ملایم نیاز دارد.</p><h2>قدم ۴: روغن ریشه شبانه</h2><p>روغن رزماری شب‌ها روی ریشه با ماساژ ۲ دقیقه‌ای گردش خون را بهتر می‌کند؛ <a href=\"/product/hair-oil-mask-kit\">ست روغن و ماسک رزماری</a> برای شروع کافی است.</p><h2>قدم ۵: خشک کردن و حالت‌دهی</h2><p>با حوله فشار دهید نه مالش؛ سپس از فاصله ۲۵ سانتی <a href=\"/product/hair-styling-spray\">اسپری حالت‌دهی با فینیش طبیعی</a> بزنید. محصولات بیشتر در <a href=\"/category/haircare\">دسته محصولات مو</a>.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
+  },
+  {
+   "slug": "eyeliner-tutorial",
+   "title": "آموزش خط چشم؛ از نود روزمره تا اسموکی شب",
+   "excerpt": "تکنیک گام‌به‌گام خط چشم ماژیکی برای شکل‌های مختلف چشم + اشتباهات رایج. (محتوای نمایشی)",
+   "category": "آموزش آرایش",
+   "date": "۱ دی ۱۴۰۵",
+   "cover": "images/products/r16.webp",
+   "cover_alt": "خط چشم ماژیکی مشکی ضدآب با نوک باریک — شاپ نیلیا",
+   "meta_title": "آموزش خط چشم قدم‌به‌قدم | وبلاگ شاپ نیلیا",
+   "meta_description": "آموزش خط چشم ماژیکی برای چشم گرد، بادامی و افتاده؛ تکنیک نقطه‌گذاری، بال زده و روتوش خط با سایه.",
+   "html": "<p>خط چشم ترسناک‌ترین مرحله میکاپ برای خیلی‌هاست؛ چون یک‌ضرب و بدون نقشه انجام می‌شود. با تکنیک نقطه‌گذاری، حتی تازه‌کارها خطی صاف می‌زنند.</p><h2>ابزار درست</h2><p>برای شروع، ماژیکی با نوک باریک و خشک‌شدن سریع بهترین کنترل را دارد؛ <a href=\"/product/precision-eyeliner\">خط چشم ماژیکی مشکی ضدآب</a> برای این کار طراحی شده است.</p><h2>تکنیک نقطه‌گذاری</h2><h3>سه نقطه کلیدی</h3><p>نقطه اول گوشه داخلی، دوم وسط خط مژه، سوم انتهای بال زده؛ سپس با اتصال نقاط، خط کامل می‌شود. بال زده را با نگاه به سمت دم ابرو جهت بدهید.</p><h2>متناسب با شکل چشم</h2><p>چشم گرد: خط را بیشتر به سمت دم باریک کنید تا کشیده‌تر دیده شود. چشم بادامی: ضخامت یکنواخت با بال ملایم. چشم افتاده: بال رو به بالا، حتی یک‌میلیمتر بالاتر از خط افق.</p><h2>اشتباهات رایج</h2><p>کشیدن پلک با دست هنگام زدن (به‌جایش چانه را روی میز تکیه دهید)، خط روی پلک خمیده بدون پرایمر و روتوش با دستمال خشک. برای اصلاح لبه، براش سایه با کمی پودر بهتر از پنک است. سایه‌های هماهنگ را در <a href=\"/category/makeup-eyes\">دسته آرایشی چشم</a> ببینید؛ برای شب، <a href=\"/product/smoky-eye-palette\">پالت اسموکی مخملی</a> را امتحان کنید.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
+  },
+  {
+   "slug": "daily-hygiene-tips",
+   "title": "بهداشت روزمره خانه و پوست؛ ۷ ترفند ساده و اثرگذار",
+   "excerpt": "از انتخاب صابون و مایع دستشویی مناسب تا نظم سرویس؛ ترفندهای بهداشتی که کیفیت روزهایتان را بالا می‌برند. (محتوای نمایشی)",
+   "category": "بهداشت و سبک زندگی",
+   "date": "۳ دی ۱۴۰۵",
+   "cover": "images/products/r42.webp",
+   "cover_alt": "مایع دستشویی لوکس با پمپ مشکی مخملی — شاپ نیلیا",
+   "meta_title": "ترفندهای بهداشت روزمره خانه و پوست | وبلاگ شاپ نیلیا",
+   "meta_description": "راهنمای انتخاب شوینده‌های ملایم، مایع دستشویی مناسب سرویس و عادت‌های بهداشتی ساده برای خانه‌ای تازه و مرتب.",
+   "html": "<p>بهداشت خوب یعنی مجموعه‌ای از عادت‌های کوچک، نه خرید محصولات گران. این هفت ترفند، هم حس خانه را تازه می‌کند هم مراقبت پوست را کامل‌تر می‌کند.</p><h2>۱. شوینده ملایم، انتخاب هوشمندانه</h2><p>شوینده قوی، سد محافظ پوست دست را می‌شکند؛ برای شست‌وشوی روزانه صورت و دست از فرمول‌های ملایم مثل <a href=\"/product/gentle-cleansing-tube\">شوینده تیوبی مینیمال</a> استفاده کنید.</p><h2>۲. مایع دستشویی مناسب سرویس</h2><p>سرویس مهمان، ویترین خانه شماست؛ یک بطری خوش‌طرح مثل <a href=\"/product/luxury-black-soap-dispenser\">مایع دستشویی لوکس با پمپ مشکی</a> هم بهداشت را رعایت می‌کند هم دکور را.</p><h2>۳. ست هم‌خانواده در آشپزخانه</h2><p>بطری‌های بی‌نظم، آشپزخانه را شلوغ نشان می‌دهد؛ <a href=\"/product/home-care-dispenser-set\">ست چهارقلمی مایعات خانه</a> نظم بصری می‌سازد.</p><h2>۴. تازگی فضا در چند ثانیه</h2><h3>اسپری محیط درست</h3><p>قبل از مهمانی، دو اسپری به سمت هوا کافی است؛ <a href=\"/product/mint-fresh-room-spray\">اسپری نعنای تازه</a> گزینه سبک و خنکی است.</p><h2>۵. مراقبت دست‌ها را جدی بگیرید</h2><p>شست‌وشوی مکرر، دست‌ها را خشک می‌کند؛ کرم دست را کنار سینک بگذارید تا فراموش نشود — <a href=\"/product/hand-nail-cream-tube\">کرم دست و ناخن مغذی</a> جذب سریعی دارد.</p><h2>۶. پوست شب‌ها تغذیه شود</h2><p>شب، زمان ترمیم پوست است؛ چند قطره <a href=\"/product/amber-oil-serum\">سرم روغنی عنبر</a> بعد از پاک‌سازی، تفاوت صبح را مشخص می‌کند.</p><h2>۷. یک‌قاعده طلایی: هرچیز جای خودش</h2><p>دقیقه‌ها را برای پیدا کردن وسایل هدر ندهید؛ محصولات بهداشتی را در <a href=\"/category/hygiene\">دسته بهداشتی و خانگی</a> دسته‌بندی و جای ثابت بدهید.</p><p><em>محتوای نمایشی وبلاگ.</em></p>"
+  }
+ ],
+ "site": {
+  "title": "شاپ نیلیا",
+  "tagline": "فروشگاه اینترنتی آرایشی، بهداشتی و مراقبتی",
+  "manager": "نگار راهب",
+  "phone": "09050870367",
+  "whatsapp": "09050870367",
+  "instagram": "shopniliya",
+  "bale": "https://ble.ir/shopniliya",
+  "hours": "هر روز ۹ صبح تا ۹ شب",
+  "shipping_scope": "تمام نقاط ایران",
+  "currency": "تومان"
+ }
 }
