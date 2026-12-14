@@ -3,11 +3,16 @@ interface Props {
   title: string;
   link?: string;
   linkLabel?: string;
+  badge?: string;      // نشانه ویژه (مثلاً ٪) — فقط برای بخش‌های تخفیف‌دار
+  badgeColor?: 'pink' | 'gold';
 }
-const { title, link, linkLabel = 'مشاهده همه' } = Astro.props;
+const { title, link, linkLabel = 'مشاهده همه', badge = '', badgeColor = 'pink' } = Astro.props;
 ---
 
 <div class="section-head">
-  <h2>{title}</h2>
+  <div class="section-head-main">
+    {badge && <span class={`section-badge badge-${badgeColor}`} aria-hidden="true">{badge}</span>}
+    <h2>{title}</h2>
+  </div>
   {link && <a class="section-link" href={link}>{linkLabel} ←</a>}
 </div>

@@ -13,6 +13,11 @@ const products = store.products as Product[];
 const brands = store.brands;
 const hero = store.hero;
 const catCards = store.cat_cards;
+// FIX-042: برندها فقط از داده پنل (is_featured + sort_order + is_active) — بدون هیچ لیست هاردکد
+const brandStrip = [...store.brands]
+  .filter((b) => b.is_active !== false && b.is_featured === true)
+  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99))
+  .slice(0, 6);
 const lifestyle = store.lifestyle;
 
 const brandLabel = (p: Product) => brandName(brands, p.brand);
@@ -33,7 +38,10 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <div class="hero-stage" id="heroStage">
       {hero.map((h, i) => (
         <div class:list={['hero-slide', i === 0 && 'active']} data-h={h.height || 'md'}>
-          <img class="hero-bg" src={img(h.banner_image)} alt={`${h.title_top} ${h.title_grad} — فروشگاه NILIYA`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="2560" height="1000" style={`--pos:${h.pos || '50% 35%'}`} />
+          <picture>
+            <source media="(max-width: 760px)" srcset={img(h.mobile_image || h.banner_image)} width="900" height="1150" />
+            <img class="hero-bg" src={img(h.banner_image)} alt={h.alt || `${h.title_top} ${h.title_grad} — فروشگاه NILIYA`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} width="2560" height="1000" style={`--pos:${h.pos || '50% 35%'}`} />
+          </picture>
           <span class="hero-veil" aria-hidden="true"></span>
           <div class="hero-copy" data-align={h.text_align || 'center'}>
             <h2 class="hero-title">
@@ -41,6 +49,13 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
               <span class="grad">{h.title_grad}</span>
             </h2>
             <p class="hero-sub">{h.subtitle}</p>
+            {h.chips && h.chips.length > 0 && (
+              <ul class="hero-chips" aria-label="مزایای خرید از نیلیا">
+                {h.chips.map((c) => (
+                  <li><span class="chip-check" aria-hidden="true">✓</span>{c}</li>
+                ))}
+              </ul>
+            )}
             <div class="hero-ctas">
               <a class="btn btn-primary btn-lg" href={h.cta1.link.startsWith('#') ? h.cta1.link : u(h.cta1.link)}>{h.cta1.label}</a>
               <a class="btn btn-ghost btn-lg" href={h.cta2.link.startsWith('#') ? h.cta2.link : u(h.cta2.link)}>{h.cta2.label}</a>
@@ -70,7 +85,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     </div>
   </section>
 
-  <ProductCarousel id="caro-featured" data-sec="featured" title="محصولات ویژه ✦" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" link={u('/shop?sort=bestsell')} products={featured} />
+  <ProductCarousel id="caro-featured" data-sec="featured" title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
 
   <!-- بنرهای لایف‌استایل با مدل -->
   <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
@@ -87,15 +102,20 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     ))}
   </section>
 
-  <ProductCarousel id="caro-discount" data-sec="discount" title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} products={discounted} />
+  <ProductCarousel id="caro-discount" data-sec="discount" title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
 
-  <ProductCarousel id="caro-newest" data-sec="newest" title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" link={u('/shop?sort=newest')} products={newest} />
+  <ProductCarousel id="caro-newest" data-sec="newest" title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
 
   <!-- برندها -->
   <section class="section container" data-sec="brands" style="padding-top:0" aria-label="برندهای منتخب">
     <SectionTitle title="برندهای منتخب" />
     <div class="brand-strip">
-      {brands.filter((b) => b.is_featured !== false).map((b) => <a class="brand-chip" href={u(`/shop?brand=${b.slug}`)}>{b.name}</a>)}
+      {brandStrip.map((b) => (
+        <a class="brand-chip" data-brand={b.slug} href={u(`/shop?brand=${b.slug}`)}>
+          <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="72" height="40" />
+          <span>{b.name}</span>
+        </a>
+      ))}
     </div>
     <p style="font-size:11.5px;color:var(--ink-300);text-align:center;margin-top:10px">نام برندها فقط برای معرفی رده کالایی است؛ فروشگاه نمایندگی رسمی هیچ برند نیست.</p>
   </section>
@@ -132,4 +152,20 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
   prev?.addEventListener('click', () => { clearInterval(timer); show(idx - 1); auto(); });
   next?.addEventListener('click', () => { clearInterval(timer); show(idx + 1); auto(); });
   if (slides.length > 1) auto();
+</script>
+
+<script>
+  // FIX-042: اعمال تغییرات برند ذخیره‌شده از پنل مدیریت (دمو: localStorage / هاست: API)
+  (function () {
+    const ov = JSON.parse(localStorage.getItem('niliya_brand_overrides') || '{}');
+    document.querySelectorAll('.brand-chip[data-brand]').forEach((li) => {
+      const o = ov[li.dataset.brand];
+      if (!o) return;
+      if (o.is_active === false || o.is_featured === false) { li.style.display = 'none'; return; }
+      const nm = li.querySelector('span');
+      const im = li.querySelector('img');
+      if (o.name && nm) nm.textContent = o.name;
+      if (o.logo && im) { im.src = o.logo; im.alt = 'لوگوی برند ' + o.name; }
+    });
+  })();
 </script>

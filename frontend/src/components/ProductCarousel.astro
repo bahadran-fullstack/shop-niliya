@@ -11,7 +11,7 @@ interface Props {
   products: any[];
   [key: string]: any;
 }
-const { id, title, tone = 'lilac', note, link, products, ...rest } = Astro.props;
+const { id, title, tone = 'lilac', note, link, badge = '', products, ...rest } = Astro.props;
 const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 ---
 
@@ -19,7 +19,10 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
   <div class="cb-inner">
     <div class="cb-side">
       <p class="cb-kicker">✦ NILIYA</p>
-      <h2 class="cb-title">{title}</h2>
+      <h2 class="cb-title">
+        {badge && <span class="section-badge badge-pink cb-badge" aria-hidden="true">{badge}</span>}
+        {title}
+      </h2>
       {note && <p class="cb-note">{note}</p>}
       <div class="cb-nav">
         <button type="button" data-caro-prev={id} aria-label="قبلی">‹</button>

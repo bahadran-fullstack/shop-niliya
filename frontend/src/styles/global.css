@@ -211,9 +211,19 @@ textarea.input { min-height: 110px; resize: vertical; }
   color: #3A2540; margin: 0; text-shadow: 0 1px 14px rgba(255,255,255,.65);
 }
 .hero-title .grad {
-  /* FIX-027: هایلایت فقط زیر واژه مهم (ماژیکی نرم با هویت برند) */
-  background: linear-gradient(to top, rgba(236, 72, 153, .26) 0 26%, transparent 26%);
-  color: #3A2540; padding: 0 .18em; border-radius: 4px;
+  /* FIX-037: هایلایت پیل‌شکل طبق نمونه کارفرما — همه متغیرها قابل تنظیم */
+  --hl-bg: linear-gradient(115deg, #DE3D7C 0%, #A468D9 100%);
+  --hl-fg: #fff;
+  --hl-radius: 22px;
+  --hl-pad: .14em .72em;
+  --hl-shadow: 0 10px 26px rgba(222, 61, 124, .34);
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: var(--hl-pad);
+  border-radius: var(--hl-radius);
+  box-shadow: var(--hl-shadow);
+  display: inline-block;
+  -webkit-background-clip: initial; background-clip: initial;
 }
 .hero-sub { color: #6E5A78; font-size: clamp(13px, 1.4vw, 15.5px); line-height: 2; margin: 0; max-width: 430px; text-shadow: 0 1px 10px rgba(255,255,255,.6); }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -348,6 +358,8 @@ textarea.input { min-height: 110px; resize: vertical; }
 
 /* ---------- اسلایدر افقی برندها ---------- */
 .brand-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+.brand-chip { display: inline-flex; align-items: center; gap: 8px; }
+.brand-chip img { height: 26px; width: auto; }
 .brand-chip {
   flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
   background: var(--white); border: 1px solid var(--line-100); border-radius: var(--radius);
@@ -830,3 +842,66 @@ body { }
 }
 .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
 .to-top:hover { transform: translateY(-3px); }
+
+
+/* ================= FIX-037: چیپ‌های مزایا (سبک نمونه کارفرما) ================= */
+.hero-chips {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 9px;
+  list-style: none; margin: 14px 0 0; padding: 0;
+}
+.hero-copy[data-align="start"] .hero-chips { justify-content: flex-start; }
+.hero-copy[data-align="end"] .hero-chips { justify-content: flex-end; }
+.hero-chips li {
+  /* متغیرهای تنظیم چیپ */
+  --chip-bg: rgba(58, 37, 64, .88);
+  --chip-fg: #fff;
+  --chip-check-bg: #D9A441;
+  --chip-check-fg: #3A2540;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--chip-bg); color: var(--chip-fg);
+  font-size: clamp(11.5px, 1vw, 13.5px); font-weight: 600;
+  padding: 7px 14px; border-radius: 999px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 14px rgba(46, 40, 57, .18);
+}
+.hero-chips .chip-check {
+  width: 18px; height: 18px; border-radius: 999px; flex: 0 0 auto;
+  background: var(--chip-check-bg); color: var(--chip-check-fg);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900;
+}
+@media (max-width: 760px) {
+  .hero-chips li { padding: 5px 11px; font-size: 11px; }
+  .hero-chips .chip-check { width: 15px; height: 15px; font-size: 9.5px; }
+}
+
+
+/* ================= FIX-043: شناور اجتماعی در موبایل ================= */
+@media (max-width: 760px) {
+  .social-float { left: 10px; bottom: 96px; gap: 8px; }
+  .social-float .sf-main { width: 44px; height: 44px; }
+  .social-float .sf-item { width: 40px; height: 40px; padding: 8px; }
+  .social-float .sf-list { gap: 8px; }
+  .social-float.open .sf-list { max-height: 280px; }
+  /* هیچ آیکونی روی دکمه‌های پایین نمی‌نشیند (دکمه‌ها در نوار پایین y>=100vh-72) */
+  .social-float { touch-action: manipulation; }
+}
+
+
+/* ================= FIX-040: منوها — hover سریع، بریج، فوکوس پذیرش ================= */
+.main-nav a, .shop-dropdown a { transition: background .15s ease, color .15s ease, padding .15s ease; }
+.main-nav a:focus-visible, .shop-dropdown a:focus-visible, .section-link:focus-visible { outline: 2px solid var(--pink-600); outline-offset: 2px; border-radius: 8px; }
+/* زیرمنو دقیقاً زیر آیتم و داخل صفحه (RTL: از لبه راست آیتم به چپ باز می‌شود) */
+.shop-dropdown { inset-inline-start: 0; max-width: min(92vw, 720px); }
+
+
+/* FIX-042: صفحه برندها */
+.brand-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.brand-card {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--line-100); border-radius: 18px; padding: 22px 16px;
+  text-decoration: none; transition: transform .25s, box-shadow .25s;
+}
+.brand-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(164, 136, 216, .18); }
+.brand-card img { height: 34px; width: auto; }
+.brand-card .bc-name { font-weight: 700; color: var(--ink-800); font-size: 14px; }
