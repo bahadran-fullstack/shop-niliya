@@ -211,19 +211,11 @@ textarea.input { min-height: 110px; resize: vertical; }
   color: #3A2540; margin: 0; text-shadow: 0 1px 14px rgba(255,255,255,.65);
 }
 .hero-title .grad {
-  /* FIX-037: هایلایت پیل‌شکل طبق نمونه کارفرما — همه متغیرها قابل تنظیم */
-  --hl-bg: linear-gradient(115deg, #DE3D7C 0%, #A468D9 100%);
-  --hl-fg: #fff;
-  --hl-radius: 22px;
-  --hl-pad: .14em .72em;
-  --hl-shadow: 0 10px 26px rgba(222, 61, 124, .34);
-  background: var(--hl-bg);
-  color: var(--hl-fg);
-  padding: var(--hl-pad);
-  border-radius: var(--hl-radius);
-  box-shadow: var(--hl-shadow);
-  display: inline-block;
-  -webkit-background-clip: initial; background-clip: initial;
+  /* FIX-057: متن گرادیانی به سبک مرجع (بدون پیل) — مطابق نمونه ماکیاژ گالری */
+  background: linear-gradient(100deg, var(--pink-600) 15%, var(--lilac-600) 70%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  display: inline-block; padding: 0; border-radius: 0; box-shadow: none;
 }
 .hero-sub { color: #6E5A78; font-size: clamp(13px, 1.4vw, 15.5px); line-height: 2; margin: 0; max-width: 430px; text-shadow: 0 1px 10px rgba(255,255,255,.6); }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -254,6 +246,7 @@ textarea.input { min-height: 110px; resize: vertical; }
   .hero-arrow { width: 36px; height: 36px; top: 30%; opacity: .92; }
   /* چیپ‌ها جمع‌وجورتر و حداکثر دو خط */
   .hero-chips { gap: 6px; margin-top: 10px; }
+  .hero-mark { margin-bottom: 8px; padding: 4px 11px; font-size: 10px; }
   .hero-title { font-size: clamp(1.3rem, 6.4vw, 1.75rem); }
   .hero-sub { font-size: 12.5px; }
 }
@@ -986,4 +979,5 @@ body { }
   .hero-chips li { background: rgba(255,255,255,.94); color: var(--ink-800); border: 1px solid var(--line-100); box-shadow: 0 2px 8px rgba(46,40,57,.07); }
   .hero-ctas { gap: 8px; flex-wrap: wrap; justify-content: center; }
   .hero-ctas .btn { padding: 9px 15px; font-size: 12px; }
+afd (FIX-055..059: makyajgallery-style editorial hero banners (silk bg + full-bleed models + pedestal product clusters/lineup + pearls/flowers + brand strip), gradient hero title (pill removed, invisible-text bug fixed), brand mark + ornate subtitles, carousel 3D promo first cards, ornate section headers, homepage order aligned to reference)
 }

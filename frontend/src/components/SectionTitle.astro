@@ -12,7 +12,8 @@ const { title, link, linkLabel = 'مشاهده همه', badge = '', badgeColor =
 <div class="section-head">
   <div class="section-head-main">
     {badge && <span class={`section-badge badge-${badgeColor}`} aria-hidden="true">{badge}</span>}
-    <h2>{title}</h2>
+    <h2><span class="head-orn" aria-hidden="true">✦</span>{title}</h2>
+    <span class="head-bar" aria-hidden="true"></span>
   </div>
   {link && <a class="section-link" href={link}>{linkLabel} ←</a>}
 </div>
