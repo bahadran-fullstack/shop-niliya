@@ -90,7 +90,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     </div>
   </section>
 
-  <ProductCarousel id="caro-featured" data-sec="featured" promo={{ image: "/images/promo/featured.webp", label: "محصولات ویژه", text: "منتخب هفته نیلیا", link: "/shop" }} title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
+  <ProductCarousel id="caro-featured" data-sec="featured" title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
 
   <!-- بنرهای لایف‌استایل با مدل -->
   <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
@@ -107,9 +107,9 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     ))}
   </section>
 
-  <ProductCarousel id="caro-discount" data-sec="discount" promo={{ image: "/images/promo/sale.webp", label: "شگفت‌انگیز", text: "تخفیف‌های ویژه این هفته", link: "/shop" }} title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
+  <ProductCarousel id="caro-discount" data-sec="discount" title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
 
-  <ProductCarousel id="caro-newest" data-sec="newest" promo={{ image: "/images/promo/newest.webp", label: "تازه‌های نیلیا", text: "جدیدترین‌های دنیای زیبایی", link: "/shop" }} title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
+  <ProductCarousel id="caro-newest" data-sec="newest" title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
 
   <!-- برندها -->
   <section class="section container" data-sec="brands" style="padding-top:0" aria-label="برندهای منتخب">
