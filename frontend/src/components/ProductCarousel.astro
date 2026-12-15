@@ -1,6 +1,6 @@
 ---
 import u, { img } from '../lib/config';
-import { price as money } from '../lib/format';
+import { price as money, discountPercent, faNum } from '../lib/format';
 
 interface Props {
   id: string;
@@ -28,6 +28,7 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
           <article class="cb-card">
             <a class="cb-img-wrap" href={u(`/product/${p.slug}`)} aria-label={p.name}>
               <img src={img(p.thumb || p.image)} alt={p.name} loading="lazy" width="400" height="500" />
+              {discountPercent(p.price, p.sale_price) > 0 && <span class="cb-discount">{faNum(discountPercent(p.price, p.sale_price))}٪</span>}
             </a>
             <span class="cb-brand">{p.brand_label || ''}</span>
             <a class="cb-name" href={u(`/product/${p.slug}`)}>{p.name}</a>

@@ -160,6 +160,12 @@ final class AdminProductController
             ->string('meta_title', 'عنوان SEO', 190)
             ->string('meta_description', 'توضیح SEO', 300);
         if ($v->fails()) $v->fail();
+        if (isset($d['sale_price']) && $d['sale_price'] !== '') {
+            $sale = filter_var($d['sale_price'], FILTER_VALIDATE_INT);
+            if ($sale === false || $sale <= 0 || $sale >= (int) ($d['price'] ?? 0)) {
+                Response::error('قیمت پس از تخفیف باید بیشتر از صفر و کمتر از قیمت اصلی باشد.', 422);
+            }
+        }
 
         $slug = Security::slugify((string) $d['slug']);
         $exists = Database::one(

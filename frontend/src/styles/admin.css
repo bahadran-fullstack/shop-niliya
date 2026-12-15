@@ -151,3 +151,8 @@ table.admin-table { width: 100%; border-collapse: collapse; min-width: 640px; }
   .admin-topbar h1 { font-size: 1.05rem; }
   .donut { width: 120px; height: 120px; }
 }
+
+/* Keep both parts of the brand mark centered and in their native proportions. */
+.admin-sidebar .admin-logo { justify-content:center; direction:ltr; gap:10px; min-height:72px; }
+.admin-logo img:first-child { display:block; width:34px; height:34px; object-fit:contain; flex:0 0 34px; }
+.admin-logo img:nth-child(2) { display:block; width:auto; max-width:112px; height:15px; object-fit:contain; }

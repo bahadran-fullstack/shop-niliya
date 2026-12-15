@@ -54,8 +54,12 @@ const catalog = store.products.map((p) => ({...p, status: 'published', brand_nam
             <input class="input" name="price" type="number" min="0" required inputmode="numeric" />
           </div>
           <div class="field">
-            <label>قیمت پس از تخفیف</label>
-            <input class="input" name="sale_price" type="number" min="0" inputmode="numeric" />
+            <label for="discountPercent">درصد تخفیف</label>
+            <input class="input" id="discountPercent" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="مثلاً ۲۰" />
+          </div>
+          <div class="field">
+            <label>قیمت پس از تخفیف (تومان)</label>
+            <input class="input" name="sale_price" type="number" min="1" inputmode="numeric" />
           </div>
           <div class="field">
             <label>موجودی انبار (تعداد)</label>
@@ -202,14 +206,14 @@ const catalog = store.products.map((p) => ({...p, status: 'published', brand_nam
     document.getElementById('tableRoot').innerHTML = `
       ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 نمایش با دیتای نمایشی — پس از اتصال به سرور، محصولات واقعی دیتابیس نمایش داده می‌شوند.</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th></th><th>محصول</th><th>برند</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <thead><tr><th></th><th>محصول</th><th>برند</th><th>دسته</th><th>قیمت / تخفیف</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
         <tbody>
           ${items.map((p) => `<tr>
             <td>${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : ''}</td>
             <td><strong>${esc(p.name)}</strong><br><small style="color:var(--ink-300)" dir="ltr">${esc(p.sku)}</small>${p.is_demo ? ' <span class="badge badge-demo">نمایشی</span>' : ''}</td>
             <td>${esc(p.brand_name || '—')}</td>
             <td>${esc(p.category_name || '—')}</td>
-            <td>${money(p.price)}${p.sale_price ? '<br><del style="color:var(--ink-300);font-size:11px">' + money(p.price) + '</del>' : ''}</td>
+            <td>${p.sale_price > 0 && p.sale_price < p.price ? money(p.sale_price) + '<br><del style="color:var(--ink-300);font-size:11px">' + money(p.price) + '</del> <span class="badge badge-discount">' + fa(Math.round((1-p.sale_price/p.price)*100)) + '٪</span>' : money(p.price)}</td>
             <td><span class="badge ${p.qty === 0 ? 'badge-danger' : p.qty <= 3 ? 'badge-warn' : 'badge-ok'}">${fa(p.qty)}</span></td>
             <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
             <td style="white-space:nowrap">
@@ -340,9 +344,27 @@ const catalog = store.products.map((p) => ({...p, status: 'published', brand_nam
         last.querySelector('[name=a_val]').value = a.attribute_val || a.v || '';
       });
     }
+    syncPercentFromSale();
     document.getElementById('productModal').classList.add('open');
     form.dataset.id = id || '';
   }
+
+  const priceForm = document.getElementById('productForm');
+  const priceInput = priceForm.elements.namedItem('price');
+  const saleInput = priceForm.elements.namedItem('sale_price');
+  const percentInput = document.getElementById('discountPercent');
+  function syncPercentFromSale() {
+    const price = Number(priceInput.value), sale = Number(saleInput.value);
+    percentInput.value = price > 0 && sale > 0 && sale < price ? String(Math.round((1 - sale / price) * 100)) : '';
+  }
+  function syncSaleFromPercent() {
+    const price = Number(priceInput.value), percent = Number(percentInput.value);
+    if (!percentInput.value || percent === 0) { saleInput.value = ''; return; }
+    if (price > 0 && percent > 0 && percent < 100) saleInput.value = String(Math.max(1, Math.round(price * (100 - percent) / 100)));
+  }
+  percentInput.addEventListener('input', syncSaleFromPercent);
+  saleInput.addEventListener('input', syncPercentFromSale);
+  priceInput.addEventListener('input', () => { if (percentInput.value) syncSaleFromPercent(); });
 
   document.getElementById('addBtn').addEventListener('click', () => openEditor(null));
   document.getElementById('modalClose').addEventListener('click', () => document.getElementById('productModal').classList.remove('open'));
@@ -376,6 +398,9 @@ const catalog = store.products.map((p) => ({...p, status: 'published', brand_nam
       is_featured: form.is_featured.checked ? 1 : 0, is_bestseller: form.is_bestseller.checked ? 1 : 0,
       variants, attributes,
     };
+    if (payload.sale_price !== null && (payload.sale_price <= 0 || payload.sale_price >= payload.price)) {
+      toast('قیمت پس از تخفیف باید بیشتر از صفر و کمتر از قیمت اصلی باشد.', 'err'); return;
+    }
     const btn = document.getElementById('saveBtn');
     btn.disabled = true; btn.textContent = 'در حال ذخیره…';
     try {

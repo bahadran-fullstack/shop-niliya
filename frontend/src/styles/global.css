@@ -1119,3 +1119,15 @@ body { }
 .caro-banner .cb-pinned-image img { border-radius:13px; transform-origin:center; animation:niliya-beauty-float 4.8s ease-in-out infinite; will-change:transform; }
 @keyframes niliya-beauty-float { 0%,100% { transform:translateY(0) rotate(0deg) scale(.96); } 50% { transform:translateY(-5px) rotate(1.5deg) scale(1); } }
 @media (prefers-reduced-motion:reduce) { .caro-banner .cb-pinned-image img { animation:none; } .caro-banner .cb-track-wrap { scroll-behavior:auto; } }
+
+
+/* Lead artwork remains fixed without a card frame; products alone scroll. */
+.caro-banner .cb-pinned { background:transparent; border:0; box-shadow:none; border-radius:0; overflow:visible; padding:10px; }
+.caro-banner .cb-pinned-image { background:transparent; border-radius:0; overflow:visible; }
+.caro-banner .cb-pinned-image img { border-radius:0; animation:niliya-float-premium 5.5s ease-in-out infinite; filter:drop-shadow(0 12px 10px rgba(97,60,108,.15)); }
+@keyframes niliya-float-premium { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-7px) rotate(1deg); } }
+.caro-banner .cb-pinned-content { padding-top:4px; }
+.caro-banner .cb-track-wrap { scrollbar-width:none; -ms-overflow-style:none; }
+.caro-banner .cb-track-wrap::-webkit-scrollbar { display:none; width:0; height:0; }
+.caro-banner .cb-discount { position:absolute; z-index:1; top:8px; inset-inline-start:8px; background:#d92e78; color:#fff; border-radius:999px; padding:4px 9px; font-size:12px; font-weight:800; line-height:1.4; box-shadow:0 3px 10px #75204d38; }
+@media (prefers-reduced-motion:reduce) { .caro-banner .cb-pinned-image img { animation:none; } }

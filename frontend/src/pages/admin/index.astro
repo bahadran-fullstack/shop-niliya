@@ -17,6 +17,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function fa(n) { return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+  function renderUnavailable() {
+    // An unavailable source is not the same as a verified zero sale.
+    document.getElementById('dashRoot').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-card accent"><span class="label">فروش امروز</span><span class="value">—</span><span class="hint">تومان</span></div>
+        <div class="stat-card accent"><span class="label">فروش این ماه</span><span class="value">—</span><span class="hint">تومان</span></div>
+        <div class="stat-card"><span class="label">محصولات منتشرشده</span><span class="value">—</span><span class="hint">قلم</span></div>
+        <div class="stat-card"><span class="label">کل سفارش‌ها</span><span class="value">—</span><span class="hint">سفارش</span></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>نمای کلی فروش</h3></div><p style="color:var(--ink-500)">اطلاعات پس از اتصال به سرور نمایش داده می‌شود.</p></div>
+      <div class="panel"><div class="panel-head"><h3>دسترسی سریع</h3></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-soft" href="products">مدیریت محصولات</a>
+          <a class="btn btn-soft" href="orders">سفارش‌ها</a>
+          <a class="btn btn-soft" href="brands">برندها</a>
+        </div>
+      </div>`;
+  }
+
   async function load() {
     let d;
     if (apiBase) {
@@ -28,15 +47,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         if (!json.ok) throw new Error(json.error);
         d = json.data;
       } catch (e) {
-        document.getElementById('dashRoot').innerHTML =
-          '<div class="alert alert-danger">دریافت آمار ناموفق بود: ' + esc(e.message) + '</div>';
+        console.error('Dashboard data unavailable', e);
+        renderUnavailable();
         return;
       }
     } else {
-      document.getElementById('dashRoot').innerHTML = '<div class="alert alert-info">آمار فروش در حال حاضر در دسترس نیست.</div>';
+      renderUnavailable();
       return;
     }
 
+    if (!d || !d.sales_today || !d.sales_month || !Array.isArray(d.sales_chart) || !d.orders_by_status) { renderUnavailable(); return; }
+    d.low_stock = Array.isArray(d.low_stock) ? d.low_stock : [];
+    d.out_of_stock = Array.isArray(d.out_of_stock) ? d.out_of_stock : [];
+    d.recent_orders = Array.isArray(d.recent_orders) ? d.recent_orders : [];
+    d.activities = Array.isArray(d.activities) ? d.activities : [];
     const maxVal = Math.max(...d.sales_chart.map((c) => c.total), 1);
     const bars = d.sales_chart.map((c) =>
       `<div class="bar" style="height:${Math.max(3, (c.total / maxVal) * 150)}px"><span class="tip">${c.date} — ${money(c.total)} تومان (${fa(c.orders)} سفارش)</span></div>`
