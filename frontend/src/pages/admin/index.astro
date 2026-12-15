@@ -17,41 +17,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function fa(n) { return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-  // داده نمایشی — وقتی سرور متصل نیست پنل قابل مرور می‌ماند
-  function demoData() {
-    const chart = [];
-    for (let i = 13; i >= 0; i--) {
-      chart.push({
-        date: new Date(Date.now() - i * 86400000).toISOString().slice(0, 10),
-        total: [320, 0, 480, 250, 690, 340, 0, 520, 610, 280, 730, 450, 0, 560][13 - i] * 1000,
-        orders: [2, 0, 3, 1, 4, 2, 0, 3, 3, 1, 4, 2, 0, 3][13 - i],
-      });
-    }
-    return {
-      products_count: 18, orders_total: 6,
-      orders_by_status: { delivered: 1, shipped: 1, processing: 1, paid: 1, pending_payment: 1, cancelled: 1 },
-      sales_today: { orders: 2, amount: 769000 },
-      sales_month: { orders: 6, amount: 2055000 },
-      low_stock: [
-        { id: 15, name: 'روغن آرگان مغذی مو', slug: 'argan-hair-oil', qty: 2, low_stock_threshold: 3 },
-        { id: 14, name: 'ماسک مو ترمیم‌کننده', slug: 'repair-hair-mask', qty: 4, low_stock_threshold: 3 },
-      ],
-      out_of_stock: [{ id: 18, name: 'ست لاک ناخن گلدن رز', slug: 'golden-rose-nail-polish-set' }],
-      sales_chart: chart,
-      recent_orders: [
-        { id: 5, order_code: 'NIL-DEMO05', customer_name: 'مشتری نمایشی ۵', total: 289000, status: 'pending_payment', payment_status: 'unpaid', created_at: 'نمایشی' },
-        { id: 4, order_code: 'NIL-DEMO04', customer_name: 'مشتری نمایشی ۴', total: 480000, status: 'paid', payment_status: 'paid', created_at: 'نمایشی' },
-        { id: 3, order_code: 'NIL-DEMO03', customer_name: 'مشتری نمایشی ۳', total: 390000, status: 'processing', payment_status: 'paid', created_at: 'نمایشی' },
-        { id: 2, order_code: 'NIL-DEMO02', customer_name: 'مشتری نمایشی ۲', total: 468000, status: 'shipped', payment_status: 'paid', created_at: 'نمایشی' },
-        { id: 1, order_code: 'NIL-DEMO01', customer_name: 'مشتری نمایشی ۱', total: 448000, status: 'delivered', payment_status: 'paid', created_at: 'نمایشی' },
-      ],
-      activities: [
-        { action: 'demo.notice', details: '{}', created_at: '—', full_name: null, entity_type: 'demo', entity_id: 0 },
-      ],
-      demo: true,
-    };
-  }
-
   async function load() {
     let d;
     if (apiBase) {
@@ -68,7 +33,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         return;
       }
     } else {
-      d = demoData();
+      document.getElementById('dashRoot').innerHTML = '<div class="alert alert-info">آمار فروش در حال حاضر در دسترس نیست.</div>';
+      return;
     }
 
     const maxVal = Math.max(...d.sales_chart.map((c) => c.total), 1);
@@ -84,16 +50,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     // FIX-034: نمودار دونات وضعیت سفارش‌ها (conic-gradient)
     const donutColors = { delivered: '#22c55e', shipped: '#38bdf8', processing: '#a78bfa', paid: '#f59e0b', pending_payment: '#fbbf24', cancelled: '#ef4444', returned: '#94a3b8' };
     const entries = Object.entries(d.orders_by_status);
-    const total = entries.reduce((s, [, v]) => s + v, 0) || 1;
+    const total = entries.reduce((s, [, v]) => s + Number(v), 0);
+    const divisor = total || 1;
     let acc = 0;
     const segs = entries.map(([k, v]) => {
-      const from = (acc / total) * 100; acc += v;
-      const to = (acc / total) * 100;
+      const from = (acc / divisor) * 100; acc += v;
+      const to = (acc / divisor) * 100;
       return `${donutColors[k] || '#a78bfa'} ${from}% ${to}%`;
     });
-    const donutBg = `conic-gradient(${segs.join(', ')})`;
+    const donutBg = segs.length ? `conic-gradient(${segs.join(', ')})` : '#EDE9F3';
     const legend = entries.map(([k, v]) =>
-      `<span class="li"><span class="sw" style="background:${donutColors[k] || '#a78bfa'}"></span>${statusLabels[k] || k} — ${fa(v)} (${Math.round((v / total) * 100)}٪)</span>`
+      `<span class="li"><span class="sw" style="background:${donutColors[k] || '#a78bfa'}"></span>${statusLabels[k] || k} — ${fa(v)} (${Math.round((v / divisor) * 100)}٪)</span>`
     ).join('');
 
     document.getElementById('dashRoot').innerHTML = `

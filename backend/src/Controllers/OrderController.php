@@ -21,8 +21,9 @@ final class OrderController
     public static function track(Request $req, array $params): void
     {
         RateLimiter::throttle('order-track', $req->ip, 20, 300);
-        $mobile = (string) ($req->q('mobile') ?? '');
-        $order = OrderService::findByCode((string) $params['code'], $mobile !== '' ? $mobile : null);
+        $mobile = trim((string) ($req->q('mobile') ?? ''));
+        if (!preg_match('/^09[0-9]{9}$/', $mobile)) Response::error('شماره همراه معتبر وارد کنید.', 422);
+        $order = OrderService::findByCode((string) $params['code'], $mobile);
         Response::ok(['data' => $order]);
     }
 }

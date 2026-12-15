@@ -11,13 +11,14 @@ import { u } from '../lib/config';
   <div class="container section" style="max-width:720px">
     <Breadcrumbs items={[{ label: 'پیگیری سفارش' }]} />
     <h1>پیگیری سفارش</h1>
-    <p style="color:var(--ink-500)">کد سفارش (مانند NIL-XXXXXX) را وارد کنید. اگر بک‌اند متصل باشد، وضعیت واقعی از سرور خوانده می‌شود.</p>
+    <p style="color:var(--ink-500)">کد سفارش و شماره همراه ثبت‌شده در سفارش را وارد کنید.</p>
 
     <div class="page-card">
       <div class="field">
         <label for="trackCode">کد سفارش</label>
         <input class="input" id="trackCode" dir="ltr" placeholder="NIL-…" />
       </div>
+      <div class="field"><label for="trackMobile">شماره همراه</label><input class="input" id="trackMobile" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="09…" /></div>
       <button class="btn btn-primary" id="trackBtn" style="width:100%">جست‌وجوی سفارش</button>
       <div id="trackResult" style="margin-top:20px"></div>
     </div>
@@ -26,38 +27,40 @@ import { u } from '../lib/config';
 </BaseLayout>
 
 <script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.getElementById('trackBtn').addEventListener('click', async () => {
     const code = document.getElementById('trackCode').value.trim().toUpperCase();
     const out = document.getElementById('trackResult');
-    if (!code) { out.innerHTML = '<div class="alert alert-danger">کد سفارش را وارد کنید.</div>'; return; }
+    const mobile = document.getElementById('trackMobile').value.trim().replace(/[۰-۹٠-٩]/g, c => String('۰۱۲۳۴۵۶۷۸۹'.includes(c) ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(c) : '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+    if (!code || !/^09[0-9]{9}$/.test(mobile)) { out.innerHTML = '<div class="alert alert-danger">کد سفارش و شماره همراه معتبر را وارد کنید.</div>'; return; }
 
     out.innerHTML = '<div class="alert alert-info">در حال جست‌وجو…</div>';
 
     if (apiBase) {
       try {
-        const res = await fetch(apiBase + '/api/v1/orders/track/' + encodeURIComponent(code));
+        const res = await fetch(apiBase + '/api/v1/orders/track/' + encodeURIComponent(code) + '?mobile=' + encodeURIComponent(mobile));
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'سفارش یافت نشد.');
         const o = json.data;
         const statusLabels = { pending_payment: 'در انتظار پرداخت', paid: 'پرداخت شده', processing: 'در حال پردازش', shipped: 'ارسال شده', delivered: 'تحویل شده', cancelled: 'لغو شده', returned: 'مرجوع شده' };
         out.innerHTML = `
-          <h3>سفارش ${o.order_code}</h3>
+          <h3>سفارش ${esc(o.order_code)}</h3>
           <p>وضعیت: <span class="badge badge-info">${statusLabels[o.status] || o.status}</span>
-          ${o.tracking_code ? ' · کد رهگیری: <strong dir="ltr">' + o.tracking_code + '</strong>' : ''}</p>
+          ${o.tracking_code ? ' · کد رهگیری: <strong dir="ltr">' + esc(o.tracking_code) + '</strong>' : ''}</p>
           <div class="table-wrap"><table class="table">
             <thead><tr><th>محصول</th><th>تعداد</th><th>مبلغ</th></tr></thead>
-            <tbody>${o.items.map((it) => `<tr><td>${it.product_name}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
+            <tbody>${o.items.map((it) => `<tr><td>${esc(it.product_name)}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
           </table></div>`;
         return;
       } catch (err) {
-        out.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+        out.innerHTML = '<div class="alert alert-danger">' + esc(err.message) + '</div>';
         return;
       }
     }
 
     // حالت نمایشی — چرخه کامل سفارش‌های محلی (FIX-023)
     const list = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
-    const o = list.find((x) => x.order_code.toUpperCase() === code);
+    const o = list.find((x) => x.order_code.toUpperCase() === code && x.customer_mobile === mobile);
     if (o) {
       const flow = ['pending_payment', 'paid', 'processing', 'shipped', 'delivered'];
       const labels = { pending_payment: 'در انتظار پرداخت', paid: 'پرداخت شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال شده', delivered: 'تحویل شده', cancelled: 'لغو شده' };
@@ -68,8 +71,8 @@ import { u } from '../lib/config';
       const idxMap = { pending_payment: 0, paid: 1, processing: 2, shipped: 3, delivered: 4, cancelled: 2 };
       out.innerHTML = `
         <div class="page-card" style="margin-top:16px">
-          <h3 style="margin-top:0">سفارش <span dir="ltr">${o.order_code}</span> ${o.demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}</h3>
-          <p style="font-size:13px;color:var(--ink-500)">ثبت: ${new Date(o.placed_at).toLocaleDateString('fa-IR')} · کد رهگیری: <strong dir="ltr">${o.tracking_code || '—'}</strong></p>
+          <h3 style="margin-top:0">سفارش <span dir="ltr">${esc(o.order_code)}</span> ${o.demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}</h3>
+          <p style="font-size:13px;color:var(--ink-500)">ثبت: ${new Date(o.placed_at).toLocaleDateString('fa-IR')} · کد رهگیری: <strong dir="ltr">${esc(o.tracking_code || '—')}</strong></p>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">
             ${steps.map((st, i) => {
               const done = o.status === 'cancelled' ? (i < idxMap[o.status]) : i <= cur;
@@ -79,7 +82,7 @@ import { u } from '../lib/config';
           </div>
           <div class="table-wrap"><table class="table">
             <thead><tr><th>محصول</th><th>تعداد</th><th>مبلغ (تومان)</th></tr></thead>
-            <tbody>${o.items.map((it) => `<tr><td>${it.product_name}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
+            <tbody>${o.items.map((it) => `<tr><td>${esc(it.product_name)}</td><td>${it.qty}</td><td>${Number(it.line_total).toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
           </table></div>
           <p style="font-size:13px;color:var(--ink-500)">جمع کالاها: ${Number(o.subtotal).toLocaleString('en-US')} · تخفیف: ${Number(o.discount || 0).toLocaleString('en-US')} · ارسال: ${Number(o.shipping_cost || 0).toLocaleString('en-US')} · <strong>نهایی: ${Number(o.total).toLocaleString('en-US')} تومان</strong></p>
           <p style="font-size:12px;color:var(--ink-300)">در حالت نمایشی تغییر وضعیت‌ها از پنل مدیریت اعمال می‌شود؛ روی هاست واقعی وضعیت از سرور خوانده می‌شود.</p>
