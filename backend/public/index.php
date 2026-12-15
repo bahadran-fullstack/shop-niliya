@@ -9,6 +9,21 @@ declare(strict_types=1);
 use ShopNiliya\Core\Request;
 use ShopNiliya\Core\Response;
 use ShopNiliya\Core\Router;
+use ShopNiliya\Controllers\AIController;
+use ShopNiliya\Controllers\AdminAuthController;
+use ShopNiliya\Controllers\AdminContentController;
+use ShopNiliya\Controllers\AdminMediaController;
+use ShopNiliya\Controllers\AdminOrderController;
+use ShopNiliya\Controllers\AdminProductController;
+use ShopNiliya\Controllers\AdminStatsController;
+use ShopNiliya\Controllers\AdminTaxonomyController;
+use ShopNiliya\Controllers\CatalogController;
+use ShopNiliya\Controllers\ContentController;
+use ShopNiliya\Controllers\HealthController;
+use ShopNiliya\Controllers\IntegrationController;
+use ShopNiliya\Controllers\OrderController;
+use ShopNiliya\Controllers\PaymentController;
+use ShopNiliya\Controllers\TorobController;
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -20,6 +35,7 @@ try {
 }
 
 $req    = new Request();
+Response::setRequest($req);
 $router = new Router();
 
 // ---------- عمومی ----------
@@ -51,6 +67,7 @@ $router->post('/api/v1/admin/integrations/{slug}/test', [IntegrationController::
 
 // ---------- احراز هویت پنل ----------
 $router->post('/api/v1/admin/auth/login',                 [AdminAuthController::class, 'login']);
+$router->post('/api/v1/admin/auth/change-password',       [AdminAuthController::class, 'changePassword']);
 $router->post('/api/v1/admin/auth/logout',                [AdminAuthController::class, 'logout']);
 $router->get('/api/v1/admin/auth/me',                     [AdminAuthController::class, 'me']);
 $router->post('/api/v1/admin/auth/verify-recovery',       [AdminAuthController::class, 'verifyRecovery']);
@@ -124,13 +141,13 @@ $router->post('/api/v1/admin/media/reorder',          [AdminMediaController::cla
 $router->get('/api/v1/admin/ai/status',               [AIController::class, 'status']);
 $router->post('/api/v1/admin/ai/{action}',            [AIController::class, 'run']);
 
+$router->get('/api/v1/admin/content-bundle',         [AdminContentController::class, 'contentBundle']);
+$router->put('/api/v1/admin/content-bundle',          [AdminContentController::class, 'saveContentBundle']);
+$router->post('/api/v1/admin/content-bundle',         [AdminContentController::class, 'saveContentBundle']);
+
 try {
     $router->dispatch($req);
 } catch (\Throwable $e) {
     error_log('[api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     Response::error('خطای غیرمنتظره در سرور رخ داد.', 500);
 }
-
-$router->get('/api/v1/admin/content-bundle',         [AdminContentController::class, 'contentBundle']);
-$router->put('/api/v1/admin/content-bundle',          [AdminContentController::class, 'saveContentBundle']);
-$router->post('/api/v1/admin/content-bundle',         [AdminContentController::class, 'saveContentBundle']);

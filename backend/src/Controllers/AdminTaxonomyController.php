@@ -89,7 +89,7 @@ final class AdminTaxonomyController
     {
         AuthService::authenticate($req);
         $rows = Database::all(
-            "SELECT b.id, b.slug, b.name, b.description, b.is_active, b.sort_order,
+            "SELECT b.id, b.slug, b.name, b.logo, b.is_featured, b.description, b.is_active, b.sort_order,
                     (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.deleted_at IS NULL) AS products_count
              FROM brands b ORDER BY b.sort_order ASC, b.id ASC"
         );
@@ -116,18 +116,20 @@ final class AdminTaxonomyController
 
         if ($id === null) {
             $id = Database::insert(
-                "INSERT INTO brands (slug, name, description, is_active, sort_order) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO brands (slug, name, description, is_active, sort_order, logo, is_featured) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [$slug, Security::sanitizeText((string) $d['name']),
                  Security::sanitizeText((string) ($d['description'] ?? '')) ?: null,
-                 !empty($d['is_active']) ? 1 : 0, (int) ($d['sort_order'] ?? 0)]
+                 !empty($d['is_active']) ? 1 : 0, (int) ($d['sort_order'] ?? 0),
+                 Security::sanitizeText((string) ($d['logo'] ?? '')) ?: null, !empty($d['is_featured']) ? 1 : 0]
             );
             ActivityLogger::log((int) $admin['id'], 'brand.created', 'brand', $id);
         } else {
             Database::run(
-                "UPDATE brands SET slug=?, name=?, description=?, is_active=?, sort_order=? WHERE id = ?",
+                "UPDATE brands SET slug=?, name=?, description=?, is_active=?, sort_order=?, logo=?, is_featured=? WHERE id = ?",
                 [$slug, Security::sanitizeText((string) $d['name']),
                  Security::sanitizeText((string) ($d['description'] ?? '')) ?: null,
-                 !empty($d['is_active']) ? 1 : 0, (int) ($d['sort_order'] ?? 0), $id]
+                 !empty($d['is_active']) ? 1 : 0, (int) ($d['sort_order'] ?? 0),
+                 Security::sanitizeText((string) ($d['logo'] ?? '')) ?: null, !empty($d['is_featured']) ? 1 : 0, $id]
             );
             ActivityLogger::log((int) $admin['id'], 'brand.updated', 'brand', $id);
         }

@@ -4,31 +4,59 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import store from '../data/demo/store.json';
-
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: store.faqs.map((f) => ({
-    '@type': 'Question', name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
+const labels = ['ارسال و تحویل','ارسال و تحویل','ارسال و تحویل','پیگیری سفارش','اصالت و مرجوعی','اصالت و مرجوعی','پشتیبانی','پرداخت و تخفیف'];
+const faqs = store.faqs.map((f, i) => ({ question: f.q, answer: f.a, category: labels[i] || 'سایر پرسش‌ها' }));
+faqs.push(
+  { category: 'ثبت سفارش', question: 'چطور سفارش خود را ثبت کنم؟', answer: 'محصولات را به سبد خرید اضافه کنید، اطلاعات گیرنده را وارد کنید و مراحل ثبت سفارش را دنبال کنید.' },
+  { category: 'ثبت سفارش', question: 'از کجا مشخصات کالا را ببینم؟', answer: 'در صفحه هر محصول توضیحات و مشخصات ثبت‌شده را بررسی کنید. برای راهنمایی بیشتر با پشتیبانی تماس بگیرید.' },
+  { category: 'پرداخت و تخفیف', question: 'از چه راهی می‌توانم هزینه سفارش را پرداخت کنم؟', answer: 'روش‌های پرداخت قابل استفاده در مرحله نهایی ثبت سفارش نمایش داده می‌شوند.' },
+  { category: 'پرداخت و تخفیف', question: 'اگر پرداخت ناموفق بود چه کنم؟', answer: 'ابتدا وضعیت سفارش و حساب بانکی خود را بررسی کنید؛ اگر وضعیت مشخص نبود، کد سفارش را به پشتیبانی اعلام کنید.' },
+  { category: 'پیگیری سفارش', question: 'آیا می‌توانم سفارش خود را لغو یا اصلاح کنم؟', answer: 'هرچه زودتر با پشتیبانی تماس بگیرید. امکان تغییر یا لغو به مرحله پردازش سفارش بستگی دارد.' },
+  { category: 'اصالت و مرجوعی', question: 'اگر کالای دریافتی با سفارش متفاوت بود چه کنم؟', answer: 'در اولین فرصت با پشتیبانی تماس بگیرید و کد سفارش و جزئیات مشکل را اعلام کنید.' },
+  { category: 'حساب کاربری', question: 'چگونه وارد حساب کاربری شوم یا رمز خود را بازیابی کنم؟', answer: 'در صورت فعال بودن حساب کاربری، از گزینه ورود و بازیابی رمز استفاده کنید. در غیر این صورت با پشتیبانی تماس بگیرید.' },
+  { category: 'پشتیبانی', question: 'چگونه با پشتیبانی تماس بگیرم؟', answer: 'از صفحه تماس با ما یا واتساپ فروشگاه برای پرسیدن سؤال و پیگیری درخواست خود استفاده کنید.' }
+);
+const groups = [...new Set(faqs.map((f) => f.category))];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) };
+const apiBase = import.meta.env.PUBLIC_API_BASE || '';
 ---
-
-<BaseLayout title="سؤالات متداول" description="پاسخ پرسش‌های رایج درباره خرید، ارسال و مرجوعی در شاپ نیلیا" canonical="/faq" jsonLd={[faqSchema]}>
+<BaseLayout title="سؤالات متداول" description="پاسخ پرسش‌های رایج درباره خرید، ارسال و مرجوعی در شاپ نیلا" canonical="/faq" jsonLd={apiBase ? [] : [faqSchema]}>
   <Header active="/faq" />
   <div class="container section" style="max-width:840px">
     <Breadcrumbs items={[{ label: 'سؤالات متداول' }]} />
     <h1>سؤالات متداول</h1>
-    <p style="color:var(--ink-500)">اگر پاسخ سؤالتان اینجا نبود، از طریق واتساپ ۰۹۰۵۰۸۷۰۳۶۷ بپرسید.</p>
-    <div>
-      {store.faqs.map((f) => (
-        <details class="faq-item">
-          <summary>{f.q}</summary>
-          <p>{f.a}</p>
-        </details>
-      ))}
+    <p style="color:var(--ink-500)">پاسخ پرسش‌هایتان را اینجا پیدا کنید یا با پشتیبانی تماس بگیرید.</p>
+    <div id="faqGroups">
+      {groups.map((group) => <section class="faq-group"><h2>{group}</h2>{faqs.filter((f) => f.category === group).map((f) => <details class="faq-item"><summary>{f.question}</summary><p>{f.answer}</p></details>)}</section>)}
     </div>
   </div>
   <Footer />
 </BaseLayout>
+<script define:vars={{ apiBase }}>
+  if (apiBase) {
+    const root = document.getElementById('faqGroups');
+    root.textContent = 'در حال دریافت پرسش‌ها…';
+    fetch(apiBase + '/api/v1/faqs').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((j) => {
+      if (!j.ok || !Array.isArray(j.data)) throw new Error();
+      root.replaceChildren();
+      const sections = new Map();
+      j.data.forEach((item) => {
+        const category = String(item.category || 'سایر پرسش‌ها');
+        if (!sections.has(category)) {
+          const section = document.createElement('section'); section.className = 'faq-group';
+          const heading = document.createElement('h2'); heading.textContent = category;
+          section.append(heading); root.append(section); sections.set(category, section);
+        }
+        const details = document.createElement('details'); details.className = 'faq-item';
+        const question = document.createElement('summary'); question.textContent = item.question;
+        const answer = document.createElement('p'); answer.textContent = item.answer;
+        details.append(question, answer); sections.get(category).append(details);
+      });
+      if (!j.data.length) root.textContent = 'در حال حاضر پرسشی ثبت نشده است.';
+    }).catch(() => { root.textContent = 'دریافت پرسش‌ها ممکن نشد. لطفاً با پشتیبانی تماس بگیرید.'; });
+  }
+</script>
+<style>
+  .faq-group { margin-block: 32px; }
+  .faq-group h2 { color: #51385a; font-size: 1.15rem; margin-bottom: 14px; }
+</style>

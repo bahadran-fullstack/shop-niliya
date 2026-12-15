@@ -25,11 +25,6 @@ final class AdminAuthController
         $identifier = mb_strtolower(trim((string) $req->input('identifier', $req->input('username', ''))));
         $password   = (string) $req->input('password', '');
 
-        // [موقت - حالت توسعه/نمایشی] ورود بدون رمز با ADMIN_AUTH_BYPASS=1 و خارج از production
-        if (\ShopNiliya\Core\Config::get('ADMIN_AUTH_BYPASS', '0') === '1' && !\ShopNiliya\Core\Config::isProduction()) {
-            Response::ok(['data' => AuthService::loginDevBypass($identifier, $req)]);
-        }
-
         $v = Validator::make(['identifier' => $identifier, 'password' => $password])
             ->required('identifier', 'نام کاربری یا ایمیل')
             ->required('password', 'رمز عبور');
@@ -91,7 +86,27 @@ final class AdminAuthController
             'email' => $admin['email'],
             'full_name' => $admin['full_name'],
             'role' => $admin['role'],
+            'must_change_password' => (bool) $admin['must_change_password'],
         ]]);
+    }
+
+    public static function changePassword(Request $req, array $params): void
+    {
+        $admin = AuthService::authenticate($req);
+        RateLimiter::throttle('admin-change-password', (string) $admin['id'], 5, self::LOCK_WINDOW_SEC);
+        $old = (string) $req->input('current_password', '');
+        $new = (string) $req->input('new_password', '');
+        $v = Validator::make(['current_password' => $old, 'new_password' => $new])
+            ->required('current_password', 'رمز فعلی')
+            ->required('new_password', 'رمز جدید')->passwordStrength('new_password', 'رمز جدید');
+        if ($v->fails()) $v->fail();
+        $row = \ShopNiliya\Core\Database::one("SELECT password_hash FROM admins WHERE id = ?", [(int) $admin['id']]);
+        if (!$row || !password_verify($old, $row['password_hash'])) Response::error('رمز فعلی نادرست است.', 401);
+        if (password_verify($new, $row['password_hash'])) Response::error('رمز جدید باید متفاوت باشد.', 422);
+        \ShopNiliya\Core\Database::run("UPDATE admins SET password_hash = ?, must_change_password = 0 WHERE id = ?", [password_hash($new, PASSWORD_DEFAULT), (int) $admin['id']]);
+        AuthService::revokeAllForAdmin((int) $admin['id']);
+        \ShopNiliya\Services\ActivityLogger::log((int) $admin['id'], 'auth.password_changed');
+        Response::ok(['message' => 'رمز تغییر کرد. دوباره وارد شوید.']);
     }
 
     /**

@@ -61,7 +61,7 @@ if ($admin === null) {
         $password ??= 'Niliya-' . bin2hex(random_bytes(4));
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $id = Database::insert(
-            "INSERT INTO admins (username, email, full_name, password_hash, role, is_active) VALUES (?, ?, ?, ?, 'super_admin', 1)",
+            "INSERT INTO admins (username, email, full_name, password_hash, role, is_active, must_change_password) VALUES (?, ?, ?, ?, 'super_admin', 1, 1)",
             [$username, $email, $name, $hash]
         );
         $admin = Database::one("SELECT * FROM admins WHERE id = ?", [$id]);

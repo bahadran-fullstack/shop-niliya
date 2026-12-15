@@ -1,5 +1,7 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import store from '../../data/demo/store.json';
+const publishedPosts = store.blog.map((p, i) => ({ id: i + 1, slug: p.slug, title: p.title, status: 'published', excerpt: p.excerpt, cover_image: p.cover, content: p.html }));
 ---
 
 <AdminLayout title="مدیریت وبلاگ" active="/admin/blog">
@@ -28,7 +30,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div></div>
 </AdminLayout>
 
-<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), publishedPosts }}>
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
   function toast(m, k) {
@@ -36,11 +38,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
     document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
   }
-  const demoPosts = [
-    { id: 1, slug: 'choosing-lipstick-shade', title: 'چطور رنگ رژ لب مناسب خود را انتخاب کنیم؟', status: 'published', excerpt: 'راهنمای انتخاب رنگ رژ لب', cover_image: '/images/products/p01.webp' },
-    { id: 2, slug: 'daily-skincare-routine', title: 'روتین ساده و مؤثر مراقبت پوست در ۵ قدم', status: 'published', excerpt: 'روتین پایه مراقبت پوست', cover_image: '/images/products/p11.webp' },
-    { id: 3, slug: 'shop-niliya-launch', title: 'شاپ نیلیا راه‌اندازی شد؛ داستان ما', status: 'published', excerpt: 'معرفی فروشگاه', cover_image: '/images/products/p10.webp' },
-  ];
+  const demoPosts = publishedPosts;
+  const field = (form, name) => form.elements.namedItem(name);
+  async function showPost(p) {
+    try {
+      let post = p;
+      if (apiBase) {
+        const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + p.id, { headers: headers() })).json();
+        if (!j.ok) throw new Error(j.error || 'دریافت مقاله ناموفق بود');
+        post = j.data;
+      } else post = demoPosts.find((item) => item.id === p.id) || p;
+      const overlay = document.createElement('div'); overlay.className = 'modal-overlay open';
+      const modal = document.createElement('div'); modal.className = 'modal modal-lg';
+      const title = document.createElement('h3'); title.textContent = post.title;
+      const status = document.createElement('p'); status.textContent = post.status === 'published' ? 'منتشرشده' : 'پیش‌نویس';
+      const content = document.createElement('div'); content.style.whiteSpace = 'pre-wrap';
+      content.textContent = new DOMParser().parseFromString(post.content || '', 'text/html').body.textContent || post.excerpt || '';
+      const close = document.createElement('button'); close.className = 'btn btn-outline'; close.textContent = 'بستن'; close.onclick = () => overlay.remove();
+      modal.append(title, status, content, close); overlay.append(modal); document.body.append(overlay);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
 
   async function load() {
     let items;
@@ -56,29 +74,33 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <td><strong>${esc(p.title)}</strong></td><td dir="ltr">${esc(p.slug)}</td>
           <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
           <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-outline" data-view='${encodeURIComponent(JSON.stringify(p))}'>مشاهده</button>
             <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(p))}'>ویرایش</button>
             <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${p.id}">حذف</button>
           </td>
         </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ink-300)">مقاله‌ای نیست.</td></tr>'}</tbody>
       </table></div>`;
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => showPost(JSON.parse(decodeURIComponent(b.dataset.view)))));
     document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(JSON.parse(decodeURIComponent(b.dataset.edit)))));
     document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+      if (!apiBase) { toast('برای حذف مقاله اتصال به سرور لازم است.', 'err'); return; }
       if (!confirm('حذف مقاله؟')) return;
       if (apiBase) {
         try { const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) })).json(); if (!j.ok) throw new Error(j.error); } catch (e) { toast(e.message, 'err'); return; }
       }
-      toast('حذف شد (نمایشی)'); load();
+      toast('مقاله حذف شد'); load();
     }));
   }
 
   async function openEditor(p) {
+    if (!apiBase) { toast('برای ویرایش مقاله اتصال به سرور لازم است.', 'err'); return; }
     const f = document.getElementById('editForm');
     document.getElementById('mTitle').textContent = p ? 'ویرایش مقاله' : 'مقاله جدید';
     f.reset(); delete f.dataset.id;
-    f.title.value = p?.title || ''; f.slug.value = p?.slug || ''; f.excerpt.value = p?.excerpt || '';
-    f.cover_image.value = p?.cover_image || ''; f.status.value = p?.status || 'published';
+    field(f, 'title').value = p?.title || ''; field(f, 'slug').value = p?.slug || ''; field(f, 'excerpt').value = p?.excerpt || '';
+    field(f, 'cover_image').value = p?.cover_image || ''; field(f, 'status').value = p?.status || 'published';
     if (p && apiBase) {
-      try { const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + p.id, { headers: headers() })).json(); if (j.ok) f.content.value = (j.data.content || '').replace(/<[^>]+>/g, ''); } catch {}
+      try { const j = await (await fetch(apiBase + '/api/v1/admin/blog/' + p.id, { headers: headers() })).json(); if (j.ok) field(f, 'content').value = j.data.content || ''; } catch {}
     }
     if (p) f.dataset.id = p.id;
     document.getElementById('editModal').classList.add('open');
@@ -90,8 +112,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     e.preventDefault();
     const f = e.target; const id = f.dataset.id;
     const payload = {
-      title: f.title.value.trim(), slug: f.slug.value.trim(), excerpt: f.excerpt.value.trim(),
-      content: f.content.value, cover_image: f.cover_image.value.trim(), status: f.status.value,
+      title: field(f, 'title').value.trim(), slug: field(f, 'slug').value.trim(), excerpt: field(f, 'excerpt').value.trim(),
+      content: field(f, 'content').value, cover_image: field(f, 'cover_image').value.trim(), status: field(f, 'status').value,
     };
     try {
       if (apiBase) {

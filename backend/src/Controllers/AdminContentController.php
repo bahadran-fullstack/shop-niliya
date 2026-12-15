@@ -121,7 +121,7 @@ final class AdminContentController
     public static function faqs(Request $req, array $params): void
     {
         AuthService::authenticate($req);
-        $rows = Database::all("SELECT id, question, answer, sort_order, is_active FROM faqs ORDER BY sort_order ASC");
+        $rows = Database::all("SELECT id, question, answer, category, sort_order, is_active FROM faqs ORDER BY sort_order ASC");
         array_walk($rows, function (&$r) { $r['id'] = (int) $r['id']; $r['is_active'] = (bool) $r['is_active']; });
         Response::ok(['data' => $rows]);
     }
@@ -138,15 +138,17 @@ final class AdminContentController
 
         if ($id === null) {
             $id = Database::insert(
-                "INSERT INTO faqs (question, answer, sort_order, is_active) VALUES (?, ?, ?, ?)",
+                "INSERT INTO faqs (question, answer, sort_order, is_active, category) VALUES (?, ?, ?, ?, ?)",
                 [Security::sanitizeText((string) $d['question']), Security::sanitizeText((string) $d['answer']),
-                 (int) ($d['sort_order'] ?? 0), !empty($d['is_active']) ? 1 : 0]
+                 (int) ($d['sort_order'] ?? 0), !empty($d['is_active']) ? 1 : 0,
+                 mb_substr(Security::sanitizeText((string) ($d['category'] ?? 'سایر پرسش‌ها')), 0, 100)]
             );
         } else {
             Database::run(
-                "UPDATE faqs SET question=?, answer=?, sort_order=?, is_active=? WHERE id = ?",
+                "UPDATE faqs SET question=?, answer=?, sort_order=?, is_active=?, category=? WHERE id = ?",
                 [Security::sanitizeText((string) $d['question']), Security::sanitizeText((string) $d['answer']),
-                 (int) ($d['sort_order'] ?? 0), !empty($d['is_active']) ? 1 : 0, $id]
+                 (int) ($d['sort_order'] ?? 0), !empty($d['is_active']) ? 1 : 0,
+                 mb_substr(Security::sanitizeText((string) ($d['category'] ?? 'سایر پرسش‌ها')), 0, 100), $id]
             );
         }
         Response::ok(['data' => ['id' => $id], 'message' => 'سؤال ذخیره شد.']);
@@ -341,7 +343,7 @@ final class AdminContentController
         foreach ($data as $key => $value) {
             if (!in_array($key, $allowed, true)) continue;
             if (trim((string) $value) !== '') {
-                \ShopNiliya\Services\SettingRepository::set((string) $key, trim((string) $value));
+                \ShopNiliya\Services\SettingRepository::set((string) $key, \ShopNiliya\Services\SecretStore::encrypt(trim((string) $value)));
             }
         }
         ActivityLogger::log((int) $admin['id'], 'secrets.updated');
@@ -353,6 +355,7 @@ final class AdminContentController
      */
     public static function contentBundle(Request $req, array $params): void
     {
+        AuthService::authenticate($req);
         $out = [];
         foreach (['content_hero', 'content_sections', 'content_socials', 'shipping_config'] as $key) {
             $row = \ShopNiliya\Core\Database::one("SELECT svalue FROM settings WHERE skey = ? LIMIT 1", [$key]);
@@ -366,7 +369,8 @@ final class AdminContentController
      */
     public static function saveContentBundle(Request $req, array $params): void
     {
-        $body = (array) $req->json();
+        AuthService::authenticate($req);
+        $body = $req->json;
         $allowed = ['content_hero', 'content_sections', 'content_socials', 'shipping_config'];
         $saved = 0;
         foreach ($allowed as $key) {

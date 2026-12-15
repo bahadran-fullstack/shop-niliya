@@ -31,7 +31,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         });
         const j = await res.json();
         if (!j.ok) throw new Error(j.error);
-        msg.innerHTML = '<div class="alert alert-ok">رمز مدیر به‌روزرسانی شد ✓</div>';
+        sessionStorage.removeItem('niliya_admin_token'); sessionStorage.removeItem('niliya_admin_user');
+        msg.textContent = 'رمز تغییر کرد؛ دوباره وارد شوید.';
+        setTimeout(() => { location.href = (document.documentElement.getAttribute('data-base') || '') + '/admin/login'; }, 1200);
       } catch (err) { msg.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>'; }
     } else {
       // نمایشی: رمز هرگز ذخیره/نمایش داده نمی‌شود؛ فقط پرچم تغییر ثبت می‌شود

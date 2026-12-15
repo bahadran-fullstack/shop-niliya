@@ -17,6 +17,7 @@ final class IntegrationController
 {
     public static function status(Request $req, array $params): void
     {
+        \ShopNiliya\Services\AuthService::authenticate($req);
         $adapters = [new TorobAdapter(), new EmallsAdapter()];
         $out = [];
         foreach ($adapters as $a) {
@@ -24,7 +25,7 @@ final class IntegrationController
             $st['feed_url'] = '/api/v1/feeds/' . $a->slug() . '.xml';
             $out[] = $st;
         }
-        Response::ok($out);
+        Response::ok(['data' => $out]);
     }
 
     /** فید ایمالز (عمومی) */
@@ -37,6 +38,7 @@ final class IntegrationController
 
     public static function test(Request $req, array $params): void
     {
+        \ShopNiliya\Services\AuthService::authenticate($req);
         $slug = (string) ($params['slug'] ?? '');
         $a = match ($slug) {
             'torob' => new TorobAdapter(),
@@ -44,6 +46,6 @@ final class IntegrationController
             default => null,
         };
         if ($a === null) Response::error('سرویس ناشناخته است.', 404);
-        Response::ok($a->testConnection());
+        Response::ok(['data' => $a->testConnection()]);
     }
 }

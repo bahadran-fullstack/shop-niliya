@@ -14,7 +14,7 @@ const kind = 'category';
     <button class="modal-close" id="modalClose">✕</button>
     <h3 id="mTitle">برند جدید</h3>
     <form id="editForm">
-      <div class="field"><label>نام دسته *</label><input class="input" name="name" required /></div>
+      <div class="field"><label>نام برند *</label><input class="input" name="name" required /></div>
       <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
       <div class="field"><label>توضیح</label><textarea class="input" name="description" rows="2"></textarea></div>
       <div class="field"><label>لوگو (مسیر تصویر)</label><input class="input" name="logo" dir="ltr" placeholder="images/brands/x.webp" /></div>
@@ -31,6 +31,7 @@ const kind = 'category';
 
 <script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const field = (form, name) => form.elements.namedItem(name);
   function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
   function toast(m, k) {
     const t = document.createElement('div'); t.textContent = m;
@@ -76,8 +77,9 @@ const kind = 'category';
       const c = JSON.parse(decodeURIComponent(b.dataset.edit));
       const f = document.getElementById('editForm');
       document.getElementById('mTitle').textContent = 'ویرایش برند';
-      f.name.value = c.name; f.slug.value = c.slug; f.description.value = c.description || '';
-      f.sort_order.value = c.sort_order || 0; f.is_active.checked = !!Number(c.is_active);
+      field(f, 'name').value = c.name; field(f, 'slug').value = c.slug; field(f, 'description').value = c.description || '';
+      field(f, 'sort_order').value = c.sort_order || 0; field(f, 'is_active').checked = !!Number(c.is_active);
+      field(f, 'logo').value = c.logo || ''; field(f, 'is_featured').checked = !!Number(c.is_featured);
       f.dataset.id = c.id;
       document.getElementById('editModal').classList.add('open');
     }));
@@ -97,7 +99,7 @@ const kind = 'category';
     const f = document.getElementById('editForm');
     document.getElementById('mTitle').textContent = 'برند جدید';
     f.reset(); delete f.dataset.id;
-    f.is_active.checked = true;
+    field(f, 'is_active').checked = true;
     document.getElementById('editModal').classList.add('open');
   });
   document.getElementById('modalClose').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
@@ -106,7 +108,7 @@ const kind = 'category';
     e.preventDefault();
     const f = e.target;
     const id = f.dataset.id;
-    const payload = { name: f.name.value.trim(), slug: f.slug.value.trim(), description: f.description.value.trim(), sort_order: Number(f.sort_order.value) || 0, is_active: f.is_active.checked ? 1 : 0 };
+    const payload = { name: field(f, 'name').value.trim(), slug: field(f, 'slug').value.trim(), description: field(f, 'description').value.trim(), sort_order: Number(field(f, 'sort_order').value) || 0, logo: field(f, 'logo').value.trim(), is_featured: field(f, 'is_featured').checked ? 1 : 0, is_active: field(f, 'is_active').checked ? 1 : 0 };
     try {
       if (apiBase) {
         const res = await fetch(apiBase + '/api/v1/admin/brands' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });

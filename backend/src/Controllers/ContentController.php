@@ -29,7 +29,7 @@ final class ContentController
 
     public static function faqs(Request $req, array $params): void
     {
-        $rows = Database::all("SELECT question, answer FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC");
+        $rows = Database::all("SELECT question, answer, category FROM faqs WHERE is_active = 1 ORDER BY sort_order ASC");
         Response::ok(['data' => $rows]);
     }
 

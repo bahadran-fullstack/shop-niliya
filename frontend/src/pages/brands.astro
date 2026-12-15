@@ -8,7 +8,7 @@ import store from '../data/demo/store.json';
 
 // FIX-042: برندها فقط از داده پنل — فعال‌ها بر اساس ترتیب مدیریت‌شده
 const brands = [...store.brands]
-  .filter((b) => b.is_active !== false)
+  .filter((b) => b.is_active !== false && store.products.some((p) => p.brand === b.slug))
   .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
 const count = (slug: string) => store.products.filter((p) => p.brand_slug === slug || p.brand === slug).length;
 ---
@@ -18,13 +18,13 @@ const count = (slug: string) => store.products.filter((p) => p.brand_slug === sl
   <div class="container section">
     <Breadcrumbs items={[{ label: 'برندها' }]} />
     <h1>برندهای شاپ نیلیا</h1>
-    <p style="color:var(--ink-500)">تمام برندهای فعال فروشگاه — نام، لوگو و ترتیب نمایش از پنل مدیریت کنترل می‌شود.</p>
+    <p style="color:var(--ink-500)">برندهای دارای محصول در فروشگاه</p>
     <div class="brand-cards">
       {brands.map((b) => (
         <a class="brand-card" href={u(`/shop?brand=${b.slug}`)} aria-label={b.name}>
           <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="120" height="40" />
           <span class="bc-name">{b.name}</span>
-          {b.is_featured === true && <span class="badge badge-new">پرفروش</span>}
+          {b.is_featured === true && <span class="badge badge-new">منتخب</span>}
         </a>
       ))}
     </div>

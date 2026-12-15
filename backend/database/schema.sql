@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS admins (
   password_hash VARCHAR(255) NOT NULL,
   role          ENUM('super_admin','admin') NOT NULL DEFAULT 'admin',
   is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  must_change_password TINYINT(1) NOT NULL DEFAULT 1,
   last_login_at DATETIME NULL,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 CREATE TABLE IF NOT EXISTS recovery_codes (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   admin_id   INT UNSIGNED NOT NULL,
-  code_hash  CHAR(64) NOT NULL,               -- hash('sha256', 7-digit code)
+  code_hash  VARCHAR(255) NOT NULL,           -- password_hash; migrate old codes
   used_at    DATETIME NULL,
   expires_at DATETIME NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -123,6 +124,7 @@ CREATE TABLE IF NOT EXISTS brands (
   slug        VARCHAR(120) NOT NULL,
   name        VARCHAR(120) NOT NULL,
   logo        VARCHAR(255) NULL,
+  is_featured TINYINT(1) NOT NULL DEFAULT 0,
   description TEXT NULL,
   is_active   TINYINT(1) NOT NULL DEFAULT 1,
   sort_order  INT NOT NULL DEFAULT 0,
@@ -461,6 +463,7 @@ CREATE TABLE IF NOT EXISTS faqs (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   question   VARCHAR(300) NOT NULL,
   answer     TEXT NOT NULL,
+  category   VARCHAR(100) NOT NULL DEFAULT 'سایر پرسش‌ها',
   sort_order INT NOT NULL DEFAULT 0,
   is_active  TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (id)

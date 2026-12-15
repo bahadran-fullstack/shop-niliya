@@ -93,7 +93,7 @@ final class Validator
     public function fails(): bool  { return $this->errors !== []; }
     public function errors(): array { return $this->errors; }
 
-    public function fail(string $status = 422): never
+    public function fail(int $status = 422): never
     {
         Response::json(['ok' => false, 'error' => 'اطلاعات ارسالی معتبر نیست.', 'fields' => $this->errors], $status);
     }

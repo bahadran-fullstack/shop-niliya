@@ -29,12 +29,10 @@ import { u } from '../../lib/config';
 
   function money(v) { return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 
-  if (status === 'success') {
-    document.getElementById('payIcon').textContent = demo ? '🎨' : '✅';
-    document.getElementById('payTitle').textContent = demo ? 'سفارش نمایشی ثبت شد' : 'پرداخت با موفقیت انجام شد';
-    document.getElementById('payDetail').innerHTML = demo
-      ? 'این سفارش در حالت نمایشی (GitHub Pages) ثبت شد و به سرور متصل نیست.<br>پس از انتقال به هاست واقعی، همین فرآیند سفارش واقعی + پرداخت آنلاین می‌شود.<br>کد سفارش نمایشی: <strong dir="ltr">' + order + '</strong>'
-      : 'کد سفارش: <strong dir="ltr">' + order + '</strong>' + (params.get('ref') ? ' · شناسه مرجع: <strong dir="ltr">' + params.get('ref') + '</strong>' : '');
+  if (demo && status === 'success') {
+    document.getElementById('payIcon').textContent = '🎨';
+    document.getElementById('payTitle').textContent = 'سفارش نمایشی ثبت شد';
+    document.getElementById('payDetail').textContent = 'این سفارش به سرور ارسال نشده است. کد سفارش نمایشی: ' + order;
     if (demo) {
       const cartEl = document.getElementById('cartBtn');
       localStorage.removeItem('niliya_cart_v2');
@@ -56,26 +54,31 @@ import { u } from '../../lib/config';
         }
       } catch (_) {}
     }
-  } else if (status === 'failed') {
-    document.getElementById('payIcon').textContent = '❌';
-    document.getElementById('payTitle').textContent = 'پرداخت ناموفق بود';
-    document.getElementById('payDetail').textContent = 'مبلغی کسر نشده یا به‌صورت خودکار بازمی‌گردد. می‌توانید دوباره تلاش کنید.';
+  } else {
+    document.getElementById('payIcon').textContent = '⏳';
+    document.getElementById('payTitle').textContent = 'وضعیت پرداخت در انتظار بررسی است';
+    document.getElementById('payDetail').textContent = 'برای اطمینان، وضعیت سفارش را پیگیری کنید.';
   }
 
-  // استعلام وضعیت واقعی از سرور (اگر متصل باشد)
-  if (apiBase && order && status) {
+  // Only the server's verified payment status can mark a real payment successful.
+  if (!demo && apiBase && order) {
     fetch(apiBase + '/api/v1/payments/status?order=' + encodeURIComponent(order))
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error('status unavailable'); return r.json(); })
       .then((j) => {
-        if (j.ok && j.data.order) {
-          const o = j.data.order;
-          if (o.payment_status === 'paid') {
-            document.getElementById('payIcon').textContent = '✅';
-            document.getElementById('payTitle').textContent = 'پرداخت تأیید شد';
-            document.getElementById('payDetail').innerHTML = 'کد سفارش: <strong dir="ltr">' + o.order_code + '</strong> · مبلغ: ' + money(o.total) + ' تومان';
-          }
+        if (!j.ok || !j.data.order) throw new Error('order unavailable');
+        const o = j.data.order;
+        if (o.payment_status === 'paid') {
+          document.getElementById('payIcon').textContent = '✅';
+          document.getElementById('payTitle').textContent = 'پرداخت تأیید شد';
+          document.getElementById('payDetail').textContent = 'کد سفارش: ' + o.order_code + ' · مبلغ: ' + money(o.total) + ' تومان';
+        } else {
+          document.getElementById('payIcon').textContent = '⏳';
+          document.getElementById('payTitle').textContent = 'پرداخت تأیید نشده است';
+          document.getElementById('payDetail').textContent = 'وضعیت سفارش را پیگیری کنید یا با پشتیبانی تماس بگیرید.';
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        document.getElementById('payDetail').textContent = 'در حال حاضر امکان بررسی پرداخت وجود ندارد؛ لطفاً وضعیت سفارش را پیگیری کنید.';
+      });
   }
 </script>

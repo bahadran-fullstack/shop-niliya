@@ -71,35 +71,6 @@ final class AuthService
         Database::run("DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 30 DAY)");
     }
 
-    /**
-     * [فقط توسعه/نمایشی] ورود بدون رمز — فعال فقط وقتی ADMIN_AUTH_BYPASS=1 و APP_ENV != production.
-     * ساختار امنیتی معمولی دست‌نخورده می‌ماند؛ این مسیر در محیط واقعی غیرفعال است.
-     */
-    public static function loginDevBypass(string $identifier, Request $req): array
-    {
-        if (\ShopNiliya\Core\Config::get('ADMIN_AUTH_BYPASS', '0') !== '1' || \ShopNiliya\Core\Config::isProduction()) {
-            Response::error('بای‌پس ورود فقط در محیط توسعه مجاز است.', 403);
-        }
-        $identifier = mb_strtolower(trim($identifier));
-        $admin = Database::one(
-            "SELECT * FROM admins WHERE is_active = 1 " .
-            ($identifier !== '' ? "AND (LOWER(username) = ? OR LOWER(email) = ?) " : "") .
-            "ORDER BY id LIMIT 1",
-            $identifier !== '' ? [$identifier, $identifier] : []
-        );
-        if ($admin === null) {
-            Response::error('مدیری برای ورود نمایشی یافت نشد.', 404);
-        }
-        ActivityLogger::log((int) $admin['id'], 'auth.login_dev_bypass', 'admin', (int) $admin['id']);
-        unset($admin['password_hash']);
-        $admin['_dev_bypass'] = true;
-        return [
-            'token' => 'dev-bypass-' . Security::token(24),
-            'expires_in' => self::SESSION_HOURS * 3600,
-            'admin' => $admin,
-        ];
-    }
-
     /** ورود با username یا email + password → توکن Bearer */
     public static function login(string $identifier, string $password, Request $req): array
     {
@@ -152,6 +123,11 @@ final class AuthService
         );
         if ($row === null) {
             Response::error('نشست شما منقضی شده است؛ دوباره وارد شوید.', 401);
+        }
+        if (!empty($row['must_change_password']) && !in_array($req->path, [
+            '/api/v1/admin/auth/change-password', '/api/v1/admin/auth/me', '/api/v1/admin/auth/logout'
+        ], true)) {
+            Response::error('ابتدا رمز عبور خود را تغییر دهید.', 403, ['must_change_password' => true]);
         }
         // تمدید نشست (اسلایدینگ)
         Database::run(

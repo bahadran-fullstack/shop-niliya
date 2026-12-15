@@ -21,7 +21,10 @@ final class ZarinpalGateway implements PaymentGatewayInterface
 
     private function merchantId(): string
     {
-        return (string) (Config::get('ZARINPAL_MERCHANT_ID') ?? \ShopNiliya\Services\SettingRepository::get('payment_zarinpal_merchant', ''));
+        $env = (string) Config::get('ZARINPAL_MERCHANT_ID', '');
+        if ($env !== '') return $env;
+        $stored = \ShopNiliya\Services\SettingRepository::get('payment_zarinpal_merchant', '');
+        return $stored === '' ? '' : \ShopNiliya\Services\SecretStore::decrypt($stored);
     }
 
     private function apiUrl(): string
@@ -42,8 +45,8 @@ final class ZarinpalGateway implements PaymentGatewayInterface
         if ($merchant === '') {
             throw new \RuntimeException('درگاه پرداخت تنظیم نشده است (ZARINPAL_MERCHANT_ID).');
         }
-        $callback = rtrim((string) Config::get('FRONTEND_URL', ''), '/')
-            . '/payment/callback?gateway=zarinpal&order=' . $order['order_code'];
+        $callback = rtrim(Config::require('API_BASE_URL'), '/')
+            . '/api/v1/payments/callback/zarinpal?order=' . rawurlencode($order['order_code']);
 
         $payload = json_encode([
             'merchant_id'  => $merchant,
@@ -55,7 +58,7 @@ final class ZarinpalGateway implements PaymentGatewayInterface
 
         [$body, $code] = $this->postJson($this->apiUrl() . '/payment/request.json', $payload);
         $data = $body['data'] ?? null;
-        if ($code !== 200 || !is_array($data) || empty($data['authority'])) {
+        if ($code !== 100 || !is_array($data) || empty($data['authority'])) {
             $msg = $body['errors']['message'] ?? 'خطا در ایجاد درخواست پرداخت';
             throw new \RuntimeException((string) $msg);
         }
@@ -67,8 +70,8 @@ final class ZarinpalGateway implements PaymentGatewayInterface
     public function verify(array $payment, array $callbackParams): PaymentResult
     {
         $authority = (string) ($callbackParams['Authority'] ?? $callbackParams['authority'] ?? '');
-        if ($authority === '') {
-            return PaymentResult::failure('شناسه تراکنش از درگاه دریافت نشد.');
+        if ($authority === '' || empty($payment['authority']) || !hash_equals((string) $payment['authority'], $authority)) {
+            return PaymentResult::failure('شناسه تراکنش نامعتبر است.');
         }
         $order = \ShopNiliya\Core\Database::one("SELECT * FROM orders WHERE id = ? LIMIT 1", [$payment['order_id']]);
         $payload = json_encode([

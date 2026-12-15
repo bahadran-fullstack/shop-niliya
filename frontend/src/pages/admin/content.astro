@@ -324,7 +324,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (tab === 'faqs') {
       let items = demoFaqs;
       if (apiBase) {
-        try { const j = await (await fetch(apiBase + '/api/v1/admin/faqs', { headers: headers() })).json(); if (j.ok) items = j.data; } catch {}
+        try { const j = await (await fetch(apiBase + '/api/v1/admin/faqs', { headers: headers() })).json(); if (!j.ok) throw new Error(j.error); items = j.data; } catch (e) { root.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
       }
       root.innerHTML = `
         <div class="admin-toolbar"><span></span><button class="btn btn-primary" id="addFaq" style="margin-right:auto">＋ سؤال جدید</button></div>
@@ -429,6 +429,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <form>
         <div class="field"><label>سؤال *</label><input class="input" name="question" value="${esc(f?.question || '')}"></div>
         <div class="field"><label>پاسخ *</label><textarea class="input" name="answer" rows="3">${esc(f?.answer || '')}</textarea></div>
+        <div class="field"><label>موضوع</label><input class="input" name="category" value="${esc(f?.category || 'سایر پرسش‌ها')}"></div>
+        <div class="field"><label>ترتیب نمایش</label><input class="input" type="number" name="sort_order" value="${Number(f?.sort_order || 0)}"></div>
         <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" ${!f || Number(f.is_active) ? 'checked' : ''}> فعال</label>
         <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-outline" data-x>انصراف</button><button class="btn btn-primary">ذخیره</button></div>
       </form></div>`;
@@ -440,7 +442,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       e.preventDefault();
       try {
         if (apiBase) {
-          const res = await fetch(apiBase + '/api/v1/admin/faqs' + (f ? '/' + f.id : ''), { method: f ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify({ question: form.question.value, answer: form.answer.value, is_active: form.is_active.checked ? 1 : 0 }) });
+          const res = await fetch(apiBase + '/api/v1/admin/faqs' + (f ? '/' + f.id : ''), { method: f ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify({ question: form.question.value, answer: form.answer.value, category: form.category.value, sort_order: Number(form.sort_order.value) || 0, is_active: form.is_active.checked ? 1 : 0 }) });
           const json = await res.json(); if (!json.ok) throw new Error(json.error);
           toast('ذخیره شد ✓');
         } else toast('ذخیره نمایشی');

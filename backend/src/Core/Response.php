@@ -8,10 +8,12 @@ namespace ShopNiliya\Core;
  */
 final class Response
 {
+    private static ?Request $request = null;
+    public static function setRequest(Request $request): void { self::$request = $request; }
     public static function json(array $data, int $status = 200, ?Request $req = null): never
     {
         http_response_code($status);
-        self::securityHeaders($req);
+        self::securityHeaders($req ?? self::$request);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
@@ -36,7 +38,7 @@ final class Response
     }
 
     /** هدرهای امنیتی و CORS — مبدا مجاز از پیکربندی خوانده می‌شود */
-    public static function securityHeaders(Request $req): void
+    public static function securityHeaders(?Request $req): void
     {
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
@@ -46,7 +48,7 @@ final class Response
         $allowed = trim((string) \ShopNiliya\Config\Config::get('CORS_ORIGINS', ''));
         if ($allowed !== '') {
             $list = array_map('trim', explode(',', $allowed));
-            $origin = $req->headers['origin'] ?? '';
+            $origin = $req?->headers['origin'] ?? '';
             if ($origin !== '' && in_array($origin, $list, true)) {
                 header("Access-Control-Allow-Origin: {$origin}");
                 header('Vary: Origin');

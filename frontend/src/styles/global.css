@@ -1034,3 +1034,29 @@ body { }
   .caro-banner .cb-side { order: 2; }
   .caro-banner .cb-track-wrap { order: 3; }
 }
+
+/* Homepage refinement: horizontal stories and compact off-canvas navigation. */
+.cat-cards { display:flex; gap:clamp(14px,2vw,24px); overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x proximity; padding:6px 3px 14px; scrollbar-width:thin; scrollbar-color:#be9dce transparent; }
+.cat-cards > .cat-card { flex:0 0 clamp(112px,14vw,158px); scroll-snap-align:start; }
+.cat-card .cc-ring { outline:2px solid #cf8cb9; outline-offset:3px; }
+.hero-sub { color:#49354f; }
+.hero-ctas .btn { transition:background .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.hero-ctas .btn-primary:hover, .hero-ctas .btn-primary:focus-visible { background:#fff; color:#703d79; border-color:#9c6caf; }
+.hero-ctas .btn-ghost:hover, .hero-ctas .btn-ghost:focus-visible { background:#8d568f; border-color:#8d568f; color:#fff; }
+.life-banner { min-height:clamp(260px,29vw,385px); }
+.life-banner img { height:100%; }
+.caro-banner .cb-promo-title { color:#fff; font-size:17px; font-weight:800; line-height:1.5; margin:0; text-shadow:0 2px 12px rgba(20,10,40,.75); }
+.header-actions .icon-btn:active { transform:translateY(1px); background:#efe3f3; }
+.mobile-nav-backdrop[hidden] { display:none; }
+@media (max-width:991px) {
+  body.mobile-menu-open { overflow:hidden; }
+  .mobile-nav-backdrop { display:block; position:fixed; inset:0; z-index:100; background:rgba(25,16,32,.45); }
+  .mobile-nav, .mobile-nav.open { display:block; position:fixed; top:0; right:0; bottom:0; width:clamp(200px,55vw,340px); height:100dvh; max-height:100dvh; overflow-y:auto; z-index:101; border:0; background:#fff; box-shadow:-12px 0 36px rgba(39,25,45,.16); transform:translateX(105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
+  .mobile-nav.open { visibility:visible; transform:translateX(0); }
+  .mobile-nav-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px; color:#543c61; border-bottom:1px solid #eee6f0; font-size:12px; font-weight:700; }
+  .mobile-nav-heading button { width:40px; height:40px; border:0; border-radius:50%; background:#f7f1f8; color:#543c61; font-size:24px; cursor:pointer; }
+}
+@media (max-width:760px) {
+  .caro-banner .cb-promo-tile { width:min(100%, 280px); aspect-ratio:1 / 1; }
+}
+@media (prefers-reduced-motion:reduce) { .mobile-nav, .hero-ctas .btn { transition:none; } }

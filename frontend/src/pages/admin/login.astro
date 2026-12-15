@@ -90,7 +90,7 @@ const demoMode = DEMO_MODE;
       if (!json.ok) throw new Error(json.error || 'ورود ناموفق بود.');
       setToken(json.data.token);
       setAdmin(json.data.admin);
-      location.href = u('/admin');
+      location.href = json.data.admin.must_change_password ? u('/admin/settings#changePass') : u('/admin');
     } catch (err: any) {
       if (String(err.message) === 'demo-mode' || !API_BASE) {
         alertBox('بک‌اند متصل نیست؛ از دکمه «ورود سریع به پنل نمایشی» استفاده کنید.', 'alert-info');

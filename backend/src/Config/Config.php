@@ -26,6 +26,9 @@ final class Config
                 if ($pos === false) continue;
                 $key = trim(substr($line, 0, $pos));
                 $val = trim(substr($line, $pos + 1));
+                if ($val !== '' && $val[0] !== '"' && $val[0] !== "'") {
+                    $val = preg_replace('/\s+#.*$/', '', $val);
+                }
                 $val = trim($val, "\"'");
                 $vars[$key] = $val;
             }
@@ -40,7 +43,8 @@ final class Config
     public static function get(string $key, ?string $default = null): ?string
     {
         self::load();
-        return self::$cache[$key] ?? $default;
+        $environment = getenv($key);
+        return $environment !== false ? $environment : (self::$cache[$key] ?? $default);
     }
 
     public static function require(string $key): string

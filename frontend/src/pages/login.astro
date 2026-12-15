@@ -64,10 +64,6 @@ import { u } from '../lib/config';
       if (el) el.textContent = v;
     });
     if (Object.keys(errs).length) return;
-    const customer = { name: mode === 'register' ? val('c_name') : 'مشتری نیلیا', mobile: val('c_mobile'), at: new Date().toISOString() };
-    localStorage.setItem('niliya_customer', JSON.stringify(customer));
-    document.getElementById('authResult').innerHTML =
-      '<div class="alert alert-ok">' + (mode === 'register' ? 'ثبت‌نام انجام شد' : 'خوش آمدید') + ' ✓ — ' + customer.name + '</div>';
-    setTimeout(() => { location.href = (document.documentElement.getAttribute('data-base') || '') + '/'; }, 900);
+    document.getElementById('authResult').textContent = 'ورود و ثبت‌نام در حال حاضر در دسترس نیست. لطفاً با پشتیبانی تماس بگیرید.';
   });
 </script>

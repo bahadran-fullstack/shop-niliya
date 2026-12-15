@@ -19,10 +19,7 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
   <div class="cb-inner">
     <div class="cb-side">
       <p class="cb-kicker">✦ NILIYA</p>
-      <h2 class="cb-title">
-        {badge && <span class="section-badge badge-pink cb-badge" aria-hidden="true">{badge}</span>}
-        {title}
-      </h2>
+      {!promo && <h2 class="cb-title">{title}</h2>}
       {note && <p class="cb-note">{note}</p>}
       <div class="cb-nav">
         <button type="button" data-caro-prev={id} aria-label="قبلی">‹</button>
@@ -35,7 +32,7 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
         <img src={img(promo.image)} alt={`${promo.label} — ${promo.text}`} loading="lazy" width="760" height="760" />
         <span class="cb-promo-ov" aria-hidden="true"></span>
         <span class="cb-promo-copy">
-          <b>{promo.label}</b>
+          <h2 class="cb-promo-title">{title}</h2>
           <i>{promo.text}</i>
           <em>مشاهده همه ←</em>
         </span>

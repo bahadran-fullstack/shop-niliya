@@ -12,12 +12,15 @@ import type { Product } from '../lib/types';
 const products = store.products as Product[];
 const brands = store.brands;
 const hero = store.hero;
-const catCards = store.cat_cards;
+const catCards = store.categories.map((category) => {
+  const card = store.cat_cards.find((item) => item.slug === category.slug);
+  return card || { slug: category.slug, title: category.name, image: store.products.find((p) => p.category === category.slug)?.image || 'images/products/r01.webp' };
+});
 // FIX-042: برندها فقط از داده پنل (is_featured + sort_order + is_active) — بدون هیچ لیست هاردکد
 const brandStrip = [...store.brands]
-  .filter((b) => b.is_active !== false && b.is_featured === true)
+  .filter((b) => b.is_active !== false && b.is_featured === true && products.some((p) => p.brand === b.slug))
   .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99))
-  .slice(0, 6);
+  .slice(0, 5);
 const lifestyle = store.lifestyle;
 
 const brandLabel = (p: Product) => brandName(brands, p.brand);
@@ -44,7 +47,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
           </picture>
           <span class="hero-veil" aria-hidden="true"></span>
           <div class="hero-copy">
-            <p class="hero-mark" aria-hidden="true">✦ فروشگاه آنلاین نیلیا ✦</p>
+            <p class="hero-mark" aria-hidden="true">✦ شاپ نیلا | SHOP NILIYA ✦</p>
             <h2 class="hero-title">
               {h.title_top}
               <span class="grad">{h.title_grad}</span>
@@ -75,7 +78,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
   <main id="homeSections">
   <!-- دسته‌بندی‌ها به سبک کارت‌های رنگی -->
   <section class="section container" data-sec="cats" id="cats" aria-labelledby="cats-h">
-    <SectionTitle title="دسته‌بندی‌های محبوب" link={u('/shop')} />
+    <SectionTitle title="دسته‌بندی‌های محبوب" />
     <h2 id="cats-h" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
     <div class="cat-cards">
       {catCards.map((c) => (
@@ -86,6 +89,25 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
       ))}
     </div>
   </section>
+
+  <ProductCarousel id="caro-featured" data-sec="featured" promo={{ image: "/images/promo/featured.webp", label: "محصولات ویژه", text: "منتخب هفته نیلیا", link: "/shop" }} title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
+
+  <!-- بنرهای لایف‌استایل با مدل -->
+  <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
+    {lifestyle.map((b) => (
+      <div class="life-banner">
+        <img src={img(b.image)} alt={b.title} loading="lazy" width="1600" height="700" />
+        <span class="lb-overlay"></span>
+        <div class="lb-copy">
+          <h3>{b.title}</h3>
+          <p>{b.text}</p>
+          <a class="btn btn-primary" href={u(b.link)}>{b.cta}</a>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <ProductCarousel id="caro-discount" data-sec="discount" promo={{ image: "/images/promo/sale.webp", label: "شگفت‌انگیز", text: "تخفیف‌های ویژه این هفته", link: "/shop" }} title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
 
   <ProductCarousel id="caro-newest" data-sec="newest" promo={{ image: "/images/promo/newest.webp", label: "تازه‌های نیلیا", text: "جدیدترین‌های دنیای زیبایی", link: "/shop" }} title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
 
@@ -103,25 +125,6 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <p style="font-size:11.5px;color:var(--ink-300);text-align:center;margin-top:10px">نام برندها فقط برای معرفی رده کالایی است؛ فروشگاه نمایندگی رسمی هیچ برند نیست.</p>
   </section>
 
-
-  <ProductCarousel id="caro-featured" data-sec="featured" promo={{ image: "/images/promo/featured.webp", label: "محصولات ویژه", text: "منتخب هفته نیلیا", link: "/shop" }} title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
-
-  <ProductCarousel id="caro-discount" data-sec="discount" promo={{ image: "/images/promo/sale.webp", label: "شگفت‌انگیز", text: "تخفیف‌های ویژه این هفته", link: "/shop" }} title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
-
-  <!-- بنرهای لایف‌استایل با مدل -->
-  <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
-    {lifestyle.map((b) => (
-      <div class="life-banner">
-        <img src={img(b.image)} alt={b.title} loading="lazy" width="1600" height="700" />
-        <span class="lb-overlay"></span>
-        <div class="lb-copy">
-          <h3>{b.title}</h3>
-          <p>{b.text}</p>
-          <a class="btn btn-primary" href={u(b.link)}>{b.cta}</a>
-        </div>
-      </div>
-    ))}
-  </section>
 
   <!-- مزایای خرید -->
   <section class="section container" data-sec="perks" style="padding-top:0" aria-label="مزایای خرید از شاپ نیلیا">
@@ -171,4 +174,22 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
       if (o.logo && im) { im.src = o.logo; im.alt = 'لوگوی برند ' + o.name; }
     });
   })();
+</script>
+
+<script>
+  // Mouse dragging complements native touch and trackpad scrolling.
+  const strip = document.querySelector<HTMLElement>('.cat-cards');
+  let startX = 0, startScroll = 0, moved = false, dragging = false;
+  strip?.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    startX = event.clientX; startScroll = strip.scrollLeft; moved = false; dragging = true;
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!strip || !dragging) return;
+    const dx = event.clientX - startX;
+    if (Math.abs(dx) > 5) moved = true;
+    if (moved) { strip.scrollLeft = startScroll - dx; event.preventDefault(); }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  strip?.addEventListener('click', (event) => { if (moved) { event.preventDefault(); moved = false; } }, true);
 </script>

@@ -10,6 +10,8 @@ import { u } from '../lib/config';
 const products = store.products;
 const categories = store.categories;
 const brands = store.brands;
+const filterBrands = brands.filter((brand) => brand.is_active !== false && brand.is_featured === true && products.some((product) => product.brand === brand.slug))
+  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)).slice(0, 5);
 ---
 
 <BaseLayout title="فروشگاه" description="همه محصولات آرایشی، بهداشتی و مراقبتی شاپ نیلیا با فیلتر برند، قیمت و موجودی." canonical="/shop">
@@ -29,10 +31,10 @@ const brands = store.brands;
     <div class="shop-layout">
       <!-- فیلترها -->
       <aside class="filters-card" id="filters">
-        <div class="filter-group">
+        <div class="filter-group" id="brandFilters">
           <h4>برند</h4>
-          {brands.map((b) => (
-            <label class="filter-check"><input type="checkbox" class="f-brand" value={b.slug} /> {b.name}</label>
+          {filterBrands.map((b) => (
+            <label class="filter-check"><input type="checkbox" class="f-brand" data-filter-brand={b.slug} value={b.slug} /> <span>{b.name}</span></label>
           ))}
         </div>
         <div class="filter-group">
@@ -73,6 +75,10 @@ const brands = store.brands;
         <div class="toolbar">
           <button class="btn btn-outline btn-sm" id="filterToggle" style="display:none">⚙ فیلترها</button>
           <span id="resultCount" style="font-size:13px;color:var(--ink-500)"></span>
+          <label for="pageSize">تعداد نمایش</label>
+          <select class="input" id="pageSize" style="width:auto;font-size:13.5px" aria-label="تعداد محصولات در هر نوبت">
+            <option value="8">۸ محصول</option><option value="12">۱۲ محصول</option><option value="15">۱۵ محصول</option>
+          </select>
           <select class="input" id="sortSel" style="width:auto;font-size:13.5px" aria-label="مرتب‌سازی">
             <option value="newest">جدیدترین</option>
             <option value="cheap">ارزان‌ترین</option>
@@ -98,10 +104,10 @@ const brands = store.brands;
   <Footer />
 </BaseLayout>
 
-<script define:vars={{ products, base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+<script define:vars={{ products, brands, base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
   // فیلتر/مرتب‌سازی/بارگذاری تدریجی سمت کلاینت روی دیتای نمایشی
   const grid = document.getElementById('productGrid');
-  const pageSize = 8;
+  let pageSize = 8;
   let visible = pageSize;
   let current = products.slice();
 
@@ -219,14 +225,7 @@ const brands = store.brands;
     fill.style.width = (p1 - p0) + '%';
     document.getElementById('rMinLabel').textContent = 'از ' + fa(lo) + ' تومان';
     document.getElementById('rMaxLabel').textContent = 'تا ' + fa(hi) + ' تومان';
-    // فیلتر برند از لینک استریپ صفحه اصلی (?brand=slug)
-  const urlBrand = new URLSearchParams(location.search).get('brand');
-  if (urlBrand) {
-    const cb = document.querySelector('.f-brand[value="' + urlBrand + '"]');
-    if (cb) cb.checked = true;
-  }
-
-  apply();
+    apply();
   }
   function syncFromInputs() {
     let lo = Number(fMin.value) || PMIN, hi = Number(fMax.value) || PMAX;
@@ -242,7 +241,27 @@ const brands = store.brands;
   fMin.addEventListener('change', syncFromInputs);
   fMax.addEventListener('change', syncFromInputs);
   document.getElementById('fReset').addEventListener('click', () => { setTimeout(syncFromInputs, 0); });
+  const urlBrand = new URLSearchParams(location.search).get('brand');
+  if (urlBrand) {
+    let cb = [...document.querySelectorAll('.f-brand')].find((input) => input.value === urlBrand);
+    const brand = brands.find((item) => item.slug === urlBrand && item.is_active !== false);
+    if (!cb && brand && products.some((item) => item.brand === urlBrand)) {
+      const label = document.createElement('label');
+      label.className = 'filter-check';
+      cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.className = 'f-brand'; cb.value = brand.slug;
+      const name = document.createElement('span'); name.textContent = brand.name;
+      label.append(cb, document.createTextNode(' '), name);
+      document.getElementById('brandFilters').appendChild(label);
+    }
+    if (cb) cb.checked = true;
+  }
   syncFromRange();
+  document.getElementById('pageSize').addEventListener('change', (event) => {
+    pageSize = Number(event.target.value);
+    visible = pageSize;
+    render();
+  });
 
   ['change', 'input'].forEach((ev) => {
     document.querySelectorAll('.f-brand, #fStock, #fSearch, #sortSel')

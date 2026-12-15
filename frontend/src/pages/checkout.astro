@@ -194,11 +194,6 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
     updateTotals();
   }
   function subtotal() { return getCart().reduce((s, l) => s + l.unit_price * l.qty, 0); }
-  function updateTotals() {
-    document.getElementById('sumSubtotal').textContent = money(subtotal()) + ' تومان';
-    document.getElementById('sumDiscount').textContent = money(discount) + ' تومان';
-    document.getElementById('sumTotal').textContent = money(subtotal() - discount) + ' تومان';
-  }
 
   document.getElementById('city').addEventListener('change', recalcShipping);
   document.getElementById('applyCoupon').addEventListener('click', () => {
@@ -274,12 +269,12 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
         try {
           const payRes = await fetch(apiBase + '/api/v1/payments/initiate', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ order_code: json.data.order_code, gateway: 'online' }),
+            body: JSON.stringify({ order_code: json.data.order_code }),
           });
           const payJson = await payRes.json();
           if (payJson.ok && payJson.data.redirect_url) { location.href = payJson.data.redirect_url; return; }
         } catch (_) { /* بدون درگاه: صفحه وضعیت سفارش */ }
-        location.href = base + '/payment/callback?order=' + encodeURIComponent(json.data.order_code) + '&status=success';
+        location.href = base + '/payment/callback?order=' + encodeURIComponent(json.data.order_code) + '&status=pending';
         return;
       }
       // حالت نمایشی — چرخه کامل سفارش (FIX-023)

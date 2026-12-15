@@ -38,7 +38,7 @@ final class CatalogController
     public static function brands(Request $req, array $params): void
     {
         $rows = Database::all(
-            "SELECT id, slug, name, logo, description FROM brands WHERE is_active = 1 ORDER BY sort_order ASC, id ASC"
+            "SELECT b.id, b.slug, b.name, b.logo, b.description, b.is_featured, b.sort_order FROM brands b WHERE b.is_active = 1 AND EXISTS (SELECT 1 FROM products p WHERE p.brand_id = b.id AND p.status = 'published' AND p.deleted_at IS NULL) ORDER BY b.sort_order ASC, b.id ASC"
         );
         array_walk($rows, function (&$r) { $r['id'] = (int) $r['id']; });
         Response::ok(['data' => $rows]);

@@ -41,7 +41,7 @@ final class Router
                     if (is_string($k)) $params[$k] = Security::sanitizeText((string) $v);
                 }
                 [$class, $method] = $handler;
-                $class::handle($req, $params);
+                $class::$method($req, $params);
                 return;
             }
         }

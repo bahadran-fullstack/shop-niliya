@@ -6,6 +6,7 @@ namespace ShopNiliya\Modules\Payment;
 use ShopNiliya\Core\Database;
 use ShopNiliya\Core\Request;
 use ShopNiliya\Core\Response;
+use ShopNiliya\Services\ActivityLogger;
 
 /**
  * مدیریت درگاه‌های پرداخت — ایجاد، تأیید سمت سرور، جلوگیری از پرداخت تکراری.
@@ -49,7 +50,11 @@ final class PaymentManager
             Response::error('این سفارش قبلاً پرداخت شده است.', 409);
         }
 
-        $gatewayName = (string) ($req->input('gateway') ?: \ShopNiliya\Services\SettingRepository::get('payment_default_gateway', 'sandbox'));
+        // Gateway selection belongs to server configuration, never to an unauthenticated client.
+        $gatewayName = (string) \ShopNiliya\Services\SettingRepository::get('payment_default_gateway', '');
+        if ($gatewayName === '' || ($gatewayName === 'sandbox' && !\ShopNiliya\Config\Config::isDebug())) {
+            Response::error('در حال حاضر پرداخت آنلاین در دسترس نیست.', 503);
+        }
         $gateway = self::gateway($gatewayName);
 
         $paymentId = Database::insert(
@@ -66,6 +71,9 @@ final class PaymentManager
      */
     public static function handleCallback(Request $req, string $gatewayName, array $params): array
     {
+        if ($gatewayName === 'sandbox' && !\ShopNiliya\Config\Config::isDebug()) {
+            Response::error('درگاه غیرفعال است.', 403);
+        }
         $gateway = self::gateway($gatewayName);
         $orderCode = (string) ($params['order'] ?? '');
         $order = Database::one("SELECT * FROM orders WHERE order_code = ? LIMIT 1", [$orderCode]);
@@ -83,14 +91,10 @@ final class PaymentManager
         $result = $gateway->verify($payment, $params);
         if ($result->ok) {
             // یکتایی (gateway, ref_id) در دیتابیس از ثبت تکراری جلوگیری می‌کند
-            try {
-                Database::run(
-                    "UPDATE payments SET status = 'success', ref_id = ?, paid_at = NOW() WHERE id = ? AND status <> 'success'",
-                    [$result->refId, $payment['id']]
-                );
-            } catch (\PDOException) {
-                return ['order' => $order, 'success' => true, 'duplicate' => true]; // پرداخت قبلاً ثبت شده
-            }
+            Database::run(
+                "UPDATE payments SET status = 'success', ref_id = ?, paid_at = NOW() WHERE id = ? AND status <> 'success'",
+                [$result->refId, $payment['id']]
+            );
             $oldStatus = $order['status'];
             Database::run(
                 "UPDATE orders SET status = 'paid', payment_status = 'paid', paid_at = NOW() WHERE id = ? AND payment_status <> 'paid'",
