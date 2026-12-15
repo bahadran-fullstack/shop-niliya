@@ -243,14 +243,19 @@ textarea.input { min-height: 110px; resize: vertical; }
 .hero-dots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 4px; }
 .hero-dots button { width: 9px; height: 9px; border-radius: 999px; border: none; background: var(--line-200); transition: background .2s, width .2s; }
 .hero-dots button.active { background: var(--lilac-600); width: 22px; }
-/* موبایل: تصویر با فوکال چهره بالا، متن زیر تصویر بدون جعبه */
+/* FIX-050: موبایل — تصویر full-bleed تمام‌عرض و واضح، بدون واش رنگی، فاصله ظریف با هدر */
 @media (max-width: 880px) {
+  .hero { margin-top: 6px; }               /* فاصله بسیار ظریف با هدر */
   .hero-slide { height: auto; }
   .hero-slide[data-h] { height: auto; }
-  .hero-bg { position: relative; inset: auto; width: 100%; height: clamp(250px, 66vw, 360px); object-position: var(--mpos, 50% 22%); }
-  .hero-veil { background: linear-gradient(to bottom, rgba(255,255,255,0) 55%, rgba(253,231,241,.85) 100%); }
-  .hero-copy { min-height: 0; padding: 14px 20px 24px; }
-  .hero-arrow { width: 38px; height: 38px; top: 26%; }
+  .hero-bg { position: relative; inset: auto; width: 100%; height: clamp(300px, 88vw, 460px); object-position: var(--mpos, 50% 20%); object-fit: cover; }
+  .hero-veil { background: none; }                  /* حذف کامل واش صورتی */
+  .hero-copy { min-height: 0; padding: 12px 18px 22px; }
+  .hero-arrow { width: 36px; height: 36px; top: 30%; opacity: .92; }
+  /* چیپ‌ها جمع‌وجورتر و حداکثر دو خط */
+  .hero-chips { gap: 6px; margin-top: 10px; }
+  .hero-title { font-size: clamp(1.3rem, 6.4vw, 1.75rem); }
+  .hero-sub { font-size: 12.5px; }
 }
 
 /* ---------- بنر لایف‌استایل با مدل ---------- */
@@ -846,7 +851,7 @@ body { }
 
 /* ================= FIX-037: چیپ‌های مزایا (سبک نمونه کارفرما) ================= */
 .hero-chips {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 9px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
   list-style: none; margin: 14px 0 0; padding: 0;
 }
 .hero-copy[data-align="start"] .hero-chips { justify-content: flex-start; }
@@ -857,10 +862,10 @@ body { }
   --chip-fg: #fff;
   --chip-check-bg: #D9A441;
   --chip-check-fg: #3A2540;
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 7px;
   background: var(--chip-bg); color: var(--chip-fg);
-  font-size: clamp(11.5px, 1vw, 13.5px); font-weight: 600;
-  padding: 7px 14px; border-radius: 999px;
+  font-size: clamp(11px, .92vw, 12.5px); font-weight: 600;
+  padding: 5px 12px; border-radius: 999px;
   backdrop-filter: blur(4px);
   box-shadow: 0 4px 14px rgba(46, 40, 57, .18);
 }
@@ -871,19 +876,20 @@ body { }
   font-size: 11px; font-weight: 900;
 }
 @media (max-width: 760px) {
-  .hero-chips li { padding: 5px 11px; font-size: 11px; }
-  .hero-chips .chip-check { width: 15px; height: 15px; font-size: 9.5px; }
+  .hero-chips li { padding: 4px 10px; font-size: 10.5px; }
+  .hero-chips .chip-check { width: 14px; height: 14px; font-size: 9px; }
 }
 
 
-/* ================= FIX-043: شناور اجتماعی در موبایل ================= */
+/* FIX-052: شناور اجتماعی موبایل — چپ صفحه، باز شدن عمودی ستونی نزدیک دکمه اصلی */
 @media (max-width: 760px) {
-  .social-float { left: 10px; bottom: 96px; gap: 8px; }
-  .social-float .sf-main { width: 44px; height: 44px; }
-  .social-float .sf-item { width: 40px; height: 40px; padding: 8px; }
-  .social-float .sf-list { gap: 8px; }
-  .social-float.open .sf-list { max-height: 280px; }
-  /* هیچ آیکونی روی دکمه‌های پایین نمی‌نشیند (دکمه‌ها در نوار پایین y>=100vh-72) */
+  .social-float { left: 12px; bottom: 96px; gap: 8px; flex-direction: column; align-items: flex-start; }
+  .social-float .sf-main { width: 46px; height: 46px; }
+  /* ترتیب عمودی از بالا: اینستاگرام، واتساپ، تلگرام، بله */
+  .social-float .sf-list { flex-direction: column; display: flex; }
+  .social-float .sf-item { width: 42px; height: 42px; padding: 9px; }
+  .social-float .sf-item:active { transform: scale(.94); }
+  .social-float.open .sf-list { max-height: 240px; }
   .social-float { touch-action: manipulation; }
 }
 
@@ -905,3 +911,21 @@ body { }
 .brand-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(164, 136, 216, .18); }
 .brand-card img { height: 34px; width: auto; }
 .brand-card .bc-name { font-weight: 700; color: var(--ink-800); font-size: 14px; }
+
+
+/* ================= FIX-051: افکت hover واضح و هماهنگ با پالت ================= */
+.btn-primary { transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
+.btn-primary:hover, .btn-primary:focus-visible {
+  background: linear-gradient(115deg, #C13B6E, #8F55C8) !important;   /* صورتی تیره‌تر → یاسی */
+  box-shadow: 0 10px 26px rgba(193, 59, 110, .4);
+  transform: translateY(-2px);
+}
+.btn-ghost { transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+.btn-ghost:hover, .btn-ghost:focus-visible {
+  background: var(--lilac-100); color: var(--lilac-700); border-color: var(--lilac-300);
+  transform: translateY(-2px);
+}
+.btn-light { transition: background .18s ease, color .18s ease, transform .18s ease; }
+.btn-light:hover, .btn-light:focus-visible { background: #fff; color: var(--pink-600); transform: translateY(-2px); }
+.btn:active, .btn-primary:active, .btn-ghost:active { transform: translateY(0) scale(.98); }  /* بازخورد لمس */
+.section-link:hover { color: var(--pink-600); }
