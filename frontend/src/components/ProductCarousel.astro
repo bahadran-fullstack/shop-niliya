@@ -21,11 +21,11 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
         {note && <p class="cb-note">{note}</p>}
       </div>
       <div class="cb-heading-actions">
-      <a class="cb-view-all" href={u(link)}>مشاهده همه</a>
-      <div class="cb-nav" aria-label={`کنترل ${title}`}>
-        <button type="button" data-caro-prev={id} aria-label="محصولات قبلی">›</button>
-        <button type="button" data-caro-next={id} aria-label="محصولات بعدی">‹</button>
-      </div>
+        <a class="cb-view-all" href={u(link)}>مشاهده همه</a>
+        <div class="cb-nav" aria-label={`کنترل ${title}`}>
+          <button type="button" data-caro-prev={id} aria-label="محصولات قبلی">›</button>
+          <button type="button" data-caro-next={id} aria-label="محصولات بعدی">‹</button>
+        </div>
       </div>
     </div>
     <div class="cb-track-wrap" data-caro-wrap={id} tabindex="0" aria-label={`محصولات ${title}`}>

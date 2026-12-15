@@ -1061,12 +1061,12 @@ body { }
 }
 @media (prefers-reduced-motion:reduce) { .mobile-nav, .hero-ctas .btn { transition:none; } }
 
+
 /* Unified product carousels: the first item is always a product. */
 .caro-banner .cb-inner { display:flex; flex-direction:column; align-items:stretch; gap:16px; padding:clamp(16px,2.2vw,26px); }
 .caro-banner .cb-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .caro-banner .cb-heading-text { min-width:0; }
 .caro-banner .cb-title { margin:0; color:#38243e; font-size:clamp(1.15rem,2vw,1.55rem); }
-.caro-banner .cb-note { color:#604b66; margin:3px 0 0; }
 .caro-banner .cb-nav { flex:0 0 auto; }
 .caro-banner .cb-track-wrap { width:100%; overflow-x:auto; overflow-y:hidden; touch-action:pan-x pan-y; scroll-snap-type:x proximity; overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:#c5a9cf transparent; padding:3px 0 12px; }
 .caro-banner .cb-track { display:flex; align-items:stretch; gap:14px; width:max-content; transform:none; }
