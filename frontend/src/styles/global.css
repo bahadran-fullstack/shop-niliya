@@ -299,8 +299,8 @@ textarea.input { min-height: 110px; resize: vertical; }
     background: linear-gradient(180deg, #FFFFFF 0%, #FDF9FB 100%);
   }
   .hero-mark { padding: 3px 12px; font-size: 10.5px; }
-  .hero-title { font-size: clamp(1.2rem, 5.6vw, 1.5rem); line-height: 1.55; }
-  .hero-title .grad { display: inline; }
+  .hero-title { font-size: clamp(1.2rem, 5.6vw, 1.5rem); line-height: 1.55; text-wrap: balance; }
+  .hero-title .grad { display: block; }   /* موبایل: عبارت گرادیانی خط دومِ متوازن — بدون فشردگی لبه‌به‌لبه */
   .hero-sub { font-size: 12.5px; line-height: 1.85; max-width: 46ch; }
   .hero-chips { gap: 5px; }
   .hero-chips li { padding: 3px 9px; font-size: 10px; }
