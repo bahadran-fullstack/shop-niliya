@@ -11,33 +11,28 @@ interface Props {
   products: any[];
   [key: string]: any;
 }
-const { id, title, tone = 'lilac', note, link, badge = '', products, promo, ...rest } = Astro.props;
-const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const { id, title, tone = 'lilac', note, link, badge = '', products, promo: _promo, ...rest } = Astro.props;
+const faNum = (v: number | string) => String(v).replace(/\\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const visibleNote = note && !/نمایش|پس از تأیید مدیر/.test(note) ? note : '';
 ---
 
 <section class:list={['caro-banner', `tone-${tone}`]} aria-label={title} {...rest}>
   <div class="cb-inner">
-    <div class="cb-side">
-      <p class="cb-kicker">✦ NILIYA</p>
-      {!promo && <h2 class="cb-title">{title}</h2>}
-      {note && <p class="cb-note">{note}</p>}
-      <div class="cb-nav">
-        <button type="button" data-caro-prev={id} aria-label="قبلی">‹</button>
-        <button type="button" data-caro-next={id} aria-label="بعدی">›</button>
+    <header class="cb-heading">
+      <div class="cb-heading-copy">
+        <p class="cb-kicker">✦ NILIYA</p>
+        <h2 class="cb-title">{title}</h2>
+        {visibleNote && <p class="cb-note">{visibleNote}</p>}
       </div>
-      {link && <a class="btn btn-light btn-sm" href={u(link)}>مشاهده همه</a>}
-    </div>
-    {promo && (
-      <a class="cb-promo-tile" href={u(promo.link || link || '/shop')} aria-label={promo.label}>
-        <img src={img(promo.image)} alt={`${promo.label} — ${promo.text}`} loading="lazy" width="760" height="760" />
-        <span class="cb-promo-ov" aria-hidden="true"></span>
-        <span class="cb-promo-copy">
-          <h2 class="cb-promo-title">{title}</h2>
-          <i>{promo.text}</i>
-          <em>مشاهده همه ←</em>
-        </span>
-      </a>
-    )}
+      <div class="cb-tools">
+        <div class="cb-nav">
+          <button type="button" data-caro-prev={id} aria-label="قبلی">‹</button>
+          <button type="button" data-caro-next={id} aria-label="بعدی">›</button>
+        </div>
+        {link && <a class="btn btn-light btn-sm" href={u(link)}>مشاهده همه ←</a>}
+      </div>
+    </header>
+
     <div class="cb-track-wrap" data-caro-wrap>
       <div class="cb-track" data-caro-track={id}>
         {products.map((p) => (
@@ -68,6 +63,212 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
     </div>
   </div>
 </section>
+
+<style>
+  .caro-banner .cb-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 22px;
+  }
+  .caro-banner .cb-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+  }
+  .caro-banner .cb-heading-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    text-align: start;
+  }
+  .caro-banner .cb-kicker {
+    margin: 0;
+    color: var(--pink-600);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+  }
+  .caro-banner .cb-title {
+    margin: 0;
+    color: var(--ink-900);
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.55;
+  }
+  .caro-banner .cb-note {
+    margin: 0;
+    color: var(--ink-500);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .caro-banner .cb-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  .caro-banner .cb-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .caro-banner .cb-nav button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink-700);
+    box-shadow: var(--shadow);
+    font-size: 18px;
+    cursor: pointer;
+    transition: background .2s, color .2s, transform .2s;
+  }
+  .caro-banner .cb-nav button:hover {
+    background: var(--pink-600);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .caro-banner .cb-track-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .caro-banner .cb-track-wrap:active { cursor: grabbing; }
+  .caro-banner .cb-track {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    width: max-content;
+    will-change: transform;
+  }
+  .caro-banner .cb-card {
+    box-sizing: border-box;
+    flex: 0 0 clamp(196px, 17vw, 236px);
+    height: 400px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(46,40,57,.06);
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .caro-banner .cb-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(46,40,57,.13);
+  }
+  .caro-banner .cb-img-wrap {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 13px;
+    background: var(--bg-50);
+  }
+  .caro-banner .cb-img-wrap img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .caro-banner .cb-img-wrap .badge-demo {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: 8px;
+  }
+  .caro-banner .cb-brand {
+    min-height: 16px;
+    color: var(--ink-300);
+    font-size: 11.5px;
+  }
+  .caro-banner .cb-name {
+    height: 44px;
+    overflow: hidden;
+    color: var(--ink-800);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+  .caro-banner .cb-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .caro-banner .cb-price {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .caro-banner .cb-price b { color: var(--pink-600); }
+  .caro-banner .cb-price del { color: var(--ink-300); font-size: 11.5px; }
+  .caro-banner .cb-add {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-200);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--pink-600);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s, transform .2s, color .2s;
+  }
+  .caro-banner .cb-add:hover {
+    background: var(--pink-600);
+    color: #fff;
+    transform: scale(1.08);
+  }
+  .caro-banner .cb-add.added {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+  }
+  @media (max-width: 992px) {
+    .caro-banner .cb-inner { gap: 14px; padding: 18px 16px; }
+  }
+  @media (max-width: 760px) {
+    .caro-banner .cb-inner { gap: 12px; padding: 16px 12px; }
+    .caro-banner .cb-heading { gap: 10px; align-items: center; }
+    .caro-banner .cb-title { font-size: 1.08rem; }
+    .caro-banner .cb-note { font-size: 11px; }
+    .caro-banner .cb-tools { gap: 7px; }
+    .caro-banner .cb-nav { gap: 6px; }
+    .caro-banner .cb-nav button { width: 34px; height: 34px; }
+    .caro-banner .cb-card {
+      flex-basis: clamp(168px, 46vw, 205px);
+      height: 356px;
+      padding: 10px;
+    }
+  }
+  @media (max-width: 380px) {
+    .caro-banner .cb-heading { align-items: flex-start; }
+    .caro-banner .cb-tools { flex-direction: column; align-items: flex-end; }
+  }
+</style>
 
 <script>
   const SPEED = 28; // px/s — حرکت آرام
@@ -110,7 +311,11 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
     wrap.addEventListener('mouseenter', () => { paused = true; });
     wrap.addEventListener('mouseleave', () => { paused = false; });
     let dragX: number | null = null, dragBase = 0;
-    wrap.addEventListener('pointerdown', (e) => { dragX = e.clientX; dragBase = offset; paused = true; wrap.setPointerCapture(e.pointerId); });
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragX = e.clientX; dragBase = offset; paused = true;
+      wrap.setPointerCapture(e.pointerId);
+    });
     wrap.addEventListener('pointermove', (e) => {
       if (dragX === null) return;
       offset = dragBase + (e.clientX - dragX);
@@ -119,7 +324,9 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
       if (offset < 0) offset += h;
       track.style.transform = `translate3d(${offset}px,0,0)`;
     });
-    const endDrag = () => { if (dragX !== null) { dragX = null; userPauseUntil = performance.now() + 3200; paused = false; } };
+    const endDrag = () => {
+      if (dragX !== null) { dragX = null; userPauseUntil = performance.now() + 3200; paused = false; }
+    };
     wrap.addEventListener('pointerup', endDrag);
     wrap.addEventListener('pointercancel', endDrag);
     raf = requestAnimationFrame(tick);
