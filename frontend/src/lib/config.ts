@@ -9,9 +9,13 @@ export const API_BASE: string = (import.meta.env.PUBLIC_API_BASE as string) || '
 /** حالت نمایشی: بدون بک‌اند فعال */
 export const DEMO_MODE = API_BASE === '';
 
-/** ساخت مسیر داخلی با پایه — u('/shop') */
+/** ساخت مسیر داخلی با پایه — u('/shop')
+ *  FIX-060: idempotent — اگر مسیر از قبل با BASE شروع شده باشد، دوباره پیشوند نمی‌گیرد
+ *  (باگ قدیمی: لینک‌هایی که یک‌بار u() شده بودند مثل «shop-niliya/shop-niliya/shop» می‌ساختند) */
 export function u(path: string): string {
-  return `${BASE}${path.startsWith('/') ? path : '/' + path}`;
+  const p = path.startsWith('/') ? path : '/' + path;
+  if (BASE && (p === BASE || p.startsWith(BASE + '/'))) return p;
+  return `${BASE}${p}`;
 }
 
 /** ساخت مسیر تصویر عمومی */

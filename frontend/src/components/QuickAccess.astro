@@ -32,7 +32,7 @@ import u from '../lib/config';
   const wrap = document.getElementById('socialFloat');
   const btn = document.getElementById('sfToggle');
   // FIX-052: در موبایل همیشه با حالت بسته شروع کن تا محتوا/تصاویر پوشانده نشود
-  const isMobile = window.matchMedia('(max-width: 760px)').matches;
+  const isMobile = window.matchMedia('(max-width: 880px)').matches;
   const openNow = isMobile ? false : localStorage.getItem('niliya_sf_open') !== '0';
   if (!openNow) wrap?.classList.remove('open');
   btn?.addEventListener('click', () => {
@@ -43,4 +43,14 @@ import u from '../lib/config';
   document.addEventListener('click', (e) => {
     if (wrap && !wrap.contains(e.target as Node)) wrap.classList.remove('open');
   });
+
+  // FIX-060: در موبایل، دکمه شناور تا زمانی که هیرو در دید است مخفی می‌ماند تا روی متن/دکمه‌های هیرو نیفتد
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (isMobile && wrap && hero) {
+    wrap.classList.add('sf-hero-hide');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => wrap.classList.toggle('sf-hero-hide', en.isIntersecting));
+    }, { threshold: 0.12 });
+    io.observe(hero);
+  }
 </script>

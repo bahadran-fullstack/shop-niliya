@@ -30,19 +30,19 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
       </div>
       {link && <a class="btn btn-light btn-sm" href={u(link)}>مشاهده همه</a>}
     </div>
+    {promo && (
+      <a class="cb-promo-tile" href={u(promo.link || link || '/shop')} aria-label={promo.label}>
+        <img src={img(promo.image)} alt={`${promo.label} — ${promo.text}`} loading="lazy" width="760" height="760" />
+        <span class="cb-promo-ov" aria-hidden="true"></span>
+        <span class="cb-promo-copy">
+          <b>{promo.label}</b>
+          <i>{promo.text}</i>
+          <em>مشاهده همه ←</em>
+        </span>
+      </a>
+    )}
     <div class="cb-track-wrap" data-caro-wrap>
       <div class="cb-track" data-caro-track={id}>
-        {promo && (
-          <a class="cb-card cb-promo" href={u(promo.link || link || '/shop')} aria-label={promo.label}>
-            <img src={img(promo.image)} alt={promo.label} loading="lazy" width="400" height="400" />
-            <span class="cb-promo-ov" aria-hidden="true"></span>
-            <span class="cb-promo-copy">
-              <b>{promo.label}</b>
-              <i>{promo.text}</i>
-              <em>مشاهده همه ←</em>
-            </span>
-          </a>
-        )}
         {products.map((p) => (
           <a class="cb-card" href={u(`/product/${p.slug}`)} aria-label={p.name}>
             <span class="cb-img-wrap">

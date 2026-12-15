@@ -19,7 +19,7 @@ interface Props {
 
 const { title, description = 'شاپ نیلیا — فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی با ارسال به تمام نقاط ایران', canonical = '/', ogImage = 'images/logo/og-image.png', jsonLd = [], noindex = false } = Astro.props;
 
-const site = 'https://bahadran-fullstack.github.io/shop-niliya';
+const site = 'https://bahadran-fullstack.github.io';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonicalUrl = canonical.startsWith('http') ? canonical : `${site}${base}${canonical.startsWith('/') ? canonical : '/' + canonical}`;
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${site}${base}/${ogImage.replace(/^\//, '')}`;
