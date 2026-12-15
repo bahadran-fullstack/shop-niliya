@@ -1090,3 +1090,20 @@ body { }
 .caro-banner .cb-heading-actions { display:flex; align-items:center; gap:12px; flex:0 0 auto; }
 .caro-banner .cb-view-all { color:#674878; font-size:12px; font-weight:700; white-space:nowrap; }
 @media (max-width:380px) { .caro-banner .cb-heading-actions { gap:5px; } .caro-banner .cb-nav { gap:4px; } }
+
+
+/* Fixed, same-size lead artwork; only products scroll. */
+.caro-banner { --caro-card-width:215px; }
+.caro-banner .cb-product-row { display:grid; grid-template-columns:var(--caro-card-width) minmax(0,1fr); align-items:stretch; gap:14px; direction:rtl; }
+.caro-banner .cb-track-wrap { min-width:0; width:100%; padding:0; }
+.caro-banner .cb-card { flex-basis:var(--caro-card-width); width:var(--caro-card-width); }
+.caro-banner .cb-pinned { min-width:0; width:var(--caro-card-width); box-sizing:border-box; display:flex; flex-direction:column; padding:10px; border-radius:17px; background:linear-gradient(155deg,#fff 0%,#f3e4f4 60%,#dbc8e9 100%); border:1px solid rgba(255,255,255,.9); box-shadow:0 10px 24px rgba(95,62,111,.16), inset 0 1px 3px rgba(255,255,255,.9); overflow:hidden; color:#412c4f; text-decoration:none; }
+.caro-banner .cb-pinned-image { display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:4/5; border-radius:13px; background:linear-gradient(150deg,#f3e8ed,#e8d7e8); overflow:hidden; }
+.caro-banner .cb-pinned-image img { display:block; width:100%; height:100%; object-fit:contain; }
+.caro-banner .cb-pinned-content { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; gap:5px; text-align:center; padding:9px 2px 2px; line-height:1.45; }
+.caro-banner .cb-pinned-content strong { font-size:14px; color:#53345d; }
+.caro-banner .cb-pinned-content > span:not(.cb-pinned-cta) { font-size:11px; color:#765f7e; }
+.caro-banner .cb-pinned-cta { background:#fff; border-radius:99px; color:#6a4774; font-size:11px; font-weight:700; padding:5px 13px; box-shadow:0 3px 10px #aa8fb445; }
+.caro-banner .cb-pinned:focus-visible { outline:3px solid #a55693; outline-offset:2px; }
+@media (max-width:760px) { .caro-banner { --caro-card-width: min(42vw, 190px); } .caro-banner .cb-card { flex-basis:var(--caro-card-width); width:var(--caro-card-width); } .caro-banner .cb-product-row { gap:14px; } }
+.caro-banner .cb-product-row > .cb-track-wrap { grid-column:auto; order:0; }

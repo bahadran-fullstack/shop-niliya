@@ -9,6 +9,7 @@ interface Props {
   note?: string;
   link?: string;
   products: any[];
+  promo: { image: string; label: string; text: string; link: string };
   [key: string]: any;
 }
 const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, promo, products, ...rest } = Astro.props;
@@ -28,6 +29,11 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
         </div>
       </div>
     </div>
+    <div class="cb-product-row">
+      <a class="cb-pinned" href={u(promo.link)} aria-label={`${promo.label} — مشاهده محصولات`}>
+        <span class="cb-pinned-image"><img src={img(promo.image)} alt="" loading="lazy" width="760" height="760" /></span>
+        <span class="cb-pinned-content"><strong>{promo.label}</strong><span>{promo.text}</span><span class="cb-pinned-cta">مشاهده همه ←</span></span>
+      </a>
     <div class="cb-track-wrap" data-caro-wrap={id} tabindex="0" aria-label={`محصولات ${title}`}>
       <div class="cb-track" data-caro-track={id}>
         {products.map((p) => (
@@ -49,6 +55,7 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
           </article>
         ))}
       </div>
+    </div>
     </div>
   </div>
 </section>

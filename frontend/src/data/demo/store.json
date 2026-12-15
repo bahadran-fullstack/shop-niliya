@@ -84,6 +84,7 @@
   ],
   "notice": "✨ تخفیف ویژه محصولات منتخب · ارسال به سراسر ایران · پشتیبانی واتساپ ۰۹۰۵۰۸۷۰۳۶۷ ✨",
   "cat_cards": [
+    { "slug": "makeup-face", "title": "آرایشی صورت", "color": "pink", "image": "images/categories/face-makeup.webp" },
     {
       "slug": "makeup-lips",
       "title": "آرایشی لب",
