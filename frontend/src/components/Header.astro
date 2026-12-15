@@ -88,7 +88,7 @@ const links = [
         <span class="hb-label" id="accountLabel">ورود | ثبت‌نام</span>
       </a>
       <a class="icon-btn" href={u('/cart')} aria-label="سبد خرید" id="cartBtn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l1.5 12.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.2l2.6 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.5 7H5"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
         <span class="hb-label">سبد خرید</span>
         <span class="cart-count" id="cartCount" data-count={cartCount()} style={cartCount() === 0 ? 'display:none' : ''}>{cartCount()}</span>
       </a>

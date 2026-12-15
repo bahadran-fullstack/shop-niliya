@@ -817,7 +817,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .social-float .sf-item { padding: 9px; }
 .social-float .sf-item svg { display: block; }
 @media (max-width: 768px) {
-  .social-float { left: 0; right: auto; bottom: 76px; padding-inline-start: 10px; }
+  .social-float { left: 10px; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); padding-inline-start: 0; }
   .social-float .sf-list { flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 40px); }
   .social-float.open .sf-list { max-height: 96px; }
   .social-float .sf-item { padding: 7px 11px; font-size: 11.5px; }
@@ -903,7 +903,7 @@ body { }
 
 /* FIX-052: شناور اجتماعی موبایل — چپ صفحه، باز شدن عمودی ستونی نزدیک دکمه اصلی */
 @media (max-width: 760px) {
-  .social-float { left: 12px; bottom: 96px; gap: 8px; flex-direction: column; align-items: flex-start; }
+  .social-float { left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); gap: 8px; flex-direction: column; align-items: flex-start; }
   .social-float .sf-main { width: 46px; height: 46px; }
   /* ترتیب عمودی از بالا: اینستاگرام، واتساپ، تلگرام، بله */
   .social-float .sf-list { flex-direction: column; display: flex; }
@@ -1131,3 +1131,70 @@ body { }
 .caro-banner .cb-track-wrap::-webkit-scrollbar { display:none; width:0; height:0; }
 .caro-banner .cb-discount { position:absolute; z-index:1; top:8px; inset-inline-start:8px; background:#d92e78; color:#fff; border-radius:999px; padding:4px 9px; font-size:12px; font-weight:800; line-height:1.4; box-shadow:0 3px 10px #75204d38; }
 @media (prefers-reduced-motion:reduce) { .caro-banner .cb-pinned-image img { animation:none; } }
+
+
+/* ================= FIX-060b: کاورسل موبایل به سبک modiage (مارکاپ جدید) ================= */
+@media (max-width: 760px) {
+  /* باند تمام‌عرض گرادیان برند — مثل باند رنگی مرجع ولی با پالت نیلیا */
+  .caro-banner {
+    margin-inline: 0; max-width: none; border-radius: 0; box-shadow: none;
+    background: linear-gradient(160deg, #E2519B 0%, #A955C7 78%, #8B6FC0 100%) !important;
+  }
+  .caro-banner.tone-lilac,
+  .caro-banner.tone-pink,
+  .caro-banner.tone-cream { background: linear-gradient(160deg, #E2519B 0%, #A955C7 78%, #8B6FC0 100%) !important; }
+  .caro-banner .cb-inner {
+    display: grid; grid-template-columns: 1fr auto; align-items: center;
+    column-gap: 8px; row-gap: 8px; padding: 14px 12px 16px;
+  }
+  /* تیتر باند: از sr-only به سربرگ سفید راست */
+  .caro-banner .cb-visually-hidden {
+    position: static; width: auto; height: auto; overflow: visible;
+    clip: auto; clip-path: none; white-space: normal;
+    grid-column: 1; grid-row: 1;
+    color: #fff; font-size: 16.5px; font-weight: 800; margin: 0; line-height: 1.5;
+    text-align: right;
+  }
+  /* مشاهده همه: پیل سفید چپ — فلش‌ها در موبایل مخفی (اسکرول لمسی) */
+  .caro-banner .cb-controls { grid-column: 2; grid-row: 1; display: block; }
+  .caro-banner .cb-nav { display: none; }
+  .caro-banner .cb-view-all {
+    display: inline-flex; background: #fff; color: var(--pink-600);
+    font-size: 11.5px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(60, 20, 60, .18); border: none;
+  }
+  .caro-banner .cb-product-row { grid-column: 1 / -1; grid-row: 2; display: block; }
+  .caro-banner .cb-pinned { margin-bottom: 10px; display: flex; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.30); border-radius: 14px; overflow: hidden; }
+  .caro-banner .cb-pinned-image { flex: 0 0 118px; }
+  .caro-banner .cb-pinned-image img { width: 118px; height: 100%; object-fit: cover; }
+  .caro-banner .cb-pinned-content { padding: 10px 12px; color: #fff; }
+  .caro-banner .cb-pinned-content strong { color: #fff; font-size: 14.5px; }
+  .caro-banner .cb-pinned-content span { color: rgba(255,255,255,.92); font-size: 11px; }
+  .caro-banner .cb-pinned-cta { display: inline-block; background: #fff; color: var(--pink-600); border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; margin-top: 7px; }
+  /* رد اسکرول کارت‌ها */
+  .caro-banner .cb-track-wrap { padding-bottom: 4px; }
+  .caro-banner .cb-track { gap: 10px; }
+  .caro-banner .cb-card {
+    position: relative; flex: 0 0 auto; width: min(46vw, 210px);
+    background: #fff; border-radius: 14px;
+    padding: 10px 11px 12px; box-shadow: 0 4px 14px rgba(60, 20, 60, .14);
+  }
+  .caro-banner .cb-img-wrap { border-radius: 10px; background: #fff; }
+  .caro-banner .cb-brand { color: var(--ink-400); font-size: 10px; text-align: right; margin-top: 8px; display: block; }
+  .caro-banner .cb-name {
+    color: var(--ink-900); font-size: 12.5px; font-weight: 700; text-align: right; display: block;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    line-height: 1.7; min-height: 2.6em;
+  }
+  .caro-banner .cb-price-row { justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .caro-banner .cb-price { justify-content: flex-start; gap: 4px; flex-wrap: wrap; }
+  .caro-banner .cb-price b { color: var(--ink-900); font-size: 14.5px; }
+  .caro-banner .cb-price del { color: var(--ink-300); font-size: 10.5px; }
+  .caro-banner .cb-price .cb-unit { font-size: 9.5px; }
+  .caro-banner .cb-add {
+    width: 30px; height: 30px; min-width: 30px; border-radius: 999px;
+    background: var(--pink-600); color: #fff; font-size: 17px; border: none;
+    box-shadow: 0 4px 10px rgba(214, 78, 147, .35);
+  }
+  .caro-banner .cb-discount { font-size: 10.5px; }
+}
