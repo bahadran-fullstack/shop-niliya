@@ -929,3 +929,61 @@ body { }
 .btn-light:hover, .btn-light:focus-visible { background: #fff; color: var(--pink-600); transform: translateY(-2px); }
 .btn:active, .btn-primary:active, .btn-ghost:active { transform: translateY(0) scale(.98); }  /* بازخورد لمس */
 .section-link:hover { color: var(--pink-600); }
+
+
+/* FIX-053: Mobile hero — preserve original photography, remove color wash */
+@media (max-width: 760px) {
+  .hero { margin-top: 8px; }
+  .hero-stage {
+    background: #fff !important;
+    min-height: 0;
+  }
+  .hero-slide {
+    height: min(78svh, 680px) !important;
+    min-height: 520px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .hero-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22% !important;
+    filter: none !important;
+  }
+  .hero-veil { display: none !important; }
+  .hero-copy {
+    max-width: 100%;
+    width: 100%;
+    padding: 18px 16px;
+    gap: 9px;
+    justify-content: flex-end;
+    align-items: center !important;
+    text-align: center !important;
+    background: linear-gradient(to top, rgba(255,255,255,.94) 0%, rgba(255,255,255,.72) 25%, rgba(255,255,255,0) 58%);
+  }
+  .hero-title {
+    max-width: 19ch;
+    margin: 0;
+    line-height: 1.55;
+    font-size: clamp(20px, 5.4vw, 27px);
+    text-wrap: balance;
+  }
+  .hero-title .grad {
+    display: block;
+    margin-top: 2px;
+    background: none !important;
+    -webkit-text-fill-color: var(--lilac-700);
+    color: var(--lilac-700);
+  }
+  .hero-sub {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .hero-chips { margin-top: 2px; gap: 5px; }
+  .hero-chips li { background: rgba(255,255,255,.94); color: var(--ink-800); border: 1px solid var(--line-100); box-shadow: 0 2px 8px rgba(46,40,57,.07); }
+  .hero-ctas { gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .hero-ctas .btn { padding: 9px 15px; font-size: 12px; }
+}
