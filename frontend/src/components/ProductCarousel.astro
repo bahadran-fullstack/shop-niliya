@@ -11,58 +11,42 @@ interface Props {
   products: any[];
   [key: string]: any;
 }
-const { id, title, tone = 'lilac', note, link, badge = '', products, promo, ...rest } = Astro.props;
-const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, promo, products, ...rest } = Astro.props;
 ---
-
-<section class:list={['caro-banner', `tone-${tone}`]} aria-label={title} {...rest}>
+<section class:list={['caro-banner', `tone-${tone}`]} aria-labelledby={`${id}-title`} {...rest}>
   <div class="cb-inner">
-    <div class="cb-side">
-      <p class="cb-kicker">✦ NILIYA</p>
-      {!promo && <h2 class="cb-title">{title}</h2>}
-      {note && <p class="cb-note">{note}</p>}
-      <div class="cb-nav">
-        <button type="button" data-caro-prev={id} aria-label="قبلی">‹</button>
-        <button type="button" data-caro-next={id} aria-label="بعدی">›</button>
+    <div class="cb-heading">
+      <div class="cb-heading-text">
+        <h2 class="cb-title" id={`${id}-title`}>{title}</h2>
+        {note && <p class="cb-note">{note}</p>}
       </div>
-      {link && <a class="btn btn-light btn-sm" href={u(link)}>مشاهده همه</a>}
+      <div class="cb-heading-actions">
+      <a class="cb-view-all" href={u(link)}>مشاهده همه</a>
+      <div class="cb-nav" aria-label={`کنترل ${title}`}>
+        <button type="button" data-caro-prev={id} aria-label="محصولات قبلی">›</button>
+        <button type="button" data-caro-next={id} aria-label="محصولات بعدی">‹</button>
+      </div>
+      </div>
     </div>
-    {promo && (
-      <a class="cb-promo-tile" href={u(promo.link || link || '/shop')} aria-label={promo.label}>
-        <img src={img(promo.image)} alt={`${promo.label} — ${promo.text}`} loading="lazy" width="760" height="760" />
-        <span class="cb-promo-ov" aria-hidden="true"></span>
-        <span class="cb-promo-copy">
-          <h2 class="cb-promo-title">{title}</h2>
-          <i>{promo.text}</i>
-          <em>مشاهده همه ←</em>
-        </span>
-      </a>
-    )}
-    <div class="cb-track-wrap" data-caro-wrap>
+    <div class="cb-track-wrap" data-caro-wrap={id} tabindex="0" aria-label={`محصولات ${title}`}>
       <div class="cb-track" data-caro-track={id}>
         {products.map((p) => (
-          <a class="cb-card" href={u(`/product/${p.slug}`)} aria-label={p.name}>
-            <span class="cb-img-wrap">
+          <article class="cb-card">
+            <a class="cb-img-wrap" href={u(`/product/${p.slug}`)} aria-label={p.name}>
               <img src={img(p.thumb || p.image)} alt={p.name} loading="lazy" width="400" height="500" />
               {p.is_demo && <span class="badge badge-demo">نمایشی</span>}
-            </span>
+            </a>
             <span class="cb-brand">{p.brand_label || ''}</span>
-            <span class="cb-name">{p.name}</span>
-            <span class="cb-price-row">
-              <span class="cb-price">
-                {p.sale_price ? (
-                  <>
-                    <b>{money(p.sale_price)}</b>
-                    <del>{money(p.price)}</del>
-                  </>
-                ) : (
-                  <b>{money(p.price)}</b>
-                )}
+            <a class="cb-name" href={u(`/product/${p.slug}`)}>{p.name}</a>
+            <div class="cb-price-row">
+              <div class="cb-price">
+                <b>{money(p.sale_price && p.sale_price > 0 ? p.sale_price : p.price)}</b>
                 <span class="cb-unit">تومان</span>
-              </span>
-              <button type="button" class="cb-add" data-add="1" data-slug={p.slug} data-name={p.name} data-price={String(p.sale_price || p.price)} data-thumb={p.thumb || p.image} aria-label={`افزودن ${p.name} به سبد خرید`}>+</button>
-            </span>
-          </a>
+                {p.sale_price && p.sale_price > 0 && p.sale_price < p.price && <del>{money(p.price)}</del>}
+              </div>
+              <button type="button" class="cb-add" data-product={JSON.stringify(p)} disabled={p.stock_status === 'out_of_stock'} aria-label={`افزودن ${p.name} به سبد خرید`}>+</button>
+            </div>
+          </article>
         ))}
       </div>
     </div>
@@ -70,82 +54,36 @@ const faNum = (v: number | string) => String(v).replace(/\d/g, (d) => '۰۱۲۳�
 </section>
 
 <script>
-  const SPEED = 28; // px/s — حرکت آرام
-  document.querySelectorAll<HTMLElement>('.cb-track').forEach((track) => {
-    const id = track.dataset.caroTrack;
-    const wrap = track.closest<HTMLElement>('.cb-track-wrap');
-    if (!wrap) return;
-    // کپی مجموعه برای حلقه بی‌درز
-    track.innerHTML += track.innerHTML;
-    let offset = 0, paused = false, userPauseUntil = 0, last = performance.now(), raf = 0;
-    const half = () => track.scrollWidth / 2;
-    function tick(now: number) {
-      const dt = Math.min(50, now - last); last = now;
-      if (!paused && now > userPauseUntil) {
-        offset += (SPEED * dt) / 1000;
-        const h = half();
-        if (offset >= h) offset -= h;
-        track.style.transform = `translate3d(${offset}px,0,0)`;
-      }
-      raf = requestAnimationFrame(tick);
-    }
-    function tween(dx: number, ms = 380) {
-      const from = offset, to = Math.max(0, from + dx), t0 = performance.now();
-      paused = true;
-      const step = (n: number) => {
-        const k = Math.min(1, (n - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-        offset = from + (to - from) * e;
-        const h = half();
-        if (offset >= h) offset -= h;
-        if (offset < 0) offset += h;
-        track.style.transform = `translate3d(${offset}px,0,0)`;
-        if (k < 1) requestAnimationFrame(step);
-        else { userPauseUntil = performance.now() + 2600; paused = false; }
-      };
-      requestAnimationFrame(step);
-    }
-    const cardW = () => (track.querySelector<HTMLElement>('.cb-card')?.offsetWidth || 250) + 14;
-    document.querySelector<HTMLButtonElement>(`[data-caro-next="${id}"]`)?.addEventListener('click', () => tween(-cardW()));
-    document.querySelector<HTMLButtonElement>(`[data-caro-prev="${id}"]`)?.addEventListener('click', () => tween(cardW()));
-    wrap.addEventListener('mouseenter', () => { paused = true; });
-    wrap.addEventListener('mouseleave', () => { paused = false; });
-    let dragX: number | null = null, dragBase = 0;
-    wrap.addEventListener('pointerdown', (e) => { dragX = e.clientX; dragBase = offset; paused = true; wrap.setPointerCapture(e.pointerId); });
-    wrap.addEventListener('pointermove', (e) => {
-      if (dragX === null) return;
-      offset = dragBase + (e.clientX - dragX);
-      const h = half();
-      if (offset >= h) offset -= h;
-      if (offset < 0) offset += h;
-      track.style.transform = `translate3d(${offset}px,0,0)`;
+  document.querySelectorAll<HTMLElement>('[data-caro-wrap]').forEach((wrap) => {
+    const id = wrap.dataset.caroWrap;
+    const section = wrap.closest<HTMLElement>('.caro-banner');
+    if (!section) return;
+    const cardWidth = () => (wrap.querySelector<HTMLElement>('.cb-card')?.offsetWidth || 200) + 14;
+    const scroll = (direction: number) => wrap.scrollBy({ left: direction * cardWidth(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    section.querySelector<HTMLButtonElement>(`[data-caro-next="${id}"]`)?.addEventListener('click', () => scroll(-1));
+    section.querySelector<HTMLButtonElement>(`[data-caro-prev="${id}"]`)?.addEventListener('click', () => scroll(1));
+    wrap.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.cb-add');
+      if (!button || button.disabled || !button.dataset.product) return;
+      try {
+        const product = JSON.parse(button.dataset.product);
+        window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: product }));
+        button.textContent = '✓';
+        window.setTimeout(() => { button.textContent = '+'; }, 1200);
+      } catch { /* Invalid product data is not added to the cart. */ }
     });
-    const endDrag = () => { if (dragX !== null) { dragX = null; userPauseUntil = performance.now() + 3200; paused = false; } };
-    wrap.addEventListener('pointerup', endDrag);
-    wrap.addEventListener('pointercancel', endDrag);
-    raf = requestAnimationFrame(tick);
-    document.addEventListener('visibilitychange', () => { paused = document.hidden; });
-
-    // FIX-029: افزودن مینیمال به سبد از روی کارت
-    track.querySelectorAll<HTMLButtonElement>('.cb-add').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const cart = JSON.parse(localStorage.getItem('niliya_cart_v2') || '[]');
-        const slug = btn.dataset.slug;
-        const ex = cart.find((l) => l.slug === slug);
-        if (ex) ex.qty += 1;
-        else cart.push({ product_id: slug, slug, name: btn.dataset.name, variant_id: null, variant_name: '', unit_price: Number(btn.dataset.price) || 0, qty: 1, thumb: btn.dataset.thumb || '' });
-        localStorage.setItem('niliya_cart_v2', JSON.stringify(cart));
-        const badge = document.getElementById('cartCount');
-        if (badge) {
-          const n = cart.reduce((s, l) => s + l.qty, 0);
-          badge.textContent = String(n);
-          badge.style.display = '';
-        }
-        btn.classList.add('added');
-        btn.textContent = '✓';
-        setTimeout(() => { btn.classList.remove('added'); btn.textContent = '+'; }, 1200);
-      });
+    let downX = 0, initialScroll = 0, dragging = false, moved = false;
+    wrap.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as HTMLElement).closest('button')) return;
+      downX = event.clientX; initialScroll = wrap.scrollLeft; dragging = true; moved = false;
     });
+    window.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const dx = event.clientX - downX;
+      if (Math.abs(dx) > 5) moved = true;
+      if (moved) { wrap.scrollLeft = initialScroll - dx; event.preventDefault(); }
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    wrap.addEventListener('click', (event) => { if (moved) { event.preventDefault(); event.stopPropagation(); moved = false; } }, true);
   });
 </script>
