@@ -1107,3 +1107,15 @@ body { }
 .caro-banner .cb-pinned:focus-visible { outline:3px solid #a55693; outline-offset:2px; }
 @media (max-width:760px) { .caro-banner { --caro-card-width: min(42vw, 190px); } .caro-banner .cb-card { flex-basis:var(--caro-card-width); width:var(--caro-card-width); } .caro-banner .cb-product-row { gap:14px; } }
 .caro-banner .cb-product-row > .cb-track-wrap { grid-column:auto; order:0; }
+
+
+/* Quiet carousel controls and a floating lead illustration. */
+.cb-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.caro-banner .cb-inner { gap:12px; }
+.caro-banner .cb-controls { display:flex; align-items:center; justify-content:flex-end; gap:12px; direction:rtl; }
+.caro-banner .cb-controls .cb-view-all { background:rgba(255,255,255,.78); border:1px solid rgba(133,91,153,.18); border-radius:999px; padding:8px 14px; line-height:1.4; }
+.caro-banner .cb-controls .cb-nav button { width:38px; height:38px; }
+.caro-banner .cb-pinned-image { position:relative; background:#ede0f0; }
+.caro-banner .cb-pinned-image img { border-radius:13px; transform-origin:center; animation:niliya-beauty-float 4.8s ease-in-out infinite; will-change:transform; }
+@keyframes niliya-beauty-float { 0%,100% { transform:translateY(0) rotate(0deg) scale(.96); } 50% { transform:translateY(-5px) rotate(1.5deg) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .caro-banner .cb-pinned-image img { animation:none; } .caro-banner .cb-track-wrap { scroll-behavior:auto; } }

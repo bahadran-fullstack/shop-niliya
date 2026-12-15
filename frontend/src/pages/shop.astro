@@ -178,7 +178,6 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
       <div class="product-body">
         <div class="product-meta">
           <span class="product-brand">${brand ? brand.name : ''}</span>
-          ${p.is_demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}
         </div>
         <p class="product-title"><a href="${base}/product/${p.slug}">${p.name}</a></p>
         ${p.rating && p.rating.count ? `<span class="product-rating">★ ${p.rating.avg} <span style="color:var(--ink-300)">(${fa(p.rating.count)} نظر)</span></span>` : ''}

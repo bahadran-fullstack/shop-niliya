@@ -142,7 +142,6 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
       <div class="product-body">
         <div class="product-meta">
           <span class="product-brand"></span>
-          ${p.is_demo ? '<span class="badge badge-demo">نمایشی</span>' : ''}
         </div>
         <p class="product-title"><a href="${base}/product/${p.slug}">${p.name}</a></p>
         ${p.rating && p.rating.count ? `<span class="product-rating">★ ${p.rating.avg} <span style="color:var(--ink-300)">(${fa(p.rating.count)} نظر)</span></span>` : ''}

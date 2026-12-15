@@ -16,19 +16,7 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
 ---
 <section class:list={['caro-banner', `tone-${tone}`]} aria-labelledby={`${id}-title`} {...rest}>
   <div class="cb-inner">
-    <div class="cb-heading">
-      <div class="cb-heading-text">
-        <h2 class="cb-title" id={`${id}-title`}>{title}</h2>
-        {note && <p class="cb-note">{note}</p>}
-      </div>
-      <div class="cb-heading-actions">
-        <a class="cb-view-all" href={u(link)}>مشاهده همه</a>
-        <div class="cb-nav" aria-label={`کنترل ${title}`}>
-          <button type="button" data-caro-prev={id} aria-label="محصولات قبلی">›</button>
-          <button type="button" data-caro-next={id} aria-label="محصولات بعدی">‹</button>
-        </div>
-      </div>
-    </div>
+    <h2 class="cb-visually-hidden" id={`${id}-title`}>{title}</h2>
     <div class="cb-product-row">
       <a class="cb-pinned" href={u(promo.link)} aria-label={`${promo.label} — مشاهده محصولات`}>
         <span class="cb-pinned-image"><img src={img(promo.image)} alt="" loading="lazy" width="760" height="760" /></span>
@@ -40,7 +28,6 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
           <article class="cb-card">
             <a class="cb-img-wrap" href={u(`/product/${p.slug}`)} aria-label={p.name}>
               <img src={img(p.thumb || p.image)} alt={p.name} loading="lazy" width="400" height="500" />
-              {p.is_demo && <span class="badge badge-demo">نمایشی</span>}
             </a>
             <span class="cb-brand">{p.brand_label || ''}</span>
             <a class="cb-name" href={u(`/product/${p.slug}`)}>{p.name}</a>
@@ -57,6 +44,13 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
       </div>
     </div>
     </div>
+    <div class="cb-controls">
+      <a class="cb-view-all" href={u(link)}>مشاهده همه <span aria-hidden="true">←</span></a>
+      <div class="cb-nav" aria-label={`کنترل ${title}`}>
+        <button type="button" data-caro-prev={id} aria-label="محصولات قبلی">›</button>
+        <button type="button" data-caro-next={id} aria-label="محصولات بعدی">‹</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -65,6 +59,24 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
     const id = wrap.dataset.caroWrap;
     const section = wrap.closest<HTMLElement>('.caro-banner');
     if (!section) return;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let lastInteraction = 0, inView = false, interacting = false;
+    const markInteraction = () => { lastInteraction = Date.now(); };
+    const observer = new IntersectionObserver((entries) => { inView = entries[0]?.isIntersecting ?? false; }, { threshold: 0.2 });
+    observer.observe(section);
+    section.addEventListener('pointerenter', () => { interacting = true; });
+    section.addEventListener('pointerleave', () => { interacting = false; });
+    section.addEventListener('focusin', () => { interacting = true; markInteraction(); });
+    section.addEventListener('focusout', (event) => { if (!section.contains(event.relatedTarget as Node | null)) interacting = false; });
+    section.addEventListener('pointerdown', markInteraction);
+    section.addEventListener('wheel', markInteraction, { passive: true });
+    section.addEventListener('keydown', markInteraction);
+    window.setInterval(() => {
+      if (!inView || document.hidden || reducedMotion.matches || interacting || Date.now() - lastInteraction < 7000 || wrap.scrollWidth <= wrap.clientWidth + 1) return;
+      const atEnd = Math.abs(wrap.scrollLeft) >= wrap.scrollWidth - wrap.clientWidth - 2;
+      if (atEnd) wrap.scrollTo({ left: 0, behavior: 'smooth' });
+      else wrap.scrollBy({ left: -cardWidth(), behavior: 'smooth' });
+    }, 4500);
     const cardWidth = () => (wrap.querySelector<HTMLElement>('.cb-card')?.offsetWidth || 200) + 14;
     const scroll = (direction: number) => wrap.scrollBy({ left: direction * cardWidth(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     section.querySelector<HTMLButtonElement>(`[data-caro-next="${id}"]`)?.addEventListener('click', () => scroll(-1));
@@ -91,6 +103,7 @@ const { id, title, tone = 'lilac', note, link = '/shop', badge, badgeColor, prom
       if (moved) { wrap.scrollLeft = initialScroll - dx; event.preventDefault(); }
     });
     window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointercancel', () => { dragging = false; });
     wrap.addEventListener('click', (event) => { if (moved) { event.preventDefault(); event.stopPropagation(); moved = false; } }, true);
   });
 </script>

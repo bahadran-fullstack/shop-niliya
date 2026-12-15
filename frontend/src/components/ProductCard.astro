@@ -28,7 +28,6 @@ const payload = JSON.stringify(p).replace(/"/g, '&quot;');
   <div class="product-body">
     <div class="product-meta">
       <span class="product-brand">{brandName ?? ''}</span>
-      {p.is_demo && <span class="badge badge-demo">نمایشی</span>}
     </div>
     <p class="product-title"><a href={u(`/product/${p.slug}`)}>{p.name}</a></p>
     {p.rating && p.rating.count > 0 && (
