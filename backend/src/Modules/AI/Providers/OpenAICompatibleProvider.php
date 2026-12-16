@@ -18,19 +18,35 @@ final class OpenAICompatibleProvider implements AIProviderInterface
         return 'openai-compatible';
     }
 
-    private function base(): string
+    private function setting(string $key, string $fallback = ''): string
     {
-        return rtrim((string) Config::get('AI_API_BASE', 'https://api.openai.com/v1'), '/');
+        return trim((string) \ShopNiliya\Services\SettingRepository::get($key, $fallback));
     }
 
+    private function base(): string
+    {
+        $fromPanel = $this->setting('ai_api_base');
+        return rtrim($fromPanel !== '' ? $fromPanel : (string) Config::get('AI_API_BASE', 'https://api.openai.com/v1'), '/');
+    }
+
+    /** کلید فقط از SecretStore (رمزنگاری‌شده در دیتابیس) یا env سرور خوانده می‌شود — هرگز از فرانت‌اند. */
     private function key(): string
     {
+        $stored = $this->setting('ai_api_key');
+        if ($stored !== '') {
+            try {
+                return str_starts_with($stored, 'enc:v1:') ? \ShopNiliya\Services\SecretStore::decrypt($stored) : $stored;
+            } catch (\Throwable) {
+                return '';
+            }
+        }
         return (string) (Config::get('AI_API_KEY') ?? '');
     }
 
     private function model(): string
     {
-        return (string) (Config::get('AI_MODEL') ?? 'gpt-4o-mini');
+        $fromPanel = $this->setting('ai_model');
+        return $fromPanel !== '' ? $fromPanel : (string) (Config::get('AI_MODEL') ?? 'gpt-4o-mini');
     }
 
     public function isConfigured(): bool
@@ -46,7 +62,7 @@ final class OpenAICompatibleProvider implements AIProviderInterface
         $payload = json_encode([
             'model' => $options['model'] ?? $this->model(),
             'messages' => [
-                ['role' => 'system', 'content' => $options['system'] ?? 'تو دستیار فروشگاه محصولات آرایشی و بهداشتی شاپ نیلیا هستی و فارسی طبیعی می‌نویسی.'],
+                ['role' => 'system', 'content' => $options['system'] ?? 'تو دستیار فروشگاه محصولات آرایشی و بهداشتی نیلیا شاپ هستی و فارسی طبیعی می‌نویسی.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
             'max_tokens' => $options['max_tokens'] ?? 600,

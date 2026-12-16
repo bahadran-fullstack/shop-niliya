@@ -1,0 +1,237 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import store from '../../data/demo/store.json';
+import { PROVINCES } from '../../data/geo';
+
+const ship = store.shipping;
+const provRates = (ship.province_rates ?? []).map((r) => ({ ...r }));
+const cityRates = ship.rates.filter((r) => r.city !== '__other__');
+const other = ship.rates.find((r) => r.city === '__other__') ?? { base: ship.base_cost };
+const methods = store.shipping_methods;
+---
+<AdminLayout title="تنظیمات ارسال و حمل‌ونقل" active="/admin/shipping">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">تنظیمات ارسال و حمل‌ونقل — هزینه پیش‌فرض، تعرفه هر استان، تعرفه شهرها، ارسال رایگان و روش‌های ارسال (FIX-067)</span>
+    <button class="btn btn-primary" id="saveAll" style="margin-right:auto">💾 ذخیره همه تنظیمات</button>
+  </div>
+
+  <div class="admin-table-wrap" style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">۱) تنظیمات عمومی ارسال</h3>
+    <div class="form-grid">
+      <div class="field"><label>حالت محاسبه</label>
+        <select class="input" id="sMode">
+          <option value="auto" selected={ship.mode !== 'manual'}>خودکار (بر اساس تعرفه)</option>
+          <option value="manual" selected={ship.mode === 'manual'}>دستی (پس از تأیید مدیر)</option>
+        </select>
+      </div>
+      <div class="field"><label>شهر مبدأ</label><input class="input" id="sOrigin" value={ship.origin_city} /></div>
+      <div class="field"><label>هزینه پیش‌فرض (سایر شهرها — تومان)</label><input class="input" id="sBase" type="number" value={other.base} /></div>
+      <div class="field"><label>هزینه هر گام وزن (تومان)</label><input class="input" id="sStepCost" type="number" value={ship.weight_step_cost} /></div>
+      <div class="field"><label>گام وزن (کیلوگرم)</label><input class="input" id="sStepKg" type="number" step="0.1" value={ship.weight_step_kg} /></div>
+      <div class="field"><label>حداقل هزینه ارسال</label><input class="input" id="sMin" type="number" value={ship.min_cost} /></div>
+      <div class="field"><label>حداکثر هزینه ارسال</label><input class="input" id="sMax" type="number" value={ship.max_cost} /></div>
+      <div class="field"><label>سقف ارسال رایگان (تومان)</label><input class="input" id="sFree" type="number" value={ship.free_above} /></div>
+      <div class="field"><label>وزن پیش‌فرض هر قلم (kg)</label><input class="input" id="sWeight" type="number" step="0.1" value={ship.weight_default_per_item_kg} /></div>
+      <div class="field"><label>ارسال رایگان</label>
+        <label class="filter-check" style="margin-top:8px"><input type="checkbox" id="sFreeOn" checked={ship.free_enabled !== false} /> فعال‌سازی ارسال رایگان بالای سقف</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-table-wrap" style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">۲) تعرفه استان‌ها (هزینه پایه هر استان — تومان)</h3>
+    <div class="admin-table-wrap"><table class="admin-table" id="provTable">
+      <thead><tr><th>استان</th><th>هزینه پایه (تومان)</th><th>فعال</th></tr></thead>
+      <tbody>
+        {PROVINCES.map((p) => {
+          const pr = provRates.find((r) => r.province === p.name) ?? { base: 55000, active: true };
+          return (
+            <tr data-prov={p.name}>
+              <td><strong>{p.name}</strong></td>
+              <td><input class="input prov-base" type="number" value={pr.base} style="max-width:140px" /></td>
+              <td><input type="checkbox" class="prov-active" checked={pr.active !== false} style="accent-color:var(--ok)" /></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="admin-table-wrap" style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">۳) تعرفه اختصاصی شهرها (بر استان و شهر — اختیاری)</h3>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap">
+      <div class="field" style="margin:0"><label>استان</label>
+        <select class="input" id="addProv" style="max-width:200px">{PROVINCES.map((p) => <option value={p.name}>{p.name}</option>)}</select>
+      </div>
+      <div class="field" style="margin:0"><label>شهر</label><select class="input" id="addCity" style="max-width:200px"></select></div>
+      <div class="field" style="margin:0"><label>هزینه (تومان)</label><input class="input" id="addBase" type="number" value="50000" style="max-width:140px" /></div>
+      <button class="btn btn-soft" id="addCityBtn" type="button">＋ افزودن تعرفه شهر</button>
+    </div>
+    <table class="admin-table" id="cityTable">
+      <thead><tr><th>استان</th><th>شهر</th><th>هزینه (تومان)</th><th>فعال</th><th>حذف</th></tr></thead>
+      <tbody>
+        {cityRates.map((r) => (
+          <tr data-city={r.city}>
+            <td>{(r.province ?? '—')}</td>
+            <td><strong>{r.city}</strong></td>
+            <td><input class="input city-base" type="number" value={r.base} style="max-width:140px" /></td>
+            <td><input type="checkbox" class="city-active" checked={r.active !== false} style="accent-color:var(--ok)" /></td>
+            <td><button class="btn btn-sm btn-outline city-del" style="color:var(--danger)">حذف</button></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="admin-table-wrap" style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">۴) روش‌های ارسال</h3>
+    <table class="admin-table" id="methodTable">
+      <thead><tr><th>نام</th><th>توضیح</th><th>هزینه ثابت (۰ = بر اساس تعرفه)</th><th>فعال</th><th>ترتیب</th></tr></thead>
+      <tbody>
+        {methods.map((m) => (
+          <tr data-mid={m.id}>
+            <td><input class="input m-name" value={m.name} style="max-width:160px" /></td>
+            <td><input class="input m-desc" value={m.description} style="min-width:260px" /></td>
+            <td><input class="input m-cost" type="number" value={m.cost} style="max-width:140px" /></td>
+            <td><input type="checkbox" class="m-active" checked={m.active !== false} style="accent-color:var(--ok)" /></td>
+            <td><input class="input m-sort" type="number" value={m.id} style="max-width:70px" /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="admin-table-wrap" style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px">
+    <h3 style="margin-bottom:14px">۵) آزمایش استعلام ارسال</h3>
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      <div class="field" style="margin:0"><label>استان</label><select class="input" id="tProv">{PROVINCES.map((p) => <option value={p.name}>{p.name}</option>)}</select></div>
+      <div class="field" style="margin:0"><label>شهر</label><select class="input" id="tCity"></select></div>
+      <button class="btn btn-soft" id="tBtn" type="button">محاسبه</button>
+      <span id="tResult" style="font-weight:700;color:var(--ok)"></span>
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), PROVINCES: PROVINCES.map((p) => ({ name: p.name, cities: p.cities })), initialProv: provRates.map((r) => ({ ...r })), initialCity: cityRates.map((r) => ({ ...r })), initialOther: other, initialMethods: methods, initialShip: { mode: ship.mode, origin_city: ship.origin_city, weight_step_cost: ship.weight_step_cost, weight_step_kg: ship.weight_step_kg, min_cost: ship.min_cost, max_cost: ship.max_cost, free_above: ship.free_above, free_enabled: ship.free_enabled !== false, weight_default_per_item_kg: ship.weight_default_per_item_kg } }}>
+  const $ = (id) => document.getElementById(id);
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+
+  // --- شهرهای وابسته به استان (افزودن تعرفه + آزمایش) ---
+  function fillCity(sel, prov) {
+    sel.innerHTML = '<option value="">شهر…</option>';
+    const p = PROVINCES.find((x) => x.name === prov);
+    (p ? p.cities : []).forEach((c) => {
+      const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o);
+    });
+  }
+  fillCity($('addCity'), $('addProv').value);
+  fillCity($('tCity'), $('tProv').value);
+  $('addProv').addEventListener('change', () => fillCity($('addCity'), $('addProv').value));
+  $('tProv').addEventListener('change', () => fillCity($('tCity'), $('tProv').value));
+
+  // --- افزودن/حذف تعرفه شهر ---
+  $('addCityBtn').addEventListener('click', () => {
+    const prov = $('addProv').value, city = $('addCity').value, base = Number($('addBase').value) || 0;
+    if (!city) { toast('شهر را انتخاب کنید.', 'err'); return; }
+    if (document.querySelector('#cityTable tr[data-city="' + city + '"]')) { toast('تعرفه این شهر قبلاً ثبت شده است.', 'err'); return; }
+    const tr = document.createElement('tr');
+    tr.dataset.city = city;
+    tr.innerHTML = '<td>' + prov + '</td><td><strong>' + city + '</strong></td>' +
+      '<td><input class="input city-base" type="number" value="' + base + '" style="max-width:140px"></td>' +
+      '<td><input type="checkbox" class="city-active" checked style="accent-color:var(--ok)"></td>' +
+      '<td><button class="btn btn-sm btn-outline city-del" style="color:var(--danger)">حذف</button></td>';
+    $('cityTable').querySelector('tbody').appendChild(tr);
+    bindDel();
+    toast('سطر تعرفه شهر افزوده شد — برای اعمال، ذخیره کنید.');
+  });
+  function bindDel() {
+    document.querySelectorAll('.city-del').forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      b.addEventListener('click', () => b.closest('tr').remove());
+    });
+  }
+  bindDel();
+
+  // --- آزمایش استعلام (نسخه نمایشی، همان منطق سرور) ---
+  $('tBtn').addEventListener('click', () => {
+    const prov = $('tProv').value, city = $('tCity').value;
+    if (!city) { toast('شهر را انتخاب کنید.', 'err'); return; }
+    const mode = $('sMode').value;
+    if (mode === 'manual') { $('tResult').textContent = 'حالت دستی — هزینه پس از تأیید مدیر'; return; }
+    const sub = 0;
+    if ($('sFreeOn').checked && sub >= Number($('sFree').value)) { $('tResult').textContent = 'ارسال رایگان'; return; }
+    const cr = document.querySelector('#cityTable tr[data-city="' + city + '"]');
+    const pr = document.querySelector('#provTable tr[data-prov="' + prov + '"]');
+    let rate = { base: Number($('sBase').value) };
+    if (cr && cr.querySelector('.city-active').checked) rate = { base: Number(cr.querySelector('.city-base').value) };
+    else if (pr && pr.querySelector('.prov-active').checked) rate = { base: Number(pr.querySelector('.prov-base').value) };
+    let cost = Math.min(Math.max(rate.base, Number($('sMin').value)), Math.max(Number($('sMax').value), rate.base));
+    $('tResult').textContent = cost.toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]) + ' تومان';
+  });
+
+  // --- ذخیره همه ---
+  $('saveAll').addEventListener('click', async () => {
+    const cfg = {
+      mode: $('sMode').value,
+      origin_city: $('sOrigin').value.trim(),
+      base_cost: Number($('sBase').value) || 0,
+      weight_step_cost: Number($('sStepCost').value) || 0,
+      weight_step_kg: Number($('sStepKg').value) || 0.5,
+      min_cost: Number($('sMin').value) || 0,
+      max_cost: Number($('sMax').value) || 0,
+      free_above: Number($('sFree').value) || 0,
+      free_enabled: $('sFreeOn').checked,
+      weight_default_per_item_kg: Number($('sWeight').value) || 0.3,
+      province_rates: [...document.querySelectorAll('#provTable tbody tr')].map((tr) => ({
+        province: tr.dataset.prov, base: Number(tr.querySelector('.prov-base').value) || 0,
+        zone: 'استانی', active: tr.querySelector('.prov-active').checked,
+      })),
+      rates: [
+        ...[...document.querySelectorAll('#cityTable tbody tr')].map((tr) => ({
+          province: tr.querySelector('td').textContent.trim(), city: tr.dataset.city,
+          base: Number(tr.querySelector('.city-base').value) || 0, km: 0, per_km: 0,
+          zone: 'شهر', active: tr.querySelector('.city-active').checked,
+        })),
+        { city: '__other__', zone: 'سایر', base: Number($('sBase').value) || 0, km: 0, per_km: 0, active: true },
+      ],
+    };
+    const methods = [...document.querySelectorAll('#methodTable tbody tr')].map((tr) => ({
+      id: Number(tr.dataset.mid),
+      name: tr.querySelector('.m-name').value.trim(),
+      description: tr.querySelector('.m-desc').value.trim(),
+      cost: Number(tr.querySelector('.m-cost').value) || 0,
+      is_active: tr.querySelector('.m-active').checked,
+      sort_order: Number(tr.querySelector('.m-sort').value) || 0,
+    }));
+
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/content-bundle', {
+          method: 'PUT', headers: headers(),
+          body: JSON.stringify({ shipping_config: cfg }),
+        });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        for (const m of methods) {
+          const r2 = await fetch(apiBase + '/api/v1/admin/shipping-methods/' + m.id, {
+            method: 'PUT', headers: headers(), body: JSON.stringify(m),
+          });
+          const j2 = await r2.json();
+          if (!j2.ok) throw new Error(j2.error);
+        }
+        toast('تنظیمات ارسال روی سرور ذخیره شد ✓');
+      } catch (e) { toast(e.message, 'err'); }
+      return;
+    }
+    // نسخه نمایشی: بلافاصله روی فروشگاه اعمال می‌شود
+    localStorage.setItem('niliya_shipping_config', JSON.stringify(cfg));
+    localStorage.setItem('niliya_shipping_methods', JSON.stringify(methods));
+    toast('ذخیره شد ✓ — هزینه ارسال در سبد و تسویه‌حساب به‌روز شد');
+  });
+</script>

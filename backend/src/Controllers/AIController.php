@@ -21,14 +21,21 @@ final class AIController
         $action = (string) ($params['action'] ?? '');
         $input = is_array($req->input('input')) ? $req->input('input') : [];
 
-        if (!in_array($action, ['product-description', 'seo-suggest', 'category-suggest', 'blog-draft', 'customer-reply'], true)) {
+        if (!in_array($action, ['product-description', 'product-title', 'attribute-suggest', 'banner-copy', 'seo-suggest', 'category-suggest', 'blog-draft', 'customer-reply'], true)) {
             Response::error('اقدام نامعتبر است.');
+        }
+        if (!AIManager::isEnabled()) {
+            Response::error(
+                'قابلیت هوش مصنوعی غیرفعال است؛ از صفحه «تنظیمات هوش مصنوعی» پنل آن را فعال کنید.',
+                503,
+                ['ai_ready' => false, 'enabled' => false, 'status' => AIManager::statusInfo()]
+            );
         }
         if (!AIManager::isReady()) {
             Response::error(
-                'سرویس هوش مصنوعی فعال نیست؛ پس از تنظیم AI_API_KEY در پیکربندی سرور در دسترس می‌شود.',
+                'کلید API ذخیره نشده است؛ در صفحه «تنظیمات هوش مصنوعی» کلید را وارد و ذخیره کنید.',
                 503,
-                ['ai_ready' => false]
+                ['ai_ready' => false, 'enabled' => true, 'status' => AIManager::statusInfo()]
             );
         }
         \ShopNiliya\Core\RateLimiter::throttle('ai', (string) $admin['id'], 30, 600);
@@ -45,6 +52,6 @@ final class AIController
     public static function status(Request $req, array $params): void
     {
         AuthService::authenticate($req);
-        Response::ok(['data' => ['ai_ready' => AIManager::isReady(), 'provider' => AIManager::provider()->name()]]);
+        Response::ok(['data' => AIManager::statusInfo()]);
     }
 }

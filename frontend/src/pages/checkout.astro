@@ -3,19 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { u } from '../lib/config';
 import store from '../data/demo/store.json';
+import { shipProvinces, geoCitiesOf } from '../lib/shipping';
 
-const provinces = [
-  'آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری',
-  'خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین',
-  'قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد',
-];
-const methods = store.shipping_methods;
-const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__other__').map((r) => r.city);
+const methods = store.shipping_methods.filter((m) => m.active !== false);
+const provinces = shipProvinces();
 ---
-
-<BaseLayout title="تسویه حساب" description="ثبت سفارش در شاپ نیلیا" canonical="/checkout" noindex>
+<BaseLayout title="تسویه حساب" description="ثبت سفارش در نیلیا شاپ" canonical="/checkout" noindex>
   <Header />
   <div class="container section">
     <Breadcrumbs items={[{ label: 'سبد خرید', href: '/cart' }, { label: 'تسویه حساب' }]} />
@@ -28,8 +22,7 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
     </div>
 
     <div class="demo-note" style="margin-bottom:18px">
-      🛈 در حالت نمایشی (GitHub Pages) سفارش بدون اتصال به سرور ثبت می‌شود و «کد سفارش نمایشی» می‌گیرد.
-      پس از انتقال به هاست واقعی، فرم به API بک‌اند متصل شده و سفارش واقعی با پرداخت آنلاین ثبت می‌گردد.
+      🛈 در حالت نمایشی سفارش بدون اتصال به سرور ثبت می‌شود. هزینه ارسال بر اساس استان و شهر مقصد از تعرفه فروشگاه محاسبه می‌شود.
     </div>
 
     <div class="cart-layout">
@@ -56,10 +49,8 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
           </div>
           <div class="field">
             <label for="city">شهر *</label>
-            <select class="input" id="city" name="city" required autocomplete="address-level2">
-              <option value="">انتخاب کنید…</option>
-              {shipCities.map((ct) => <option value={ct}>{ct}</option>)}
-              <option value="__other__">سایر شهرها</option>
+            <select class="input" id="city" name="city" required autocomplete="address-level2" disabled>
+              <option value="">ابتدا استان را انتخاب کنید…</option>
             </select>
             <div class="field-error" data-err="city"></div>
           </div>
@@ -107,65 +98,109 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
         <div id="checkoutItems" style="max-height:260px;overflow:auto"></div>
         <div class="summary-row"><span>جمع کالاها</span><strong id="sumSubtotal">—</strong></div>
         <div class="summary-row"><span>تخفیف کد</span><strong id="sumDiscount">۰ تومان</strong></div>
-        <div class="summary-row"><span>هزینه ارسال</span><span class="free" id="sumShip">شهر را انتخاب کنید</span></div>
+        <div class="summary-row"><span>هزینه ارسال</span><span class="free" id="sumShip">مقصد را انتخاب کنید</span></div>
         <div class="summary-row total"><span>مبلغ نهایی</span><strong id="sumTotal">—</strong></div>
 
         <h4 style="margin-top:16px">روش پرداخت</h4>
-        <label class="filter-check" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px">
-          <input type="radio" name="payment_gateway" value="online" checked style="accent-color:var(--lilac-600)" />
-          <span>پرداخت آنلاین (درگاه بانکی)</span>
-        </label>
+        <div id="payMethods">
+          <label class="filter-check" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px">
+            <input type="radio" name="payment_method" value="online" checked style="accent-color:var(--lilac-600)" />
+            <span><strong>پرداخت آنلاین</strong> — اتصال به درگاه بانکی و پرداخت امن</span>
+          </label>
+          <label class="filter-check" id="codLabel" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px;margin-top:8px">
+            <input type="radio" name="payment_method" value="cod" style="accent-color:var(--lilac-600)" />
+            <span><strong>پرداخت در محل (هنگام تحویل سفارش)</strong><br />
+            <small style="color:var(--ink-500)">هزینه سفارش را پس از دریافت بسته، هنگام تحویل پرداخت کنید.</small></span>
+          </label>
+        </div>
         <button class="btn btn-primary btn-lg" id="submitOrder" style="width:100%;margin-top:16px">ثبت و پرداخت سفارش</button>
-        <p style="font-size:12px;color:var(--ink-300);margin-top:10px">با ثبت سفارش، قوانین و مقررات شاپ نیلیا را می‌پذیرید.</p>
+        <p style="font-size:12px;color:var(--ink-300);margin-top:10px">با ثبت سفارش، قوانین و مقررات نیلیا شاپ را می‌پذیرید.</p>
       </aside>
     </div>
   </div>
   <Footer />
 </BaseLayout>
 
-<script define:vars={{ base: import.meta.env.BASE_URL.replace(/\/$/, ''), apiBase: (import.meta.env.PUBLIC_API_BASE || ''), SHIPPING_CFG: store.shipping }}>
-  // --- وضعیت سفارش سمت کلاینت ---
+<script define:vars={{ base: import.meta.env.BASE_URL.replace(/\/$/, ''), apiBase: (import.meta.env.PUBLIC_API_BASE || ''), SHIPPING_CFG: store.shipping, DEMO_SETTINGS: (store.settings || {}), GEO_DATA: shipProvinces().map((n) => ({ name: n, cities: geoCitiesOf(n) })) }}>
   const KEY = 'niliya_cart_v2';
   function getCart() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
   function money(v) {
     return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
+  // تنظیمات پنل در نسخه نمایشی: localStorage با fallback به داده پایه
+  function panelSetting(key, fallback) {
+    try {
+      const o = JSON.parse(localStorage.getItem('niliya_settings') || 'null');
+      if (o && key in o) return String(o[key]);
+    } catch (_) {}
+    return String(DEMO_SETTINGS[key] ?? fallback);
+  }
+  const COD_ENABLED = panelSetting('payment_cod_enabled', '0') === '1';
+  const FREE_ENABLED = panelSetting('shipping_free_enabled', '1') === '1';
+
   let discount = 0;
   let appliedCoupon = null;
-  let shipQuote = null; // {cost, free, city}
+  let shipQuote = null; // {cost, free, city, province, manual?}
 
-  // FIX-022: محاسبه زنده ارسال بر اساس شهر + وزن تخمینی + سقف ارسال رایگان
+  // --- FIX-067: استان → شهر وابسته؛ تغییر استان شهر قبلی را پاک می‌کند ---
+  const provinceEl = document.getElementById('province');
+  const cityEl = document.getElementById('city');
+  const CITY_MAP = (window.__NILIYA_GEO_CITIES__ = window.__NILIYA_GEO_CITIES__ || {});
+  provinceEl.addEventListener('change', () => {
+    const prov = provinceEl.value;
+    cityEl.innerHTML = '<option value="">شهر را انتخاب کنید…</option>';
+    if (!prov) { cityEl.disabled = true; updateShipLabel(); recalcShipping(); return; }
+    (CITY_MAP[prov] || []).forEach((ct) => {
+      const o = document.createElement('option');
+      o.value = ct; o.textContent = ct;
+      cityEl.appendChild(o);
+    });
+    cityEl.disabled = false;
+    recalcShipping();
+  });
+
+  // COD فقط وقتی پنل فعالش کرده باشد
+  if (!COD_ENABLED) {
+    const lbl = document.getElementById('codLabel');
+    if (lbl) lbl.style.display = 'none';
+  }
+
   async function recalcShipping() {
-    const cityEl = document.getElementById('city');
+    const prov = provinceEl.value;
     const city = cityEl.value;
     const el = document.getElementById('sumShip');
     const cart = getCart();
-    if (!city || cart.length === 0) { el.textContent = city ? 'سبد خالی است' : 'شهر را انتخاب کنید'; shipQuote = null; updateTotals(); return; }
+    if (!prov || !city || cart.length === 0) {
+      el.textContent = cart.length === 0 ? 'سبد خالی است' : (prov ? 'شهر را انتخاب کنید' : 'مقصد را انتخاب کنید');
+      shipQuote = null; updateTotals(); return;
+    }
     el.textContent = 'در حال محاسبه…';
     const weight = cart.reduce((s, l) => s + Math.max(0.3, l.qty * 0.3), 0);
     const sub = subtotal() - discount;
     const cfg = SHIPPING_CFG;
-    const rate = cfg.rates.find((r) => r.city === city && r.active) || cfg.rates.find((r) => r.city === '__other__');
+    // تعرفه: شهر دقیق → استان → سایر
+    const cityRate = (cfg.rates || []).find((r) => r.city === city && r.active !== false);
+    const provRate = (cfg.province_rates || []).find((r) => r.province === prov && r.active !== false);
+    const rate = cityRate || provRate || (cfg.rates || []).find((r) => r.city === '__other__') || { base: cfg.base_cost, per_km: cfg.per_km_cost, km: 0 };
     shipQuote = null;
-    if (cfg.mode === 'manual') { shipQuote = { cost: 0, free: false, city, zone: rate.zone, manual: true }; }
-    else if (sub >= cfg.free_above) { shipQuote = { cost: 0, free: true, city, zone: rate.zone }; }
+    if (cfg.mode === 'manual') { shipQuote = { cost: 0, free: false, city, province: prov, manual: true }; }
+    else if (FREE_ENABLED && sub >= cfg.free_above) { shipQuote = { cost: 0, free: true, city, province: prov }; }
     else if (apiBase) {
-      // هاست واقعی: محاسبه سمت سرور (اعتبارسنجی نهایی)
       try {
         const res = await fetch(apiBase + '/api/v1/shipping/quote', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ city, weight_kg: weight, subtotal: sub }),
+          body: JSON.stringify({ province: prov, city, weight_kg: weight, subtotal: sub }),
         });
         const json = await res.json();
-        if (json.ok) shipQuote = { cost: json.data.cost, free: !!json.data.free, city: city === '__other__' ? 'سایر شهرها' : city, zone: json.data.zone || '' };
+        if (json.ok) shipQuote = { cost: json.data.cost, free: !!json.data.free, city, province: prov, manual: json.data.mode === 'manual' };
       } catch (_) { /* فال‌بک محلی */ }
     }
     if (!shipQuote) {
-      // محاسبه محلی با همان منطق سرور (نسخه نمایشی)
       const steps = Math.ceil(Math.max(0, weight - cfg.weight_step_kg) / cfg.weight_step_kg);
-      let cost = rate.base + rate.km * rate.per_km + steps * cfg.weight_step_cost;
-      cost = Math.min(Math.max(cost, cfg.min_cost), cfg.max_cost);
-      shipQuote = { cost, free: false, city: city === '__other__' ? 'سایر شهرها' : city, zone: rate.zone };
+      let cost = Number(rate.base ?? 0) + Math.max(0, Number(rate.km ?? 0)) * Number(rate.per_km ?? cfg.per_km_cost ?? 0);
+      cost += steps * cfg.weight_step_cost;
+      cost = Math.min(Math.max(cost, cfg.min_cost), Math.max(cfg.max_cost, cost));
+      shipQuote = { cost, free: false, city, province: prov };
     }
     el.innerHTML = shipQuote.free
       ? '<span style="color:var(--ok)">ارسال رایگان</span>'
@@ -173,12 +208,17 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
     updateTotals();
   }
 
+  function updateShipLabel() {
+    const el = document.getElementById('sumShip');
+    if (!provinceEl.value) el.textContent = 'مقصد را انتخاب کنید';
+    else if (!cityEl.value) el.textContent = 'شهر را انتخاب کنید';
+  }
+
   function updateTotals() {
-    const sub = subtotal() - discount;
     const ship = shipQuote && !shipQuote.manual ? (shipQuote.cost || 0) : 0;
     document.getElementById('sumSubtotal').textContent = money(subtotal()) + ' تومان';
     document.getElementById('sumDiscount').textContent = money(discount) + ' تومان';
-    document.getElementById('sumTotal').textContent = money(sub + ship) + ' تومان';
+    document.getElementById('sumTotal').textContent = money(subtotal() - discount + ship) + ' تومان';
   }
 
   const coupons = [{ code: 'NILIYA10', type: 'percent', value: 10, min: 300000, max: 100000 }];
@@ -195,7 +235,7 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
   }
   function subtotal() { return getCart().reduce((s, l) => s + l.unit_price * l.qty, 0); }
 
-  document.getElementById('city').addEventListener('change', recalcShipping);
+  cityEl.addEventListener('change', recalcShipping);
   document.getElementById('applyCoupon').addEventListener('click', () => {
     const code = document.getElementById('coupon').value.trim().toUpperCase();
     const msg = document.getElementById('couponMsg');
@@ -205,21 +245,19 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
     else {
       discount = Math.min(Math.round(subtotal() * c.value / 100), c.max);
       appliedCoupon = c.code;
-      msg.textContent = '';
       msg.style.color = 'var(--ok)';
-      msg.textContent = 'کد تخفیف نمایشی اعمال شد ✓';
+      msg.textContent = 'کد تخفیف اعمال شد ✓';
     }
     updateTotals();
   });
 
-  // --- اعتبارسنجی سمت کلاینت + ارسال ---
   function validate() {
     const errs = {};
     const val = (id) => document.getElementById(id).value.trim();
     if (val('customer_name').length < 3) errs.customer_name = 'نام کامل را وارد کنید.';
     if (!/^09\d{9}$/.test(val('customer_mobile'))) errs.customer_mobile = 'شماره موبایل باید با ۰۹ شروع شده و ۱۱ رقم باشد.';
     if (!val('province')) errs.province = 'استان را انتخاب کنید.';
-    if (val('city').length < 2) errs.city = 'شهر را وارد کنید.';
+    if (val('city').length < 2) errs.city = 'شهر را انتخاب کنید.';
     if (val('address_line').length < 10) errs.address_line = 'نشانی کامل را وارد کنید.';
     const pc = val('postal_code').replace(/\D/g, '');
     if (pc && pc.length !== 10) errs.postal_code = 'کد پستی باید ۱۰ رقم باشد.';
@@ -236,6 +274,8 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
     if (!validate()) return;
     if (getCart().length === 0) { alert('سبد خرید خالی است.'); return; }
     const f = document.getElementById('checkoutForm');
+    const paymentMethod = (document.querySelector('input[name="payment_method"]:checked') || { value: 'online' }).value === 'cod' ? 'cod' : 'online';
+    if (paymentMethod === 'cod' && !COD_ENABLED) { alert('پرداخت در محل در حال حاضر فعال نیست.'); return; }
     const payload = {
       customer_name: f.customer_name.value.trim(),
       customer_mobile: f.customer_mobile.value.trim(),
@@ -246,6 +286,7 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
       recipient_name: f.recipient_name.value.trim() || null,
       note: f.note.value.trim() || null,
       coupon_code: appliedCoupon,
+      payment_method: paymentMethod,
       shipping_method_id: Number(f.shipping_method_id.value) || null,
       shipping_city: shipQuote ? shipQuote.city : f.city.value,
       shipping_cost: shipQuote && !shipQuote.manual ? (shipQuote.cost || 0) : 0,
@@ -259,13 +300,17 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
 
     try {
       if (apiBase) {
-        // حالت متصل: ثبت سفارش واقعی + انتقال به درگاه
         const res = await fetch(apiBase + '/api/v1/orders', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'ثبت سفارش ناموفق بود.');
         localStorage.setItem('niliya_last_order', JSON.stringify(json.data));
+        if (paymentMethod === 'cod') {
+          // پرداخت در محل: بدون درگاه — سفارش «در انتظار پرداخت هنگام تحویل» ثبت شده است
+          location.href = base + '/payment/callback?order=' + encodeURIComponent(json.data.order_code) + '&status=cod_pending';
+          return;
+        }
         try {
           const payRes = await fetch(apiBase + '/api/v1/payments/initiate', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -277,33 +322,86 @@ const shipCities = store.shipping.rates.filter((r) => r.active && r.city !== '__
         location.href = base + '/payment/callback?order=' + encodeURIComponent(json.data.order_code) + '&status=pending';
         return;
       }
-      // حالت نمایشی — چرخه کامل سفارش (FIX-023)
+      // حالت نمایشی — چرخه کامل سفارش
       const code = 'NIL-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
       const cart = getCart();
+      const shipCost = shipQuote && !shipQuote.manual ? (shipQuote.cost || 0) : 0;
       const demoOrder = {
         order_code: code,
         tracking_code: 'TRK-' + code.replace('NIL-', ''),
         customer_name: payload.customer_name, customer_mobile: payload.customer_mobile,
-        province: payload.province, city: shipQuote ? shipQuote.city : payload.city,
+        province: payload.province, city: payload.city,
         address_line: payload.address_line, postal_code: payload.postal_code || '',
-        subtotal: subtotal(), discount, shipping_cost: shipQuote && !shipQuote.manual ? (shipQuote.cost || 0) : 0,
-        total: subtotal() - discount + (shipQuote && !shipQuote.manual ? (shipQuote.cost || 0) : 0),
+        subtotal: subtotal(), discount, shipping_cost: shipCost,
+        total: subtotal() - discount + shipCost,
+        payment_method: paymentMethod,
         status: 'pending_payment', payment_status: 'unpaid', demo: true,
+        status_label: paymentMethod === 'cod' ? 'در انتظار پرداخت هنگام تحویل' : 'در انتظار پرداخت',
         items: cart.map((l) => ({ product_name: l.name, variant_name: l.variant_name || '', qty: l.qty, unit_price: l.unit_price, line_total: l.unit_price * l.qty, thumb: l.thumb })),
-        history: [{ at: new Date().toISOString(), st: 'pending_payment', note: 'ثبت سفارش نمایشی' }],
+        history: [{ at: new Date().toISOString(), st: 'pending_payment', note: paymentMethod === 'cod' ? 'ثبت سفارش — در انتظار پرداخت هنگام تحویل' : 'ثبت سفارش' }],
         placed_at: new Date().toISOString(),
       };
       const list = JSON.parse(localStorage.getItem('niliya_demo_orders') || '[]');
       list.unshift(demoOrder);
       localStorage.setItem('niliya_demo_orders', JSON.stringify(list.slice(0, 30)));
       localStorage.setItem('niliya_last_order', JSON.stringify(demoOrder));
-      location.href = base + '/payment/callback?order=' + encodeURIComponent(demoOrder.order_code) + '&status=success&demo=1';
+      const st = paymentMethod === 'cod' ? 'cod_pending' : 'success';
+      location.href = base + '/payment/callback?order=' + encodeURIComponent(demoOrder.order_code) + '&status=' + st + '&demo=1';
     } catch (err) {
       alert(err.message);
       btn.disabled = false;
-      btn.textContent = 'ثبت و پرداخت سفارش';
+      btn.textContent = paymentMethod === 'cod' ? 'ثبت سفارش (پرداخت در محل)' : 'ثبت و پرداخت سفارش';
     }
   });
+
+  // دکمه بر اساس روش پرداخت عوض می‌شود
+  document.querySelectorAll('input[name="payment_method"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      const v = document.querySelector('input[name="payment_method"]:checked').value;
+      document.getElementById('submitOrder').textContent = v === 'cod' ? 'ثبت سفارش (پرداخت در محل)' : 'ثبت و پرداخت سفارش';
+    });
+  });
+
+  // داده شهرها: از همان داده جغرافیایی پایه (استان → شهرها) به نسخه نمایشی تزریق می‌شود
+  (function injectGeo() {
+    const map = {};
+    GEO_DATA.forEach((p) => { map[p.name] = p.cities; });
+    Object.assign(window.__NILIYA_GEO_CITIES__, map);
+    // بارگذاری اولیه: اگر استان از سبد آمده، شهرها پر شوند
+    const saved = JSON.parse(localStorage.getItem('niliya_checkout_geo') || '{}');
+    if (saved.province && map[saved.province]) {
+      provinceEl.value = saved.province;
+      provinceEl.dispatchEvent(new Event('change'));
+      if (saved.city && map[saved.province].includes(saved.city)) {
+        cityEl.value = saved.city;
+        recalcShipping();
+      }
+    }
+  })();
+
+  provinceEl.addEventListener('change', () => {
+    try {
+      localStorage.setItem('niliya_checkout_geo', JSON.stringify({ province: provinceEl.value, city: cityEl.value }));
+    } catch (_) {}
+  });
+  cityEl.addEventListener('change', () => {
+    try {
+      localStorage.setItem('niliya_checkout_geo', JSON.stringify({ province: provinceEl.value, city: cityEl.value }));
+    } catch (_) {}
+  });
+
+  // روش‌های ارسال: اگر مدیر از پنل ویرایش کرده باشد (نسخه نمایشی)، همان اعمال می‌شود
+  try {
+    const om = JSON.parse(localStorage.getItem('niliya_shipping_methods') || 'null');
+    if (Array.isArray(om) && om.length) {
+      const wrap = document.getElementById('shipMethods');
+      wrap.innerHTML = om.filter((m) => m.is_active !== false).map((m) => `
+        <label class="filter-check" style="background:var(--white);border:1.5px solid var(--line-200);border-radius:12px;padding:12px 14px;margin-bottom:8px">
+          <input type="radio" name="shipping_method_id" value="${m.id}" style="accent-color:var(--lilac-600)" />
+          <span><strong>${m.name}</strong> — <span style="color:var(--ink-500)">${m.description || ''}</span></span>
+        </label>`).join('');
+    }
+  } catch (_) {}
 
   renderItems();
 </script>

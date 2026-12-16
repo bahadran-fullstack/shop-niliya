@@ -25,13 +25,42 @@ final class AIManager
         return new $class();
     }
 
+    /** FIX-067 — قابلیت باید از پنل فعال شده باشد (ai_enabled=1) و کلید تنظیم شده باشد. */
+    public static function isEnabled(): bool
+    {
+        return \ShopNiliya\Services\SettingRepository::get('ai_enabled', '0') === '1';
+    }
+
     public static function isReady(): bool
     {
+        if (!self::isEnabled()) return false;
         try {
             return self::provider()->isConfigured();
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /** اطلاعات وضعیت برای پنل (بدون افشای کلید) */
+    public static function statusInfo(): array
+    {
+        $provider = null;
+        $configured = false;
+        try {
+            $provider = self::provider();
+            $configured = $provider->isConfigured();
+        } catch (\Throwable) {
+        }
+        $keySet = \ShopNiliya\Services\SettingRepository::get('ai_api_key', '') !== ''
+            || (string) (\ShopNiliya\Config\Config::get('AI_API_KEY') ?? '') !== '';
+        return [
+            'enabled'     => self::isEnabled(),
+            'ai_ready'    => self::isEnabled() && $configured,
+            'provider'    => \ShopNiliya\Services\SettingRepository::get('ai_provider', 'openai-compatible'),
+            'model'       => \ShopNiliya\Services\SettingRepository::get('ai_model', 'gpt-4o-mini'),
+            'api_base_set'=> \ShopNiliya\Services\SettingRepository::get('ai_api_base', '') !== '',
+            'key_set'     => $keySet,
+        ];
     }
 
     /** ساخت پرامپت و اجرای اقدامات استاندارد فروشگاه */
@@ -61,6 +90,60 @@ final class AIManager
                 $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
                 return $provider->generate(
                     "برای محصول «{$name}» مناسب‌ترین دسته از میان این‌ها را پیشنهاد بده: آرایشی لب، آرایشی صورت، آرایشی چشم، مراقبت پوست، مراقبت مو، بهداشت و مراقبت بدن، عطر و اسپلش. فقط نام دسته را بده."
+                );
+
+            case 'product-title':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» سه عنوان فروشگاهی جذاب و کوتاه فارسی پیشنهاد بده؛ هر عنوان در یک خط. از علائم اضافه استفاده نکن."
+                );
+
+            case 'banner-copy':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای بنر تبلیغاتی محصول «{$name}» یک تیتر کوتاه (حداکثر ۶ کلمه) و یک توضیح یک‌جمله‌ای فارسی برای فروشگاه آرایشی بنویس. خروجی JSON با کلیدهای title و text."
+                );
+
+            case 'attribute-suggest':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» چهار ویژگی کلیدی (جفت عنوان: مقدار) به فارسی پیشنهاد بده؛ هر ویژگی در یک خط با فرمت «عنوان: مقدار»."
+                );
+
+            case 'product-title':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» سه عنوان فروشگاهی جذاب و کوتاه فارسی پیشنهاد بده؛ هر عنوان در یک خط. از علائم اضافه استفاده نکن."
+                );
+
+            case 'banner-copy':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای بنر تبلیغاتی محصول «{$name}» یک تیتر کوتاه (حداکثر ۶ کلمه) و یک توضیح یک‌جمله‌ای فارسی برای فروشگاه آرایشی بنویس. خروجی JSON با کلیدهای title و text."
+                );
+
+            case 'attribute-suggest':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» چهار ویژگی کلیدی (جفت عنوان: مقدار) به فارسی پیشنهاد بده؛ هر ویژگی در یک خط با فرمت «عنوان: مقدار»."
+                );
+
+            case 'product-title':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» سه عنوان فروشگاهی جذاب و کوتاه فارسی پیشنهاد بده؛ هر عنوان در یک خط. از علائم اضافه استفاده نکن."
+                );
+
+            case 'banner-copy':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای بنر تبلیغاتی محصول «{$name}» یک تیتر کوتاه (حداکثر ۶ کلمه) و یک توضیح یک‌جمله‌ای فارسی برای فروشگاه آرایشی بنویس. خروجی JSON با کلیدهای title و text."
+                );
+
+            case 'attribute-suggest':
+                $name = htmlspecialchars($input['name'] ?? 'محصول', ENT_QUOTES);
+                return $provider->generate(
+                    "برای محصول «{$name}» چهار ویژگی کلیدی (جفت عنوان: مقدار) به فارسی پیشنهاد بده؛ هر ویژگی در یک خط با فرمت «عنوان: مقدار»."
                 );
 
             case 'blog-draft':

@@ -1,0 +1,162 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="تنظیمات هوش مصنوعی" active="/admin/ai">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">اتصال فروشگاه به سرویس هوش مصنوعی — کلید فقط سمت سرور ذخیره می‌شود و هرگز به مرورگر بازنمی‌گردد (FIX-067)</span>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">پیکربندی اتصال</h3>
+    <div class="form-grid">
+      <div class="field"><label>فعال‌سازی قابلیت هوش مصنوعی</label>
+        <label class="filter-check" style="margin-top:8px"><input type="checkbox" id="aiEnabled" /> فعال باشد</label>
+      </div>
+      <div class="field"><label>سرویس‌دهنده</label>
+        <select class="input" id="aiProvider">
+          <option value="openai-compatible">سازگار با OpenAI (OpenAI / GLM / DeepSeek و …)</option>
+        </select>
+      </div>
+      <div class="field"><label>مدل</label><input class="input" id="aiModel" dir="ltr" placeholder="gpt-4o-mini / glm-4-flash / …" /></div>
+      <div class="field"><label>آدرس پایه API</label><input class="input" id="aiBase" dir="ltr" placeholder="https://api.openai.com/v1" /></div>
+      <div class="field"><label>کلید API (ذخیره امن سمت سرور)</label><input class="input" id="aiKey" type="password" dir="ltr" placeholder="sk-…" autocomplete="new-password" /></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-500);margin-top:8px">
+      🔒 در نسخه متصل به سرور، کلید با AES-256-GCM رمزنگاری و در دیتابیس ذخیره می‌شود و هرگز در پاسخ‌های عمومی برنمی‌گردد.
+      در حالت نمایشی، تنظیمات فقط در مرورگر همین مدیر نگه داشته می‌شود.
+    </p>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="aiSave">💾 ذخیره پیکربندی</button>
+      <button class="btn btn-soft" id="aiTest">🔌 آزمایش اتصال</button>
+      <span id="aiStatus" style="align-self:center;font-size:13.5px;font-weight:700"></span>
+    </div>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:14px">قابلیت‌های قابل استفاده (پس از اتصال موفق)</h3>
+    <ul style="line-height:2.1;font-size:14px;color:var(--ink-700)">
+      <li>✍️ تولید توضیحات محصولات — دکمه «تولید با هوش مصنوعی» در فرم محصول</li>
+      <li>🏷️ بازنویسی و بهینه‌سازی عنوان محصولات</li>
+      <li>🧩 پیشنهاد ویژگی‌ها و مشخصات محصول</li>
+      <li>📣 تولید متن تبلیغاتی و محتوای بنر</li>
+      <li>🗂️ پیشنهاد دسته‌بندی مناسب</li>
+      <li>🔍 کمک به تولید محتوای سئو (عنوان و متا دیسکریپشن)</li>
+      <li>💬 پاسخ‌نویسی به مشتریان و پیشنهادهای مدیریتی</li>
+    </ul>
+    <p style="font-size:12.5px;color:var(--ink-500);margin-top:6px">دکمه‌های هوش مصنوعی فقط وقتی در فرم‌ها ظاهر می‌شوند که اتصال آزمایش با موفقیت انجام شده باشد.</p>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px">
+    <h3 style="margin-bottom:12px">خروجی آخرین آزمایش</h3>
+    <pre id="aiOut" style="white-space:pre-wrap;font-size:13px;background:var(--bg-50,#fafafa);padding:14px;border-radius:12px;min-height:60px;color:var(--ink-700)">—</pre>
+  </div>
+</AdminLayout>
+
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), demoDefaults: { ai_enabled: '0', ai_provider: 'openai-compatible', ai_model: 'gpt-4o-mini', ai_api_base: '' } }}>
+  const $ = (id) => document.getElementById(id);
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function out(m) { $('aiOut').textContent = m; }
+
+  function readLocalSettings() {
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem('niliya_settings') || '{}'); } catch (_) {}
+    return Object.assign({}, demoDefaults, cur);
+  }
+
+  function load() {
+    if (apiBase) {
+      fetch(apiBase + '/api/v1/admin/settings', { headers: headers() })
+        .then((r) => r.json())
+        .then((j) => {
+          if (!j.ok) return;
+          const s = j.data || {};
+          $('aiEnabled').checked = String(s.ai_enabled) === '1';
+          $('aiProvider').value = s.ai_provider || 'openai-compatible';
+          $('aiModel').value = s.ai_model || 'gpt-4o-mini';
+          $('aiBase').value = s.ai_api_base || '';
+          return fetch(apiBase + '/api/v1/admin/ai/status', { headers: headers() })
+            .then((r) => r.json())
+            .then((j2) => {
+              if (j2.ok) {
+                const st = j2.data;
+                $('aiStatus').textContent = st.ai_ready ? '✅ متصل و آماده' : (st.enabled ? '⚠ فعال — کلید ذخیره نشده' : '⛔ غیرفعال');
+                out(JSON.stringify(st, null, 2));
+              }
+            });
+        })
+        .catch(() => {});
+    } else {
+      // نسخه نمایشی: پیکربندی محلی مدیر
+      const s = readLocalSettings();
+      $('aiEnabled').checked = s.ai_enabled === '1';
+      $('aiProvider').value = s.ai_provider || 'openai-compatible';
+      $('aiModel').value = s.ai_model || 'gpt-4o-mini';
+      $('aiBase').value = s.ai_api_base || '';
+      $('aiStatus').textContent = (s.ai_enabled === '1' && localStorage.getItem('niliya_demo_ai_key'))
+        ? '🟡 آماده (نمایشی) — اتصال واقعی پس از اتصال به سرور' : '⛔ غیرفعال یا بدون کلید';
+    }
+  }
+
+  $('aiSave').addEventListener('click', async () => {
+    const settings = {
+      ai_enabled: $('aiEnabled').checked ? '1' : '0',
+      ai_provider: $('aiProvider').value,
+      ai_model: $('aiModel').value.trim(),
+      ai_api_base: $('aiBase').value.trim(),
+    };
+    const key = $('aiKey').value.trim();
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/settings', { method: 'POST', headers: headers(), body: JSON.stringify({ settings }) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        if (key) {
+          const r2 = await fetch(apiBase + '/api/v1/admin/secrets', { method: 'POST', headers: headers(), body: JSON.stringify({ secrets: { ai_api_key: key } }) });
+          const j2 = await r2.json();
+          if (!j2.ok) throw new Error(j2.error);
+        }
+        toast('پیکربندی هوش مصنوعی ذخیره شد ✓');
+        $('aiKey').value = '';
+        load();
+      } catch (e) { toast(e.message, 'err'); }
+    } else {
+      localStorage.setItem('niliya_settings', JSON.stringify(Object.assign(readLocalSettings(), settings)));
+      if (key) localStorage.setItem('niliya_demo_ai_key', btoa(unescape(encodeURIComponent(key))));
+      toast('ذخیره شد (نسخه نمایشی — مرورگر همین مدیر) ✓');
+      load();
+    }
+  });
+
+  $('aiTest').addEventListener('click', async () => {
+    out('در حال آزمایش اتصال…');
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/ai/customer-reply', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ input: { question: 'سلام، ارسال سفارش به برازجان چند روز کاری طول می‌کشد؟' } }),
+        });
+        const j = await res.json();
+        if (!j.ok) {
+          $('aiStatus').textContent = '⛔ اتصال ناموفق';
+          out('خطا: ' + (j.error || 'نامشخص') + (j.data ? '\n' + JSON.stringify(j.data, null, 2) : ''));
+          return;
+        }
+        $('aiStatus').textContent = '✅ متصل و آماده';
+        out('پاسخ سرویس:\n' + j.data.text);
+      } catch (e) { $('aiStatus').textContent = '⛔ اتصال ناموفق'; out('خطا: ' + e.message); }
+    } else {
+      const s = readLocalSettings();
+      if (s.ai_enabled !== '1') { $('aiStatus').textContent = '⛔ غیرفعال'; out('ابتدا قابلیت را فعال و ذخیره کنید.'); return; }
+      if (!localStorage.getItem('niliya_demo_ai_key')) { $('aiStatus').textContent = '⚠ بدون کلید'; out('در نسخه نمایشی کلید فقط برای همین مرورگر ذخیره می‌شود؛ کلید را وارد و ذخیره کنید.'); return; }
+      $('aiStatus').textContent = '🟡 آماده (نمایشی)';
+      out('اتصال واقعی به سرویس پس از تنظیم apiBase و کلید سمت سرور انجام می‌شود.\nپیکربندی فعلی: provider=' + s.ai_provider + ' · model=' + s.ai_model + ' · base=' + (s.ai_api_base || 'پیش‌فرض سرویس'));
+    }
+  });
+
+  load();
+</script>

@@ -67,6 +67,6 @@ final class TorobFeed
 
     private static function esc(?string $v): string
     {
-        return htmlspecialchars((string) $v, XML_ENTITIES | ENT_XML1, 'UTF-8');
+        return htmlspecialchars((string) $v, ENT_XML1 | ENT_COMPAT, 'UTF-8');
     }
 }

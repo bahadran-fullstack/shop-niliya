@@ -1,0 +1,165 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import store from '../../data/demo/store.json';
+
+const s = store.settings ?? {};
+const torobCity = s.torob_city ?? 'بوشهر';
+---
+<AdminLayout title="اتصال به سرویس‌های خارجی" active="/admin/integrations">
+  <div class="admin-toolbar">
+    <span style="color:var(--ink-500);font-size:13.5px">اتصال به ترب و ایمالز — فید XML محصولات، وضعیت اتصال و مدیریت خطاها (FIX-067)</span>
+  </div>
+
+  <!-- ترب -->
+  <div style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:6px">🛒 اتصال به ترب</h3>
+    <p style="font-size:12.5px;color:var(--ink-500);margin-bottom:14px">
+      ترب با یک فید XML محصولات (نام، قیمت، وضعیت موجودی، لینک و تصویر) کار می‌کند. پس از فعال‌سازی، فید
+      <code dir="ltr">/api/v1/feeds/torob.xml</code> به‌صورت خودکار از محصولات منتشرشدهٔ فروشگاه ساخته می‌شود؛ آدرس فید را در پنل ترب ثبت کنید.
+    </p>
+    <div class="form-grid">
+      <div class="field"><label>فعال‌سازی اتصال</label>
+        <label class="filter-check" style="margin-top:8px"><input type="checkbox" id="torobEnabled" /> فعال باشد</label>
+      </div>
+      <div class="field"><label>شهر مبنا برای قیمت‌ها</label><input class="input" id="torobCity" value={torobCity} /></div>
+      <div class="field"><label>برچسب وضعیت موجود</label><input class="input" id="torobIn" value={s.torob_stock_status_instock ?? 'موجود در انبار'} /></div>
+      <div class="field"><label>برچسب وضعیت ناموجود</label><input class="input" id="torobOut" value={s.torob_stock_status_outstock ?? 'ناموجود'} /></div>
+      <div class="field"><label>آدرس سایت (برای لینک‌های فید)</label><input class="input" id="siteUrl" dir="ltr" value={s.site_url ?? 'https://shop-niliya.vercel.app'} /></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="torobSave">💾 ذخیره ترب</button>
+      <button class="btn btn-soft" id="torobTest">🔌 بررسی وضعیت اتصال</button>
+      <a class="btn btn-outline" id="torobFeed" href="#" target="_blank" rel="noopener">📄 مشاهده فید XML</a>
+    </div>
+    <pre id="torobStatus" style="white-space:pre-wrap;font-size:13px;background:var(--bg-50,#fafafa);padding:14px;border-radius:12px;margin-top:12px;min-height:48px;color:var(--ink-700)">—</pre>
+    <div style="font-size:12.5px;color:var(--ink-500);margin-top:8px" id="torobHelp">
+      راهنمای خطاها: <code dir="ltr">feed_ready=false</code> یعنی فید ساخته نشده؛ <code dir="ltr">item_count=0</code> یعنی محصول منتشرشدهٔ موجودی ندار؛
+      خطای لینک نامطلق یعنی «آدرس سایت» را تنظیم کنید.
+    </div>
+  </div>
+
+  <!-- ایمالز -->
+  <div style="background:var(--white);border:1px solid var(--line-100);border-radius:14px;padding:18px;margin-bottom:18px">
+    <h3 style="margin-bottom:6px">🛍 اتصال به ایمالز</h3>
+    <p style="font-size:12.5px;color:var(--ink-500);margin-bottom:14px">
+      ایمالز فید XML مشابه ترب می‌خواهد و یک شناسه فروشگاه (<code dir="ltr">store_id</code>) اختصاصی لازم دارد؛ شناسه را پس از ثبت فروشگاه در ایمالز این‌جا وارد کنید.
+      فید اختصاصی: <code dir="ltr">/api/v1/feeds/emalls.xml</code>
+    </p>
+    <div class="form-grid">
+      <div class="field"><label>فعال‌سازی اتصال</label>
+        <label class="filter-check" style="margin-top:8px"><input type="checkbox" id="emallsEnabled" /> فعال باشد</label>
+      </div>
+      <div class="field"><label>شناسه فروشگاه در ایمالز</label><input class="input" id="emallsId" dir="ltr" value={s.emalls_store_id ?? ''} placeholder="مثال: 12345" /></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="emallsSave">💾 ذخیره ایمالز</button>
+      <button class="btn btn-soft" id="emallsTest">🔌 بررسی وضعیت اتصال</button>
+      <a class="btn btn-outline" id="emallsFeed" href="#" target="_blank" rel="noopener">📄 مشاهده فید XML</a>
+    </div>
+    <pre id="emallsStatus" style="white-space:pre-wrap;font-size:13px;background:var(--bg-50,#fafafa);padding:14px;border-radius:12px;margin-top:12px;min-height:48px;color:var(--ink-700)">—</pre>
+    <div style="font-size:12.5px;color:var(--ink-500);margin-top:8px">
+      راهنمای خطاها: <code dir="ltr">emalls_store_id_missing</code> یعنی شناسه فروشگاه ثبت نشده؛ تا آن زمان وضعیت «در انتظار تکمیل اطلاعات اتصال» است.
+    </div>
+  </div>
+</AdminLayout>
+
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), demoDefaults: { torob_enabled: '1', emalls_enabled: '0', torob_city: 'بوشهر', torob_stock_status_instock: 'موجود در انبار', torob_stock_status_outstock: 'ناموجود', site_url: 'https://shop-niliya.vercel.app', emalls_store_id: '' } }}>
+  const $ = (id) => document.getElementById(id);
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function fmt(st) { return JSON.stringify(st, null, 2); }
+
+  function readLocal() {
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem('niliya_settings') || '{}'); } catch (_) {}
+    return Object.assign({}, demoDefaults, cur);
+  }
+
+  function loadLocal() {
+    const s = readLocal();
+    $('torobEnabled').checked = s.torob_enabled === '1';
+    $('emallsEnabled').checked = s.emalls_enabled === '1';
+    $('torobCity').value = s.torob_city || 'بوشهر';
+    $('torobIn').value = s.torob_stock_status_instock || 'موجود در انبار';
+    $('torobOut').value = s.torob_stock_status_outstock || 'ناموجود';
+    $('siteUrl').value = s.site_url || '';
+    $('emallsId').value = s.emalls_store_id || '';
+    $('torobStatus').textContent = s.torob_enabled === '1' ? '🟡 در انتظار تکمیل اطلاعات اتصال — پس از اتصال به سرور، وضعیت فید این‌جا نمایش داده می‌شود.' : '⛔ غیرفعال';
+    $('emallsStatus').textContent = s.emalls_enabled === '1'
+      ? (s.emalls_store_id ? '🟡 فعال — در انتظار اتصال به سرور برای ساخت فید.' : '⚠ در انتظار تکمیل اطلاعات اتصال (شناسه فروشگاه ایمالز ثبت نشده).')
+      : '⛔ غیرفعال';
+  }
+
+  function loadServer() {
+    fetch(apiBase + '/api/v1/admin/settings', { headers: headers() })
+      .then((r) => r.json()).then((j) => {
+        if (!j.ok) return;
+        const s = j.data;
+        $('torobEnabled').checked = String(s.torob_enabled) === '1';
+        $('emallsEnabled').checked = String(s.emalls_enabled) === '1';
+        $('torobCity').value = s.torob_city || 'بوشهر';
+        $('torobIn').value = s.torob_stock_status_instock || 'موجود در انبار';
+        $('torobOut').value = s.torob_stock_status_outstock || 'ناموجود';
+        $('siteUrl').value = s.site_url || '';
+        $('emallsId').value = s.emalls_store_id || '';
+        $('torobFeed').href = apiBase + '/api/v1/feeds/torob.xml';
+        $('emallsFeed').href = apiBase + '/api/v1/feeds/emalls.xml';
+        return fetch(apiBase + '/api/v1/admin/integrations', { headers: headers() })
+          .then((r) => r.json()).then((j2) => {
+            if (j2.ok) {
+              const arr = j2.data || [];
+              const torob = arr.find((x) => x.slug === 'torob');
+              const emalls = arr.find((x) => x.slug === 'emalls');
+              if (torob) $('torobStatus').textContent = fmt(torob);
+              if (emalls) $('emallsStatus').textContent = fmt(emalls);
+            }
+          });
+      }).catch(() => {});
+  }
+
+  function saveSettings(patch, done) {
+    if (apiBase) {
+      fetch(apiBase + '/api/v1/admin/settings', { method: 'POST', headers: headers(), body: JSON.stringify({ settings: patch }) })
+        .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); done(); }).catch((e) => toast(e.message, 'err'));
+    } else {
+      localStorage.setItem('niliya_settings', JSON.stringify(Object.assign(readLocal(), patch)));
+      done();
+    }
+  }
+
+  $('torobSave').addEventListener('click', () => {
+    const patch = {
+      torob_enabled: $('torobEnabled').checked ? '1' : '0',
+      torob_city: $('torobCity').value.trim(),
+      torob_stock_status_instock: $('torobIn').value.trim(),
+      torob_stock_status_outstock: $('torobOut').value.trim(),
+      site_url: $('siteUrl').value.trim(),
+    };
+    saveSettings(patch, () => { toast('تنظیمات ترب ذخیره شد ✓'); apiBase ? loadServer() : loadLocal(); });
+  });
+
+  $('emallsSave').addEventListener('click', () => {
+    const patch = { emalls_enabled: $('emallsEnabled').checked ? '1' : '0', emalls_store_id: $('emallsId').value.trim() };
+    saveSettings(patch, () => { toast('تنظیمات ایمالز ذخیره شد ✓'); apiBase ? loadServer() : loadLocal(); });
+  });
+
+  $('torobTest').addEventListener('click', () => {
+    if (!apiBase) { $('torobStatus').textContent = 'نسخه نمایشی: بررسی واقعی اتصال پس از تنظیم سرور انجام می‌شود.\n' + fmt({ enabled: $('torobEnabled').checked, city: $('torobCity').value, site_url_set: !!$('siteUrl').value }); return; }
+    fetch(apiBase + '/api/v1/admin/integrations/torob/test', { method: 'POST', headers: headers() })
+      .then((r) => r.json()).then((j) => { $('torobStatus').textContent = j.ok ? fmt(j.data) : ('خطا: ' + j.error); })
+      .catch((e) => { $('torobStatus').textContent = 'خطا: ' + e.message; });
+  });
+
+  $('emallsTest').addEventListener('click', () => {
+    if (!apiBase) { $('emallsStatus').textContent = 'نسخه نمایشی: بررسی واقعی اتصال پس از تنظیم سرور انجام می‌شود.\n' + fmt({ enabled: $('emallsEnabled').checked, store_id_set: !!$('emallsId').value }); return; }
+    fetch(apiBase + '/api/v1/admin/integrations/emalls/test', { method: 'POST', headers: headers() })
+      .then((r) => r.json()).then((j) => { $('emallsStatus').textContent = j.ok ? fmt(j.data) : ('خطا: ' + j.error); })
+      .catch((e) => { $('emallsStatus').textContent = 'خطا: ' + e.message; });
+  });
+
+  apiBase ? loadServer() : loadLocal();
+</script>

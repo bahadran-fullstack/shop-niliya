@@ -18,7 +18,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = 'شاپ نیلیا — فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی با ارسال به تمام نقاط ایران', canonical = '/', ogImage = 'images/logo/og-image.png', jsonLd = [], noindex = false } = Astro.props;
+const { title, description = 'نیلیا شاپ — فروشگاه اینترنتی محصولات آرایشی، بهداشتی و مراقبتی با ارسال به تمام نقاط ایران', canonical = '/', ogImage = 'images/logo/og-image.png', jsonLd = [], noindex = false } = Astro.props;
 
 const site = 'https://bahadran-fullstack.github.io';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -32,7 +32,7 @@ const connected = API_BASE !== '';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | شاپ نیلیا</title>
+    <title>{title} | نیلیا شاپ</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#A488D8" />
@@ -42,7 +42,7 @@ const connected = API_BASE !== '';
     <link rel="apple-touch-icon" href={img('apple-touch-icon.png')} />
 
     <!-- Open Graph -->
-    <meta property="og:site_name" content="شاپ نیلیا" />
+    <meta property="og:site_name" content="نیلیا شاپ" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -56,7 +56,7 @@ const connected = API_BASE !== '';
       const org = {
         '@context': 'https://schema.org',
         '@type': 'OnlineStore',
-        name: 'شاپ نیلیا',
+        name: 'نیلیا شاپ',
         alternateName: 'Shop Niliya',
         url: canonicalUrl,
         logo: site + base + '/images/logo/niliya-192.png',
@@ -216,6 +216,7 @@ const connected = API_BASE !== '';
       }
     </script>
   <button id="toTopBtn" class="to-top" aria-label="بازگشت به بالای صفحه">↑</button>
+<script src={u('/scripts/visibility.js')} defer></script>
 <script>
   const t = document.getElementById('toTopBtn');
   addEventListener('scroll', () => t.classList.toggle('show', scrollY > 620), { passive: true });

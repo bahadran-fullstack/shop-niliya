@@ -1,431 +1,483 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import store from '../../data/demo/store.json';
-const catalog = store.products.map((p) => ({...p, status: 'published', brand_name: store.brands.find((b) => b.slug === p.brand)?.name || '', category_name: store.categories.find((c) => c.slug === p.category)?.name || ''}));
+// FIX-067 — داده واقعی فروشگاه؛ فرم کامل با چند تصویر، پیش‌نویس/انتشار، ویژگی‌ها و هوش مصنوعی
+const cats = store.categories.map((c) => ({ id: c.id, name: c.name }));
+const brands = store.brands.filter((b) => b.is_active !== false).map((b) => ({ id: b.id, name: b.name }));
+const products = store.products.map((p) => ({
+  id: p.id, slug: p.slug, name: p.name, brand_slug: p.brand, category_slug: p.category_slug,
+  price: p.price, sale_price: p.sale_price ?? null, qty: p.qty ?? 0, stock_status: p.stock_status ?? 'in_stock',
+  status: p.status ?? 'published', thumb: p.thumb ?? '', brand_id: null, category_id: null,
+}));
 ---
 
-<AdminLayout title="مدیریت محصولات" active="/admin/products">
+<AdminLayout title="محصولات" active="/admin/products">
   <div class="admin-toolbar">
-    <input class="input" id="search" type="search" placeholder="جست‌وجوی محصول…" />
-    <select class="input" id="fStatus">
-      <option value="">همه وضعیت‌ها</option>
-      <option value="published">منتشرشده</option>
-      <option value="draft">پیش‌نویس</option>
-    </select>
-    <select class="input" id="fStock">
-      <option value="">همه موجودی‌ها</option>
-      <option value="in_stock">موجود</option>
-      <option value="out_of_stock">ناموجود</option>
-    </select>
-    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ محصول جدید</button>
+    <span style="color:var(--ink-500);font-size:13.5px">محصولات — افزودن، ویرایش کامل، چند تصویر، پیش‌نویس/انتشار و هوش مصنوعی.</span>
+    <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ افزودن محصول</button>
   </div>
 
+  <div id="filtersRow" class="admin-toolbar" style="gap:8px">
+    <input class="input" id="fSearch" placeholder="جست‌وجوی نام…" style="max-width:220px" />
+    <select class="input" id="fStatus" style="max-width:150px">
+      <option value="">همه وضعیت‌ها</option><option value="published">منتشر شده</option><option value="draft">پیش‌نویس</option>
+    </select>
+    <select class="input" id="fStock" style="max-width:150px">
+      <option value="">همه موجودی‌ها</option><option value="in_stock">موجود</option><option value="out_of_stock">ناموجود</option><option value="preorder">پیش‌فروش</option>
+    </select>
+  </div>
   <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
 
-  <!-- مودال ویرایش محصول -->
-  <div class="modal-overlay" id="productModal">
-    <div class="modal modal-lg">
-      <button class="modal-close" id="modalClose">✕</button>
-      <h3 id="modalTitle">محصول جدید</h3>
-      <form id="productForm">
-        <div class="form-grid">
-          <div class="field" style="grid-column:1/-1">
-            <label>نام محصول *</label>
-            <input class="input" name="name" required />
-          </div>
-          <div class="field">
-            <label>اسلاگ (URL) *</label>
-            <input class="input" name="slug" dir="ltr" required placeholder="product-slug" />
-          </div>
-          <div class="field">
-            <label>کد محصول (SKU)</label>
-            <input class="input" name="sku" dir="ltr" />
-          </div>
-          <div class="field">
-            <label>دسته‌بندی</label>
-            <select class="input" name="category_id" id="catSel"></select>
-          </div>
-          <div class="field">
-            <label>برند</label>
-            <select class="input" name="brand_id" id="brandSel"></select>
-          </div>
-          <div class="field">
-            <label>قیمت (تومان) *</label>
-            <input class="input" name="price" type="number" min="0" required inputmode="numeric" />
-          </div>
-          <div class="field">
-            <label for="discountPercent">درصد تخفیف</label>
-            <input class="input" id="discountPercent" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="مثلاً ۲۰" />
-          </div>
-          <div class="field">
-            <label>قیمت پس از تخفیف (تومان)</label>
-            <input class="input" name="sale_price" type="number" min="1" inputmode="numeric" />
-          </div>
-          <div class="field">
-            <label>موجودی انبار (تعداد)</label>
-            <input class="input" name="qty" type="number" min="0" inputmode="numeric" value="0" />
-          </div>
-          <div class="field">
-            <label>وضعیت موجودی</label>
-            <select class="input" name="stock_status">
-              <option value="in_stock">موجود</option>
-              <option value="out_of_stock">ناموجود</option>
-              <option value="preorder">پیش‌خرید</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>وضعیت انتشار</label>
-            <select class="input" name="status">
-              <option value="published">منتشرشده</option>
-              <option value="draft">پیش‌نویس</option>
-            </select>
-          </div>
+  <div class="modal-overlay" id="editModal"><div class="modal" style="max-width:760px">
+    <button class="modal-close" id="modalClose">✕</button>
+    <h3 id="mTitle">ویرایش محصول</h3>
+    <form id="productForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label>نام محصول *</label><input class="input" name="name" required />
+          <button type="button" class="btn btn-ai" data-ai="product-title" style="margin-top:6px">🤖 پیشنهاد عنوان</button></div>
+        <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
+        <div class="field"><label>کد محصول (SKU)</label><input class="input" name="sku" dir="ltr" /></div>
+        <div class="field"><label>برند</label>
+          <select class="input" name="brand_id"><option value="">—</option>{brands.map((b) => <option value={b.id}>{b.name}</option>)}</select>
         </div>
-
-        <div class="field">
-          <label>توضیح کوتاه</label>
-          <input class="input" name="short_description" />
+        <div class="field"><label>دسته‌بندی</label>
+          <select class="input" name="category_id"><option value="">—</option>{cats.map((c) => <option value={c.id}>{c.name}</option>)}</select>
+          <button type="button" class="btn btn-ai" data-ai="category-suggest" style="margin-top:6px">🤖 پیشنهاد دسته</button>
         </div>
-        <div class="field">
-          <label>توضیحات کامل</label>
-          <textarea class="input" name="description" rows="4"></textarea>
+        <div class="field"><label>قیمت (تومان) *</label><input class="input" name="price" type="number" required /></div>
+        <div class="field"><label>قیمت پس از تخفیف</label><input class="input" name="sale_price" type="number" /></div>
+        <div class="field"><label>درصد تخفیف</label><input class="input" name="discount_percent" type="number" min="0" max="99" /></div>
+        <div class="field"><label>موجودی</label><input class="input" name="qty" type="number" value="10" /></div>
+        <div class="field"><label>وضعیت موجودی</label>
+          <select class="input" name="stock_status">
+            <option value="in_stock">موجود</option><option value="out_of_stock">ناموجود</option><option value="preorder">پیش‌فروش</option>
+          </select>
         </div>
-        <div class="form-grid">
-          <div class="field">
-            <label>نحوه استفاده</label>
-            <textarea class="input" name="usage_guide" rows="2"></textarea>
-          </div>
-          <div class="field">
-            <label>هشدارها و نکات مصرف</label>
-            <textarea class="input" name="warnings" rows="2"></textarea>
-          </div>
+        <div class="field"><label>وضعیت انتشار</label>
+          <select class="input" name="status"><option value="published">منتشر شده (نمایش در فروشگاه)</option><option value="draft">پیش‌نویس (عدم نمایش)</option></select>
         </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label>عنوان SEO</label>
-            <input class="input" name="meta_title" />
-          </div>
-          <div class="field">
-            <label>توضیح SEO (۱۵۵ نویسه)</label>
-            <input class="input" name="meta_description" />
-          </div>
-        </div>
-
-        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px">
-          <label class="filter-check"><input type="checkbox" name="is_featured" /> محصول ویژه</label>
+        <div class="field"><label>پرچم‌ها</label>
+          <label class="filter-check"><input type="checkbox" name="is_featured" /> منتخب صفحه اصلی</label>
           <label class="filter-check"><input type="checkbox" name="is_bestseller" /> پرفروش</label>
         </div>
+      </div>
+      <div class="field"><label>توضیح کوتاه</label><textarea class="input" name="short_description" rows="2"></textarea></div>
+      <div class="field"><label>توضیحات کامل</label>
+        <textarea class="input" name="description" rows="4"></textarea>
+        <button type="button" class="btn btn-ai" data-ai="product-description" style="margin-top:6px">🤖 تولید توضیحات</button>
+      </div>
+      <div class="field"><label>راهنمای استفاده</label><textarea class="input" name="usage_guide" rows="2"></textarea></div>
+      <div class="field"><label>هشدارها</label><textarea class="input" name="warnings" rows="2"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label>عنوان SEO</label><input class="input" name="meta_title" />
+          <button type="button" class="btn btn-ai" data-ai="seo-suggest" style="margin-top:6px">🤖 پیشنهاد SEO</button></div>
+        <div class="field"><label>متا دیسکریپشن SEO</label><textarea class="input" name="meta_description" rows="2"></textarea></div>
+      </div>
 
-        <div class="panel" style="padding:14px;margin-bottom:14px">
-          <div class="panel-head"><h3>🎨 رنگ‌بندی / تنوع محصول</h3>
-            <button type="button" class="btn btn-sm btn-soft" id="addVariant">＋ افزودن رنگ</button>
-          </div>
-          <div id="variantsList" style="display:grid;gap:8px"></div>
-        </div>
+      <h4 style="margin-top:14px">تصاویر محصول (اولی = تصویر اصلی)</h4>
+      <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px">
+        <div class="field" style="margin:0"><label>مسیر/URL تصویر</label><input class="input" id="imgPath" dir="ltr" placeholder="images/products/… یا https://" /></div>
+        <div class="field" style="margin:0"><label>متن جایگزین (alt)</label><input class="input" id="imgAlt" /></div>
+        <button type="button" class="btn btn-soft" id="imgAdd">＋ افزودن تصویر</button>
+        <button type="button" class="btn btn-outline" id="imgFromMedia">🖼 از رسانه</button>
+      </div>
+      <div id="imgList" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px"></div>
+      <div id="mediaPicker" style="display:none;border:1px dashed var(--line-200);border-radius:12px;padding:12px;margin-bottom:10px">
+        <p style="font-size:12.5px;color:var(--ink-500);margin-bottom:8px">از رسانه‌های ذخیره‌شده (نسخه نمایشی) یا آپلود جدید در بخش رسانه:</p>
+        <div id="mediaGrid" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
 
-        <div class="panel" style="padding:14px;margin-bottom:14px">
-          <div class="panel-head"><h3>📋 مشخصات فنی</h3>
-            <button type="button" class="btn btn-sm btn-soft" id="addAttr">＋ افزودن مشخصه</button>
-          </div>
-          <div id="attrsList" style="display:grid;gap:8px"></div>
-        </div>
+      <h4 style="margin-top:14px">مشخصات و ویژگی‌ها</h4>
+      <div id="attrRows"></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input class="input" id="attrKey" placeholder="مثال: حجم" style="max-width:160px" />
+        <input class="input" id="attrVal" placeholder="مثال: 30ml" />
+        <button type="button" class="btn btn-soft" id="attrAdd">＋ ویژگی</button>
+        <button type="button" class="btn btn-ai" data-ai="attribute-suggest">🤖 پیشنهاد ویژگی</button>
+      </div>
 
-        <div style="display:flex;gap:10px;justify-content:flex-end">
-          <button type="button" class="btn btn-outline" id="cancelEdit">انصراف</button>
-          <button type="submit" class="btn btn-primary" id="saveBtn">ذخیره محصول</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap">
+        <button type="button" class="btn btn-outline" id="cancelEdit">انصراف</button>
+        <button type="button" class="btn btn-soft" id="saveDraft">💾 ذخیره پیش‌نویس</button>
+        <button type="submit" class="btn btn-primary">💾 ذخیره و انتشار</button>
+      </div>
+    </form>
+  </div></div>
 </AdminLayout>
 
-<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), catalog }}>
-  const base = document.documentElement.getAttribute('data-base') || '';
-  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
-  function fa(n) { return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+<style>
+  .btn-ai { font-size: 12px; padding: 4px 10px; border-radius: 9px; background: linear-gradient(135deg, #A488D8, #EC4899); color: #fff; border: none; cursor: pointer; }
+  .btn-ai:disabled { opacity: .5; cursor: not-allowed; }
+  .img-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border: 1.5px solid var(--line-200); border-radius: 12px; }
+  .img-item.main { border-color: var(--ok); }
+  .attr-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: center; }
+</style>
+
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), baseProducts: products, baseCats: cats, baseBrands: brands }}>
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-  function toast(msg, kind) {
-    const t = document.createElement('div');
-    t.textContent = msg;
-    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (kind === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s ease both';
-    document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
-  }
   function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
+  function toast(m, k) {
+    const t = document.createElement('div'); t.textContent = m;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:999;background:' + (k === 'err' ? 'var(--danger)' : 'var(--ok)') + ';color:#fff;padding:12px 22px;border-radius:14px;font-family:Vazirmatn;font-size:14px;animation:fadeUp .3s both';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  function money(v) { return Number(v || 0).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
 
-  // ---------- داده نمایشی ----------
-  const demoProducts = catalog.map((p) => ({ ...p, thumb: p.thumb?.startsWith('images/') ? base + '/' + p.thumb : p.thumb }));
-  const demoCategories = [{ id: 1, name: 'آرایشی لب' }, { id: 2, name: 'آرایشی صورت' }, { id: 3, name: 'آرایشی چشم' }, { id: 4, name: 'مراقبت پوست' }, { id: 5, name: 'مراقبت مو' }, { id: 6, name: 'بهداشت بدن' }, { id: 7, name: 'عطر و اسپلش' }];
-  const demoBrands = [{ id: 1, name: 'Flormar' }, { id: 2, name: 'Golden Rose' }];
+  const PKEY = 'niliya_product_overrides';
+  function readOv() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } }
+  function writeOv(ov) { localStorage.setItem(PKEY, JSON.stringify(ov)); }
+  function readStore() {
+    const ov = readOv();
+    return baseProducts.map((p) => {
+      const o = ov[String(p.id)] || {};
+      return Object.assign({}, p, o, { status: o.status || p.status });
+    });
+  }
 
-  const variantsList = document.getElementById('variantsList');
-  const attrsList = document.getElementById('attrsList');
-
-  document.getElementById('addVariant').addEventListener('click', () => {
-    variantsList.insertAdjacentHTML('beforeend',
-      '<div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px">' +
-      '<input class="input" name="v_name" placeholder="نام رنگ (مثال: صورتی گلی)">' +
-      '<input class="input" name="v_hex" dir="ltr" placeholder="#E879A8">' +
-      '<input class="input" name="v_size" placeholder="سایز/حجم">' +
-      '<button type="button" class="btn btn-outline btn-sm" onclick="this.parentNode.remove()">حذف</button></div>');
-  });
-  document.getElementById('addAttr').addEventListener('click', () => {
-    attrsList.insertAdjacentHTML('beforeend',
-      '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px">' +
-      '<input class="input" name="a_key" placeholder="نام مشخصه (مثال: حجم)">' +
-      '<input class="input" name="a_val" placeholder="مقدار (مثال: ۳۰ میل)">' +
-      '<button type="button" class="btn btn-outline btn-sm" onclick="this.parentNode.remove()">حذف</button></div>');
-  });
-
-  // ---------- جدول ----------
   let items = [];
+  let images = [];
+  let aiReady = false;
+
+  function applyFilters(list) {
+    const q = ($('#fSearch').value || '').trim().toLowerCase();
+    const st = $('#fStatus').value;
+    const sk = $('#fStock').value;
+    return list.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (!st || p.status === st) && (!sk || p.stock_status === sk));
+  }
+
   async function load() {
     if (apiBase) {
       try {
-        const res = await fetch(apiBase + '/api/v1/admin/products?' + new URLSearchParams({
-          q: document.getElementById('search').value || '',
-          status: document.getElementById('fStatus').value || '',
-          stock: document.getElementById('fStock').value || '',
-        }), { headers: headers() });
+        const res = await fetch(apiBase + '/api/v1/admin/products', { headers: headers() });
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-        items = json.data.items;
-        render();
-        return;
-      } catch (e) {
-        document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>';
-        return;
-      }
+        if (json.ok) items = json.data;
+        else throw new Error(json.error);
+        try {
+          const ai = await fetch(apiBase + '/api/v1/admin/ai/status', { headers: headers() });
+          const aj = await ai.json();
+          aiReady = aj.ok && aj.data.ai_ready;
+        } catch (_) { aiReady = false; }
+      } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
+    } else {
+      items = readStore();
+      try { aiReady = (JSON.parse(localStorage.getItem('niliya_settings') || '{}').ai_enabled === '1'); } catch (_) {}
     }
-    const q = (document.getElementById('search').value || '').trim();
-    items = demoProducts.filter((p) => !q || p.name.includes(q));
     render();
   }
 
   function render() {
+    const list = applyFilters(items);
     document.getElementById('tableRoot').innerHTML = `
-      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 نمایش با دیتای نمایشی — پس از اتصال به سرور، محصولات واقعی دیتابیس نمایش داده می‌شوند.</div>'}
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 حالت دمو: افزودن/ویرایش/وضعیت بلافاصله روی فروشگاه اعمال می‌شود (localStorage).</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th></th><th>محصول</th><th>برند</th><th>دسته</th><th>قیمت / تخفیف</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <thead><tr><th>تصویر</th><th>محصول</th><th>برند</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
         <tbody>
-          ${items.map((p) => `<tr>
-            <td>${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : ''}</td>
-            <td><strong>${esc(p.name)}</strong><br><small style="color:var(--ink-300)" dir="ltr">${esc(p.sku)}</small>${p.is_demo ? ' <span class="badge badge-demo">نمایشی</span>' : ''}</td>
-            <td>${esc(p.brand_name || '—')}</td>
-            <td>${esc(p.category_name || '—')}</td>
-            <td>${p.sale_price > 0 && p.sale_price < p.price ? money(p.sale_price) + '<br><del style="color:var(--ink-300);font-size:11px">' + money(p.price) + '</del> <span class="badge badge-discount">' + fa(Math.round((1-p.sale_price/p.price)*100)) + '٪</span>' : money(p.price)}</td>
-            <td><span class="badge ${p.qty === 0 ? 'badge-danger' : p.qty <= 3 ? 'badge-warn' : 'badge-ok'}">${fa(p.qty)}</span></td>
-            <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span></td>
+          ${list.map((p) => `<tr>
+            <td>${p.thumb ? `<img src="${esc(p.thumb.startsWith('images/') ? '/' + p.thumb : p.thumb)}" width="44" height="55" style="border-radius:8px;object-fit:cover">` : '—'}</td>
+            <td><strong>${esc(p.name)}</strong><br><small dir="ltr" style="color:var(--ink-300)">${esc(p.slug)}</small></td>
+            <td>${esc(p.brand_slug || '—')}</td>
+            <td>${money(p.sale_price || p.price)}${p.sale_price ? '<del style="color:var(--ink-300);font-size:11px">' + money(p.price) + '</del>' : ''}</td>
+            <td>${p.qty ?? 0} — ${p.stock_status === 'in_stock' ? 'موجود' : p.stock_status === 'preorder' ? 'پیش‌فروش' : 'ناموجود'}</td>
+            <td><span class="badge ${p.status === 'published' ? 'badge-ok' : 'badge-muted'}">${p.status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}</span></td>
             <td style="white-space:nowrap">
-              <button class="btn btn-sm btn-outline" data-view="${p.id}">مشاهده</button>
+              <button class="btn btn-sm btn-outline" data-tgl="${p.id}">${p.status === 'published' ? '🚫 عدم نمایش' : '👁 انتشار'}</button>
               <button class="btn btn-sm btn-soft" data-edit="${p.id}">ویرایش</button>
-              <button class="btn btn-sm btn-outline" data-tgl="${p.id}" data-cur="${p.status}">${p.status === 'published' ? 'پیش‌نویس' : 'انتشار'}</button>
               <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${p.id}">حذف</button>
             </td>
-          </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-300)">محصولی یافت نشد.</td></tr>'}
+          </tr>`).join('')}
         </tbody>
       </table></div>`;
-    bind();
+    $$('[data-tgl]').forEach((b) => b.addEventListener('click', () => toggleStatus(b.dataset.tgl)));
+    $$('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(Number(b.dataset.edit))));
+    $$('[data-del]').forEach((b) => b.addEventListener('click', () => del(Number(b.dataset.del))));
   }
 
-  async function viewProduct(id) {
-    try {
-      let p = demoProducts.find((item) => item.id === id);
-      if (apiBase) {
-        const json = await (await fetch(apiBase + '/api/v1/admin/products/' + id, { headers: headers() })).json();
-        if (!json.ok) throw new Error(json.error || 'دریافت محصول ناموفق بود');
-        p = json.data;
-      }
-      if (!p) throw new Error('محصول یافت نشد');
-      const overlay = document.createElement('div'); overlay.className = 'modal-overlay open';
-      const modal = document.createElement('div'); modal.className = 'modal modal-lg';
-      const title = document.createElement('h3'); title.textContent = p.name;
-      const details = document.createElement('pre'); details.style.cssText = 'white-space:pre-wrap;direction:rtl;font:inherit;overflow-wrap:anywhere';
-      details.textContent = 'کد کالا: ' + (p.sku || '—') + '\nقیمت: ' + money(p.price) + ' تومان\nموجودی: ' + (p.qty ?? '—') + '\n\n' + new DOMParser().parseFromString(p.description || p.short_description || '', 'text/html').body.textContent;
-      const close = document.createElement('button'); close.className = 'btn btn-outline'; close.textContent = 'بستن'; close.onclick = () => overlay.remove();
-      modal.append(title, details, close); overlay.append(modal); document.body.append(overlay);
-    } catch (e) { toast(e.message, 'err'); }
-  }
-  function bind() {
-    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => viewProduct(Number(b.dataset.view))));
-    document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEditor(Number(b.dataset.edit))));
-    document.querySelectorAll('[data-tgl]').forEach((b) => b.addEventListener('click', async () => {
-      if (!apiBase) { toast('برای تغییر وضعیت اتصال به سرور لازم است.', 'err'); return; }
-      const id = b.dataset.tgl;
-      const next = b.dataset.cur === 'published' ? 'draft' : 'published';
-      if (apiBase) {
-        try {
-          const res = await fetch(apiBase + '/api/v1/admin/products/' + id + '/toggle', {
-            method: 'POST', headers: headers(), body: JSON.stringify({ field: 'status', value: next }),
-          });
-          const json = await res.json();
-          if (!json.ok) throw new Error(json.error);
-        } catch (e) { toast(e.message, 'err'); return; }
-      }
-      toast('وضعیت تغییر کرد');
-      load();
-    }));
-    document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
-      if (!apiBase) { toast('برای حذف محصول اتصال به سرور لازم است.', 'err'); return; }
-      const id = b.dataset.del;
-      if (!confirm('حذف محصول؟ این عملیات با تأیید صریح انجام می‌شود.')) return;
-      if (apiBase) {
-        try {
-          const res = await fetch(apiBase + '/api/v1/admin/products/' + id, {
-            method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }),
-          });
-          const json = await res.json();
-          if (!json.ok) throw new Error(json.error);
-        } catch (e) { toast(e.message, 'err'); return; }
-      }
-      toast('محصول حذف شد');
-      load();
-    }));
-  }
-
-  // ---------- ویرایش ----------
-  async function openEditor(id) {
-    if (!apiBase) { toast('برای ویرایش محصول اتصال به سرور لازم است.', 'err'); return; }
-    const form = document.getElementById('productForm');
-    form.reset();
-    document.getElementById('modalTitle').textContent = id ? 'ویرایش محصول' : 'محصول جدید';
-
-    // پر کردن دسته/برند
-    let cats = demoCategories, brands = demoBrands, p = null;
+  async function toggleStatus(id) {
+    const p = items.find((x) => Number(x.id) === Number(id));
+    if (!p) return;
+    const next = p.status === 'published' ? 'draft' : 'published';
     if (apiBase) {
       try {
-        const [c1, c2] = await Promise.all([
-          fetch(apiBase + '/api/v1/admin/categories', { headers: headers() }).then((r) => r.json()),
-          fetch(apiBase + '/api/v1/admin/brands', { headers: headers() }).then((r) => r.json()),
-        ]);
-        if (c1.ok) cats = c1.data;
-        if (c2.ok) brands = c2.data;
-        if (id) {
-          const res = await fetch(apiBase + '/api/v1/admin/products/' + id, { headers: headers() });
-          const json = await res.json();
-          if (json.ok) p = json.data;
-        }
-      } catch (e) { /* نمایشی */ }
+        const res = await fetch(apiBase + '/api/v1/admin/products/' + id + '/toggle', { method: 'POST', headers: headers(), body: JSON.stringify({ field: 'status', value: next }) });
+        const j = await res.json(); if (!j.ok) throw new Error(j.error);
+      } catch (e) { toast(e.message, 'err'); return; }
+    } else {
+      const ov = readOv();
+      ov[String(id)] = Object.assign(ov[String(id)] || {}, { status: next });
+      writeOv(ov);
     }
-    document.getElementById('catSel').innerHTML = '<option value="">— بدون دسته —</option>' + cats.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-    document.getElementById('brandSel').innerHTML = '<option value="">— بدون برند —</option>' + brands.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-    variantsList.innerHTML = '';
-    attrsList.innerHTML = '';
+    toast(next === 'published' ? 'محصول منتشر شد ✓' : 'محصول از فروشگاه مخفی شد (بدون حذف) ✓');
+    load();
+  }
 
+  async function del(id) {
+    if (!confirm('حذف محصول؟')) return;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/products/' + id, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) });
+        const j = await res.json(); if (!j.ok) throw new Error(j.error);
+      } catch (e) { toast(e.message, 'err'); return; }
+    } else {
+      const ov = readOv();
+      ov[String(id)] = Object.assign(ov[String(id)] || {}, { status: 'draft', is_active: false });
+      writeOv(ov);
+    }
+    toast('حذف شد'); load();
+  }
+
+  // --- ویرایشگر ---
+  function openEditor(id) {
+    const f = document.getElementById('productForm');
+    document.getElementById('mTitle').textContent = id ? 'ویرایش محصول' : 'افزودن محصول';
+    f.reset(); delete f.dataset.id;
+    images = [];
+    document.getElementById('attrRows').innerHTML = '';
+    const p = id ? items.find((x) => Number(x.id) === id) : null;
     if (p) {
-      form.elements.namedItem('name').value = p.name || ''; form.slug.value = p.slug || ''; form.sku.value = p.sku || '';
-      form.price.value = p.price || 0; form.sale_price.value = p.sale_price || '';
-      form.qty.value = p.qty ?? 0;
-      form.stock_status.value = p.stock_status || 'in_stock';
-      form.status.value = p.status || 'draft';
-      form.short_description.value = p.short_description || '';
-      form.description.value = (p.description || '').replace(/<[^>]+>/g, '');
-      form.usage_guide.value = (p.usage_guide || '').replace(/<[^>]+>/g, '');
-      form.warnings.value = (p.warnings || '').replace(/<[^>]+>/g, '');
-      form.meta_title.value = p.meta_title || '';
-      form.meta_description.value = p.meta_description || '';
-      form.is_featured.checked = !!Number(p.is_featured);
-      form.is_bestseller.checked = !!Number(p.is_bestseller);
-      if (p.category_id) form.category_id.value = p.category_id;
-      if (p.brand_id) form.brand_id.value = p.brand_id;
-      (p.variants || []).forEach((v) => {
-        document.getElementById('addVariant').click();
-        const rows = variantsList.querySelectorAll('div');
-        const last = rows[rows.length - 1];
-        last.querySelector('[name=v_name]').value = v.color_name || '';
-        last.querySelector('[name=v_hex]').value = v.color_hex || '';
-        last.querySelector('[name=v_size]').value = v.size || '';
-      });
-      (p.attributes || []).forEach((a) => {
-        document.getElementById('addAttr').click();
-        const rows = attrsList.querySelectorAll('div');
-        const last = rows[rows.length - 1];
-        last.querySelector('[name=a_key]').value = a.attribute_key || a.k || '';
-        last.querySelector('[name=a_val]').value = a.attribute_val || a.v || '';
-      });
+      f.dataset.id = id;
+      f.name.value = p.name || ''; f.slug.value = p.slug || ''; f.sku.value = p.sku || '';
+      f.price.value = p.price ?? ''; f.sale_price.value = p.sale_price ?? '';
+      f.qty.value = p.qty ?? 0; f.stock_status.value = p.stock_status || 'in_stock';
+      f.status.value = p.status || 'published';
+      f.short_description.value = p.short_description || '';
+      f.description.value = (p.description || '').replace(/<[^>]+>/g, '');
+      f.usage_guide.value = (p.usage_guide || '').replace(/<[^>]+>/g, '');
+      f.warnings.value = (p.warnings || '').replace(/<[^>]+>/g, '');
+      f.meta_title.value = p.meta_title || ''; f.meta_description.value = p.meta_description || '';
+      f.is_featured.checked = !!p.is_featured; f.is_bestseller.checked = !!p.is_bestseller;
+      f.brand_id.value = p.brand_id ?? '';
+      f.category_id.value = p.category_id ?? '';
+      syncDiscount();
+      (p.images || []).forEach((im) => images.push({ path: im.path, alt: im.alt || '', is_main: !!im.is_main, sort_order: im.sort_order ?? 0 }));
+      (p.attributes || []).forEach((a) => addAttrRow(a.attribute_key || a.key || '', a.attribute_val || a.value || ''));
+      if (!images.length && p.thumb) images.push({ path: p.thumb, alt: p.name, is_main: true, sort_order: 0 });
+    } else {
+      addAttrRow('', '');
     }
-    syncPercentFromSale();
-    document.getElementById('productModal').classList.add('open');
-    form.dataset.id = id || '';
+    renderImages();
+    bindAi();
+    document.getElementById('editModal').classList.add('open');
   }
 
-  const priceForm = document.getElementById('productForm');
-  const priceInput = priceForm.elements.namedItem('price');
-  const saleInput = priceForm.elements.namedItem('sale_price');
-  const percentInput = document.getElementById('discountPercent');
-  function syncPercentFromSale() {
-    const price = Number(priceInput.value), sale = Number(saleInput.value);
-    percentInput.value = price > 0 && sale > 0 && sale < price ? String(Math.round((1 - sale / price) * 100)) : '';
+  function syncDiscount() {
+    const f = document.getElementById('productForm');
+    const price = Number(f.price.value) || 0;
+    const sale = Number(f.sale_price.value) || 0;
+    if (price > 0 && sale > 0 && sale < price) f.discount_percent.value = Math.round((1 - sale / price) * 100);
   }
-  function syncSaleFromPercent() {
-    const price = Number(priceInput.value), percent = Number(percentInput.value);
-    if (!percentInput.value || percent === 0) { saleInput.value = ''; return; }
-    if (price > 0 && percent > 0 && percent < 100) saleInput.value = String(Math.max(1, Math.round(price * (100 - percent) / 100)));
+  document.getElementById('productForm').addEventListener('input', (e) => {
+    if (e.target.name === 'price' || e.target.name === 'sale_price') syncDiscount();
+  });
+  document.getElementById('productForm').addEventListener('change', (e) => {
+    if (e.target.name === 'discount_percent') {
+      const f = document.getElementById('productForm');
+      const pct = Math.min(99, Math.max(0, Number(f.discount_percent.value) || 0));
+      const price = Number(f.price.value) || 0;
+      if (price > 0) f.sale_price.value = Math.round(price * (100 - pct) / 100);
+    }
+  });
+
+  // --- تصاویر ---
+  function renderImages() {
+    const wrap = document.getElementById('imgList');
+    wrap.innerHTML = images.map((im, i) => `
+      <div class="img-item ${im.is_main ? 'main' : ''}">
+        <img src="${esc(im.path.startsWith('images/') ? '/' + im.path : im.path)}" width="64" height="80" style="object-fit:cover;border-radius:8px">
+        <small dir="ltr" style="font-size:10px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(im.path)}</small>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="btn btn-sm btn-soft" data-im-main="${i}" title="تصویر اصلی">★</button>
+          <button type="button" class="btn btn-sm btn-soft" data-im-left="${i}" ${i === 0 ? 'disabled' : ''}>→</button>
+          <button type="button" class="btn btn-sm btn-soft" data-im-right="${i}" ${i === images.length - 1 ? 'disabled' : ''}>←</button>
+          <button type="button" class="btn btn-sm btn-outline" style="color:var(--danger)" data-im-del="${i}">✕</button>
+        </div>
+        ${im.is_main ? '<small style="color:var(--ok);font-size:10px">تصویر اصلی</small>' : ''}
+      </div>`).join('');
+    $$('[data-im-main]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.imMain);
+      images = images.map((im, j) => ({ ...im, is_main: j === i }));
+      renderImages();
+    }));
+    $$('[data-im-left]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.imLeft);
+      if (i > 0) { [images[i - 1], images[i]] = [images[i], images[i - 1]]; renderImages(); }
+    }));
+    $$('[data-im-right]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.imRight);
+      if (i < images.length - 1) { [images[i + 1], images[i]] = [images[i], images[i + 1]]; renderImages(); }
+    }));
+    $$('[data-im-del]').forEach((b) => b.addEventListener('click', () => {
+      images.splice(Number(b.dataset.imDel), 1);
+      if (!images.some((im) => im.is_main) && images.length) images[0].is_main = true;
+      renderImages();
+    }));
   }
-  percentInput.addEventListener('input', syncSaleFromPercent);
-  saleInput.addEventListener('input', syncPercentFromSale);
-  priceInput.addEventListener('input', () => { if (percentInput.value) syncSaleFromPercent(); });
+  document.getElementById('imgAdd').addEventListener('click', () => {
+    const path = document.getElementById('imgPath').value.trim();
+    if (!path) { toast('مسیر تصویر را وارد کنید.', 'err'); return; }
+    images.push({ path, alt: document.getElementById('imgAlt').value.trim(), is_main: images.length === 0, sort_order: images.length });
+    document.getElementById('imgPath').value = ''; document.getElementById('imgAlt').value = '';
+    renderImages();
+  });
+  document.getElementById('imgFromMedia').addEventListener('click', () => {
+    const picker = document.getElementById('mediaPicker');
+    const grid = document.getElementById('mediaGrid');
+    let media = [];
+    try { media = JSON.parse(localStorage.getItem('niliya_media') || '[]'); } catch (e) {}
+    grid.innerHTML = media.length ? media.map((m) => `
+      <div style="text-align:center">
+        <img src="${esc(m.src || m.dataUrl || '')}" width="72" height="72" style="object-fit:cover;border-radius:8px;cursor:pointer" data-pick="${esc(m.src || '')}">
+        <small dir="ltr" style="display:block;font-size:10px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name || '')}</small>
+      </div>`).join('') : '<p style="font-size:12.5px;color:var(--ink-300)">رسانه‌ای ذخیره نشده — از بخش «رسانه» آپلود کنید یا مسیر مستقیم بدهید.</p>';
+    $$('[data-pick]').forEach((el) => el.addEventListener('click', () => {
+      const src = el.dataset.pick;
+      if (!src) { toast('این رسانه در حالت دموی محلی مسیر ندارد؛ فایل را روی سرور آپلود کنید.', 'err'); return; }
+      images.push({ path: src, alt: '', is_main: images.length === 0, sort_order: images.length });
+      renderImages();
+      picker.style.display = 'none';
+    }));
+    picker.style.display = 'block';
+  });
+
+  // --- ویژگی‌ها ---
+  function addAttrRow(k, v) {
+    const row = document.createElement('div');
+    row.className = 'attr-row';
+    row.innerHTML = '<input class="input" placeholder="عنوان ویژگی" style="max-width:170px" value="' + esc(k) + '">' +
+      '<input class="input" placeholder="مقدار" style="max-width:230px" value="' + esc(v) + '">' +
+      '<button type="button" class="btn btn-sm btn-outline" style="color:var(--danger)">✕</button>';
+    row.querySelector('button').addEventListener('click', () => row.remove());
+    document.getElementById('attrRows').appendChild(row);
+  }
+  document.getElementById('attrAdd').addEventListener('click', () => {
+    const k = document.getElementById('attrKey').value.trim();
+    const v = document.getElementById('attrVal').value.trim();
+    if (!k || !v) { toast('عنوان و مقدار ویژگی را کامل کنید.', 'err'); return; }
+    addAttrRow(k, v);
+    document.getElementById('attrKey').value = ''; document.getElementById('attrVal').value = '';
+  });
+
+  // --- هوش مصنوعی ---
+  function bindAi() {
+    $$('[data-ai]').forEach((b) => {
+      b.disabled = !aiReady;
+      b.onclick = async () => {
+        if (!aiReady) { toast('هوش مصنوعی فعال نیست — از صفحه «تنظیمات هوش مصنوعی» پیکربندی کنید.', 'err'); return; }
+        const action = b.dataset.ai;
+        const f = document.getElementById('productForm');
+        const input = { name: f.name.value.trim() || 'محصول', features: $$('#attrRows .attr-row').map((r) => { const ins = r.querySelectorAll('input'); return ins[0].value + ': ' + ins[1].value; }).filter((s) => s.replace(': ', '').length > 2) };
+        const original = b.textContent;
+        b.textContent = '⏳ در حال تولید…'; b.disabled = true;
+        try {
+          if (apiBase) {
+            const res = await fetch(apiBase + '/api/v1/admin/ai/' + action, { method: 'POST', headers: headers(), body: JSON.stringify({ input }) });
+            const j = await res.json();
+            if (!j.ok) throw new Error(j.error);
+            applyAiResult(action, j.data.text);
+          } else {
+            applyAiResult(action, demoAi(action, input));
+          }
+        } catch (e) { toast(e.message, 'err'); }
+        b.textContent = original; b.disabled = !aiReady;
+      };
+    });
+  }
+  function demoAi(action, input) {
+    const n = input.name || 'محصول';
+    if (action === 'product-description') return '<p>' + esc(n) + ' با فرمولی ملایم برای استفاده روزانه؛ بافت سبک، جذب سریع و ماندگاری خوب. پس از هر بار استفاده در محفظه خنک و دور از نور نگه‌داری کنید.</p>';
+    if (action === 'product-title') return '۱) ' + esc(n) + ' — تجربه روزانه مراقبت\n۲) ' + esc(n) + ' | انتخاب اصل نیلیا شاپ\n۳) ' + esc(n) + ' با کیفیت برتر';
+    if (action === 'seo-suggest') return '{ "meta_title": "' + esc(n) + ' | خرید آنلاین از نیلیا شاپ", "meta_description": "خرید ' + esc(n) + ' با قیمت مناسب و ارسال سریع از نیلیا شاپ؛ اصل بودن کالا ضمانت می‌شود." }';
+    if (action === 'category-suggest') return 'مراقبت پوست';
+    if (action === 'attribute-suggest') return 'حجم: 30ml\nنوع پوست: همه انواع\nماندگاری: 24 ماه\nشرایط نگه‌داری: خنک و دور از نور';
+    return '';
+  }
+  function applyAiResult(action, text) {
+    const f = document.getElementById('productForm');
+    if (action === 'product-description') f.description.value = text;
+    else if (action === 'product-title') {
+      const first = text.split('\n').map((s) => s.replace(/^[۱۲۳0-9]+\)|\d+\)\s*/, '').trim()).filter(Boolean)[0] || f.name.value;
+      f.name.value = first;
+    } else if (action === 'seo-suggest') {
+      try {
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m) {
+          const o = JSON.parse(m[0]);
+          f.meta_title.value = o.meta_title || ''; f.meta_description.value = o.meta_description || '';
+        } else { f.meta_description.value = text.slice(0, 160); }
+      } catch (_) { f.meta_description.value = text.slice(0, 160); }
+    } else if (action === 'category-suggest') {
+      const t = text.trim();
+      const opt = [...f.category_id.options].find((o) => o.textContent.includes(t));
+      if (opt) f.category_id.value = opt.value; else toast('دسته پیشنهادی: ' + t);
+    } else if (action === 'attribute-suggest') {
+      text.split('\n').map((l) => l.split(':')).filter((p) => p.length >= 2).forEach((p) => addAttrRow(p[0].trim(), p.slice(1).join(':').trim()));
+    }
+    toast('پیشنهاد هوش مصنوعی اعمال شد ✓');
+  }
+
+  // --- ذخیره ---
+  function collectPayload(status) {
+    const f = document.getElementById('productForm');
+    const attrs = $$('#attrRows .attr-row').map((r, i) => {
+      const ins = r.querySelectorAll('input');
+      return { key: ins[0].value.trim(), value: ins[1].value.trim(), sort_order: i };
+    }).filter((a) => a.key && a.value);
+    return {
+      name: f.name.value.trim(), slug: f.slug.value.trim(), sku: f.sku.value.trim(),
+      brand_id: f.brand_id.value || null, category_id: f.category_id.value || null,
+      price: Number(f.price.value) || 0, sale_price: f.sale_price.value || null,
+      qty: Number(f.qty.value) || 0, stock_status: f.stock_status.value,
+      status,
+      is_featured: f.is_featured.checked ? 1 : 0, is_bestseller: f.is_bestseller.checked ? 1 : 0,
+      short_description: f.short_description.value.trim(),
+      description: f.description.value.trim(),
+      usage_guide: f.usage_guide.value.trim(), warnings: f.warnings.value.trim(),
+      meta_title: f.meta_title.value.trim(), meta_description: f.meta_description.value.trim(),
+      images: images.map((im, i) => ({ path: im.path, alt: im.alt, is_main: !!im.is_main, sort_order: i })),
+      attributes: attrs,
+    };
+  }
+
+  async function save(status) {
+    const f = document.getElementById('productForm');
+    const payload = collectPayload(status);
+    if (!payload.name || payload.name.length < 2) { toast('نام محصول را وارد کنید.', 'err'); return; }
+    if (!payload.slug) { toast('اسلاگ را وارد کنید.', 'err'); return; }
+    if (!payload.price) { toast('قیمت را وارد کنید.', 'err'); return; }
+    const id = f.dataset.id;
+    if (apiBase) {
+      try {
+        const res = await fetch(apiBase + '/api/v1/admin/products' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error);
+        toast(status === 'draft' ? 'پیش‌نویس ذخیره شد ✓' : 'محصول ذخیره و منتشر شد ✓');
+      } catch (e) { toast(e.message, 'err'); return; }
+    } else {
+      const ov = readOv();
+      const target = id ? String(id) : 'n' + Date.now();
+      const base = id ? items.find((x) => String(x.id) === id) : null;
+      ov[target] = Object.assign(ov[target] || {}, {
+        name: payload.name, slug: payload.slug, price: payload.price, sale_price: payload.sale_price ? Number(payload.sale_price) : null,
+        qty: payload.qty, stock_status: payload.stock_status, status: payload.status,
+        description: payload.description, short_description: payload.short_description,
+        meta_title: payload.meta_title, meta_description: payload.meta_description,
+        is_featured: !!payload.is_featured, is_bestseller: !!payload.is_bestseller,
+        images: payload.images, attributes: payload.attributes,
+        thumb: payload.images.length ? (payload.images.find((im) => im.is_main) || payload.images[0]).path : (base && base.thumb) || '',
+      });
+      writeOv(ov);
+      toast(status === 'draft' ? 'پیش‌نویس ذخیره شد ✓ — روی فروشگاه اعمال شد' : 'محصول ذخیره شد ✓ — روی فروشگاه اعمال شد');
+    }
+    document.getElementById('editModal').classList.remove('open');
+    load();
+  }
+  document.getElementById('productForm').addEventListener('submit', (e) => { e.preventDefault(); save('published'); });
+  document.getElementById('saveDraft').addEventListener('click', () => save('draft'));
+  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('cancelEdit').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
 
   document.getElementById('addBtn').addEventListener('click', () => openEditor(null));
-  document.getElementById('modalClose').addEventListener('click', () => document.getElementById('productModal').classList.remove('open'));
-  document.getElementById('cancelEdit').addEventListener('click', () => document.getElementById('productModal').classList.remove('open'));
-
-  document.getElementById('productForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.target;
-    const id = form.dataset.id;
-    const variants = [...variantsList.querySelectorAll('div')].map((row) => ({
-      color_name: row.querySelector('[name=v_name]')?.value || '',
-      color_hex: row.querySelector('[name=v_hex]')?.value || '',
-      size: row.querySelector('[name=v_size]')?.value || '',
-      is_active: 1,
-    })).filter((v) => v.color_name);
-    const attributes = [...attrsList.querySelectorAll('div')].map((row) => ({
-      attribute_key: row.querySelector('[name=a_key]')?.value || '',
-      attribute_val: row.querySelector('[name=a_val]')?.value || '',
-    })).filter((a) => a.attribute_key);
-    const payload = {
-      name: form.elements.namedItem('name').value.trim(), slug: form.slug.value.trim(), sku: form.sku.value.trim(),
-      category_id: form.category_id.value || null, brand_id: form.brand_id.value || null,
-      price: Number(form.price.value) || 0, sale_price: form.sale_price.value ? Number(form.sale_price.value) : null,
-      qty: Number(form.qty.value) || 0,
-      stock_status: form.stock_status.value, status: form.status.value,
-      short_description: form.short_description.value.trim(),
-      description: form.description.value.trim(),
-      usage_guide: form.usage_guide.value.trim(),
-      warnings: form.warnings.value.trim(),
-      meta_title: form.meta_title.value.trim(), meta_description: form.meta_description.value.trim(),
-      is_featured: form.is_featured.checked ? 1 : 0, is_bestseller: form.is_bestseller.checked ? 1 : 0,
-      variants, attributes,
-    };
-    if (payload.sale_price !== null && (payload.sale_price <= 0 || payload.sale_price >= payload.price)) {
-      toast('قیمت پس از تخفیف باید بیشتر از صفر و کمتر از قیمت اصلی باشد.', 'err'); return;
-    }
-    const btn = document.getElementById('saveBtn');
-    btn.disabled = true; btn.textContent = 'در حال ذخیره…';
-    try {
-      if (apiBase) {
-        const res = await fetch(apiBase + '/api/v1/admin/products' + (id ? '/' + id : ''), {
-          method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload),
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error);
-        toast('محصول ذخیره شد ✓');
-      } else {
-        toast('ذخیره نمایشی — پس از اتصال به سرور در دیتابیس ثبت می‌شود.');
-      }
-      document.getElementById('productModal').classList.remove('open');
-      load();
-    } catch (err) {
-      toast(err.message, 'err');
-    }
-    btn.disabled = false; btn.textContent = 'ذخیره محصول';
-  });
-
-  ['change', 'input'].forEach((ev) => {
-    document.getElementById('search').addEventListener(ev, () => { clearTimeout(window.__t); window.__t = setTimeout(load, 350); });
-  });
-  document.getElementById('fStatus').addEventListener('change', load);
-  document.getElementById('fStock').addEventListener('change', load);
+  ['#fSearch', '#fStatus', '#fStock'].forEach((s) => $(s).addEventListener('input', render));
   load();
 </script>

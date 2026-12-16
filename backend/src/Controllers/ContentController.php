@@ -107,12 +107,26 @@ final class ContentController
     }
 
     /**
+     * FIX-067 — گزینه‌های عمومی تسویه‌حساب (پرداخت در محل فعال؟) — بدون اطلاعات محرمانه
+     */
+    public static function checkoutOptions(Request $req, array $params): void
+    {
+        $cod = \ShopNiliya\Services\SettingRepository::get('payment_cod_enabled', '0') === '1';
+        Response::ok(['data' => [
+            'cod_enabled' => $cod,
+            'cod_title' => 'پرداخت در محل (هنگام تحویل سفارش)',
+            'cod_desc' => 'هزینه سفارش را پس از دریافت بسته، هنگام تحویل پرداخت کنید.',
+        ]]);
+    }
+
+    /**
      * FIX-022 — استعلام هزینه ارسال: اعتبارسنجی و محاسبه کاملاً سمت سرور
-     * ورودی: {city, weight_kg, subtotal}
+     * ورودی: {province, city, weight_kg, subtotal}
      */
     public static function shippingQuote(Request $req, array $params): void
     {
-        $city    = trim((string) $req->input('city', ''));
+        $province = trim((string) $req->input('province', ''));
+        $city     = trim((string) $req->input('city', ''));
         $weight  = (float) $req->input('weight_kg', 0);
         $subtotal = (float) $req->input('subtotal', 0);
         if ($city === '') Response::error('شهر مقصد را انتخاب کنید.', 422);
@@ -128,6 +142,21 @@ final class ContentController
         $rate = null;
         foreach ($cfg['rates'] as $r) {
             if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
         }
         if ($rate === null) {
             foreach ($cfg['rates'] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
@@ -148,6 +177,6 @@ final class ContentController
         $cost  += $steps * (float) ($cfg['weight_step_cost'] ?? 0);
         $cost  = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
 
-        Response::ok(['data' => ['cost' => (int) round($cost), 'free' => false, 'zone' => $rate['zone'] ?? '', 'mode' => 'auto']]);
+        Response::ok(['data' => ['cost' => (int) round($cost), 'free' => false, 'zone' => $rate['zone'] ?? '', 'province' => $province, 'mode' => 'auto']]);
     }
 }

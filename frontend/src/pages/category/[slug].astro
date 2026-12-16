@@ -18,7 +18,7 @@ const brandsInCat = [...new Set(products.map((p) => p.brand))];
 const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
 ---
 
-<BaseLayout title={category.name} description={`${category.name} — ${category.description} | خرید آنلاین در شاپ نیلیا با ارسال سراسری.`} canonical={`/category/${category.slug}`}>
+<BaseLayout title={category.name} description={`${category.name} — ${category.description} | خرید آنلاین در نیلیا شاپ با ارسال سراسری.`} canonical={`/category/${category.slug}`}>
   <Header active="/shop" />
   <div class="container">
     <Breadcrumbs items={[{ label: 'فروشگاه', href: '/shop' }, { label: category.name }]} />
@@ -136,7 +136,7 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
     return `
     <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}" data-product-slug="${p.slug}">
       <a class="product-media" href="${base}/product/${p.slug}">
-        <img src="${imgPath}" alt="${p.name} — شاپ نیلیا" loading="lazy" width="400" height="500">
+        <img src="${imgPath}" alt="${p.name} — نیلیا شاپ" loading="lazy" width="400" height="500">
         ${off ? `<span class="disc-badge"><span>${fa(off)}</span><small>٪ تخفیف</small></span>` : ''}
       </a>
       <button class="wish" type="button" aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false">♡</button>

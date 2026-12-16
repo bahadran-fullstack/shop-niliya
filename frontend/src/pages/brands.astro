@@ -13,15 +13,15 @@ const brands = [...store.brands]
 const count = (slug: string) => store.products.filter((p) => p.brand_slug === slug || p.brand === slug).length;
 ---
 
-<BaseLayout title="برندهای فروشگاه" description="برندهای معتبر محصولات آرایشی و مراقبتی در شاپ نیلیا" canonical="/brands">
+<BaseLayout title="برندهای فروشگاه" description="برندهای معتبر محصولات آرایشی و مراقبتی در نیلیا شاپ" canonical="/brands">
   <Header active="/brands" />
   <div class="container section">
     <Breadcrumbs items={[{ label: 'برندها' }]} />
-    <h1>برندهای شاپ نیلیا</h1>
+    <h1>برندهای نیلیا شاپ</h1>
     <p style="color:var(--ink-500)">برندهای دارای محصول در فروشگاه</p>
     <div class="brand-cards">
       {brands.map((b) => (
-        <a class="brand-card" href={u(`/shop?brand=${b.slug}`)} aria-label={b.name}>
+        <a class="brand-card" href={u(`/shop?brand=${b.slug}`)} aria-label={b.name} data-brand-slug={b.slug} data-brand-name>
           <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="120" height="40" />
           <span class="bc-name">{b.name}</span>
           {b.is_featured === true && <span class="badge badge-new">منتخب</span>}

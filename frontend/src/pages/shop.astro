@@ -15,18 +15,18 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
   .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
 ---
 
-<BaseLayout title="فروشگاه" description="همه محصولات آرایشی، بهداشتی و مراقبتی شاپ نیلیا با فیلتر برند، قیمت و موجودی." canonical="/shop">
+<BaseLayout title="فروشگاه" description="همه محصولات آرایشی، بهداشتی و مراقبتی نیلیا شاپ با فیلتر برند، قیمت و موجودی." canonical="/shop">
   <Header active="/shop" />
   <div class="container">
     <Breadcrumbs items={[{ label: 'فروشگاه' }]} />
 
-    <h1>فروشگاه شاپ نیلیا</h1>
+    <h1>فروشگاه نیلیا شاپ</h1>
     <p style="color:var(--ink-500)">همه محصولات — با فیلتر برند، قیمت و موجودی</p>
 
     <!-- چیپ‌های دسته‌بندی -->
     <div class="chips" style="margin-bottom:18px" aria-label="دسته‌بندی‌ها">
       <a class="chip active" href={u('/shop')}>همه</a>
-      {categories.map((c) => <a class="chip" href={u(`/category/${c.slug}`)}>{c.icon} {c.name}</a>)}
+      {categories.map((c) => <a class="chip" href={u(`/category/${c.slug}`)} data-cat-slug={c.slug}><span data-cat-name>{c.icon} {c.name}</span></a>)}
     </div>
 
     <div class="shop-layout">
@@ -171,9 +171,9 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
     const imgPath = p.thumb.startsWith('images/') ? base + '/' + p.thumb : p.thumb;
     const brand = (window.__niliyaBrands || []).find((b) => b.slug === p.brand);
     return `
-    <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}" data-product-slug="${p.slug}">
+    <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}" data-product-slug="${p.slug}" data-product-id="${p.id}">
       <a class="product-media" href="${base}/product/${p.slug}">
-        <img src="${imgPath}" alt="${p.name} — شاپ نیلیا" loading="lazy" width="400" height="500">
+        <img src="${imgPath}" alt="${p.name} — نیلیا شاپ" loading="lazy" width="400" height="500">
         ${off ? `<span class="disc-badge"><span>${fa(off)}</span><small>٪ تخفیف</small></span>` : ''}
       </a>
       <button class="wish" type="button" aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false">♡</button>
@@ -181,7 +181,7 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
         <div class="product-meta">
           <span class="product-brand">${brand ? brand.name : ''}</span>
         </div>
-        <p class="product-title"><a href="${base}/product/${p.slug}">${p.name}</a></p>
+        <p class="product-title"><a href="${base}/product/${p.slug}" data-product-name>${p.name}</a></p>
         ${p.rating && p.rating.count ? `<span class="product-rating">★ ${p.rating.avg} <span style="color:var(--ink-300)">(${fa(p.rating.count)} نظر)</span></span>` : ''}
         <div class="product-price">
           <span class="price-final">${money(final)}</span>

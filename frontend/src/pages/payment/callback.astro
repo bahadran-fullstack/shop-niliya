@@ -5,7 +5,7 @@ import Footer from '../../components/Footer.astro';
 import { u } from '../../lib/config';
 ---
 
-<BaseLayout title="وضعیت پرداخت" description="نتیجه پرداخت سفارش در شاپ نیلیا" canonical="/payment/callback" noindex>
+<BaseLayout title="وضعیت پرداخت" description="نتیجه پرداخت سفارش در نیلیا شاپ" canonical="/payment/callback" noindex>
   <Header />
   <div class="container section" style="max-width:680px">
     <div class="page-card" style="text-align:center" id="payResult">
@@ -29,7 +29,13 @@ import { u } from '../../lib/config';
 
   function money(v) { return Number(v).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 
-  if (demo && status === 'success') {
+  if (demo && status === 'cod_pending') {
+    // FIX-067 — پرداخت در محل: سفارش ثبت شده ولی پرداخت‌شده تلقی نمی‌شود
+    document.getElementById('payIcon').textContent = '🚚';
+    document.getElementById('payTitle').textContent = 'سفارش شما ثبت شد — پرداخت در محل';
+    document.getElementById('payDetail').textContent = 'کد سفارش: ' + order + ' · هزینه سفارش را پس از دریافت بسته، هنگام تحویل پرداخت کنید.';
+    localStorage.removeItem('niliya_cart_v2');
+  } else if (demo && status === 'success') {
     document.getElementById('payIcon').textContent = '🎨';
     document.getElementById('payTitle').textContent = 'سفارش نمایشی ثبت شد';
     document.getElementById('payDetail').textContent = 'این سفارش به سرور ارسال نشده است. کد سفارش نمایشی: ' + order;

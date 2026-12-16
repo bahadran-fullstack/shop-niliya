@@ -245,6 +245,21 @@ final class AdminProductController
             }
 
             // تنوع‌ها (رنگ/سایز)
+            Database::run("DELETE FROM product_images WHERE product_id = ?", [$id]);
+            if (is_array($d['images'] ?? null)) {
+                foreach (array_slice($d['images'], 0, 12) as $i => $img) {
+                    $path = trim((string) ($img['path'] ?? ''));
+                    if ($path === '' || !preg_match('#^[\w/.\-]+$#', $path)) continue;
+                    Database::insert(
+                        "INSERT INTO product_images (product_id, path, thumb_path, alt, is_main, sort_order) VALUES (?, ?, ?, ?, ?, ?)",
+                        [$id, $path,
+                         trim((string) ($img['thumb_path'] ?? '')) ?: null,
+                         Security::sanitizeText((string) ($img['alt'] ?? '')) ?: null,
+                         !empty($img['is_main']) ? 1 : 0, (int) ($img['sort_order'] ?? $i)]
+                    );
+                }
+            }
+
             Database::run("DELETE FROM product_variants WHERE product_id = ?", [$id]);
             if (is_array($d['variants'] ?? null)) {
                 foreach (array_slice($d['variants'], 0, 20) as $i => $var) {

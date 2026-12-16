@@ -94,13 +94,25 @@ final class OrderService
                 ];
             }
 
-            // --- روش ارسال (فقط روش‌های فعال؛ هزینه واقعی پس از تأیید مدیر فعال می‌شود) ---
+            // --- روش ارسال (فقط روش‌های فعال) ---
             $shipId = isset($data['shipping_method_id']) ? (int) $data['shipping_method_id'] : null;
-            $shipCost = 0;
             if ($shipId !== null) {
                 $sm = Database::one("SELECT id, cost, is_active FROM shipping_methods WHERE id = ? AND is_active = 1 LIMIT 1", [$shipId]);
                 if ($sm === null) throw new \RuntimeException('روش ارسال انتخابی در دسترس نیست.');
-                $shipCost = (int) $sm['cost']; // تا زمان ثبت هزینه واقعی توسط مدیر، ۰ است
+            }
+
+            // FIX-067 — هزینه ارسال واقعی: هزینه ثابت روش ارسال (اگر مدیر ثبت کرده) وگرنه تعرفه پنل (استان/شهر)
+            $provinceInput = trim((string) ($data['province'] ?? ''));
+            $cityInput     = trim((string) ($data['city'] ?? ''));
+            $shipCost = self::shippingCostFor($provinceInput, $cityInput, $subtotal);
+            if ($shipCost === 0 && $shipId !== null && isset($sm) && (int) $sm['cost'] > 0) {
+                $shipCost = (int) $sm['cost'];
+            }
+
+            // FIX-067 — روش پرداخت: آنلاین یا پرداخت در محل (فقط وقتی از پنل فعال باشد)
+            $paymentMethod = (($data['payment_method'] ?? 'online') === 'cod') ? 'cod' : 'online';
+            if ($paymentMethod === 'cod' && \ShopNiliya\Services\SettingRepository::get('payment_cod_enabled', '0') !== '1') {
+                throw new \RuntimeException('پرداخت در محل در حال حاضر فعال نیست.');
             }
 
             // --- کد تخفیف ---
@@ -133,8 +145,8 @@ final class OrderService
             $orderId = Database::insert(
                 "INSERT INTO orders (order_code, user_id, customer_name, customer_mobile, customer_email, province, city, postal_code,
                                      address_line, recipient_name, recipient_mobile, shipping_method_id, shipping_cost, discount_amount,
-                                     coupon_code, subtotal, total, status, payment_status, note, ip, placed_at)
-                 VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', 'unpaid', ?, ?, NOW())",
+                                     coupon_code, subtotal, total, status, payment_status, payment_method, note, ip, placed_at)
+                 VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', 'unpaid', ?, ?, ?, NOW())
                 [
                     $orderCode,
                     Security::sanitizeText((string) $data['customer_name']),
@@ -147,6 +159,7 @@ final class OrderService
                     Security::sanitizeText((string) ($data['recipient_name'] ?? '')) ?: null,
                     Security::sanitizeText((string) ($data['recipient_mobile'] ?? '')) ?: null,
                     $shipId, $shipCost, $discount, $couponCode, $subtotal, $total,
+                    $paymentMethod,
                     mb_substr(Security::sanitizeText((string) ($data['note'] ?? '')), 0, 500) ?: null,
                     $req->ip,
                 ]
@@ -158,7 +171,8 @@ final class OrderService
                     [$orderId, $li['product_id'], $li['variant_id'], $li['product_name'], $li['variant_name'], $li['sku'], $li['image'], $li['unit_price'], $li['qty'], $li['line_total']]
                 );
             }
-            Database::run("INSERT INTO order_status_history (order_id, old_status, new_status, note) VALUES (?, NULL, 'pending_payment', 'ثبت سفارش')", [$orderId]);
+            $createdNote = $paymentMethod === 'cod' ? 'ثبت سفارش — در انتظار پرداخت هنگام تحویل' : 'ثبت سفارش';
+            Database::run("INSERT INTO order_status_history (order_id, old_status, new_status, note) VALUES (?, NULL, 'pending_payment', ?)", [$orderId, $createdNote]);
             Database::commit();
         } catch (\RuntimeException $e) {
             Database::rollback();
@@ -185,6 +199,99 @@ final class OrderService
         return self::hydrate($o);
     }
 
+    /**
+     * FIX-067 — هزینه ارسال از تعرفه پنل: شهر دقیق → استان → سایر شهرها (__other__)
+     * بر اساس همان shipping_config که ContentController::shippingQuote استفاده می‌کند.
+     */
+    public static function shippingCostFor(string $province, string $city, float $subtotal): int
+    {
+        $raw = Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
+        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
+        if (!is_array($cfg) || ($cfg['mode'] ?? 'auto') === 'manual') return 0;
+
+        $rate = null;
+        foreach ($cfg['rates'] ?? [] as $r) {
+            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
+        }
+        if ($rate === null) {
+            foreach ($cfg['rates'] ?? [] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
+        }
+        if ($rate === null) return 0;
+        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) return 0;
+
+        $km   = max(0.0, (float) ($rate['km'] ?? 0));
+        $cost = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
+        $cost = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
+        return (int) round($cost);
+    }
+
+    /**
+     * FIX-067 — هزینه ارسال از تعرفه پنل: شهر دقیق → استان → سایر شهرها (__other__)
+     * بر اساس همان shipping_config که ContentController::shippingQuote استفاده می‌کند.
+     */
+    public static function shippingCostFor(string $province, string $city, float $subtotal): int
+    {
+        $raw = Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
+        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
+        if (!is_array($cfg) || ($cfg['mode'] ?? 'auto') === 'manual') return 0;
+
+        $rate = null;
+        foreach ($cfg['rates'] ?? [] as $r) {
+            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
+        }
+        if ($rate === null) {
+            foreach ($cfg['rates'] ?? [] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
+        }
+        if ($rate === null) return 0;
+        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) return 0;
+
+        $km   = max(0.0, (float) ($rate['km'] ?? 0));
+        $cost = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
+        $cost = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
+        return (int) round($cost);
+    }
+
+    /**
+     * FIX-067 — هزینه ارسال از تعرفه پنل: شهر دقیق → استان → سایر شهرها (__other__)
+     * بر اساس همان shipping_config که ContentController::shippingQuote استفاده می‌کند.
+     */
+    public static function shippingCostFor(string $province, string $city, float $subtotal): int
+    {
+        $raw = Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
+        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
+        if (!is_array($cfg) || ($cfg['mode'] ?? 'auto') === 'manual') return 0;
+
+        $rate = null;
+        foreach ($cfg['rates'] ?? [] as $r) {
+            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
+        }
+        if ($rate === null && $province !== '') {
+            foreach ($cfg['province_rates'] ?? [] as $r) {
+                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
+            }
+        }
+        if ($rate === null) {
+            foreach ($cfg['rates'] ?? [] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
+        }
+        if ($rate === null) return 0;
+        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) return 0;
+
+        $km   = max(0.0, (float) ($rate['km'] ?? 0));
+        $cost = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
+        $cost = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
+        return (int) round($cost);
+    }
+
     private static function hydrate(array $o): array
     {
         $o['id'] = (int) $o['id'];
@@ -197,7 +304,10 @@ final class OrderService
             "SELECT old_status, new_status, note, created_at FROM order_status_history WHERE order_id = ? ORDER BY created_at ASC",
             [$o['id']]
         );
-        $o['status_label']    = self::STATUS_LABELS[$o['status']] ?? $o['status'];
+        $o['status_label'] = self::STATUS_LABELS[$o['status']] ?? $o['status'];
+        if ($o['status'] === 'pending_payment' && ($o['payment_method'] ?? 'online') === 'cod') {
+            $o['status_label'] = 'در انتظار پرداخت هنگام تحویل';
+        }
         $o['shipping_method'] = Database::scalar("SELECT name FROM shipping_methods WHERE id = ?", [$o['shipping_method_id']]) ?: null;
         unset($o['ip'], $o['admin_note']);
         return $o;
@@ -220,7 +330,7 @@ final class OrderService
                 $sets[] = "tracking_code = ?";
                 $params[] = Security::sanitizeText($trackingCode);
             }
-            if ($newStatus === 'paid')    { $sets[] = "paid_at = NOW()"; }
+            if ($newStatus === 'paid')    { $sets[] = "paid_at = NOW()"; $sets[] = "payment_status = 'paid'"; }
             if ($newStatus === 'shipped') { $sets[] = "shipped_at = NOW()"; }
             if ($newStatus === 'delivered') { $sets[] = "delivered_at = NOW()"; }
             $params[] = $orderId;

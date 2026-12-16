@@ -1,11 +1,17 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-const kind = 'category';
+import store from '../../data/demo/store.json';
+// FIX-067 — دسته‌ها از داده واقعی فروشگاه + زیردسته (parent) + toggle سریع نمایش
+const items = store.categories.map((c) => ({
+  id: c.id ?? 0, slug: c.slug, name: c.name, description: c.description || '', icon: c.icon || '',
+  is_active: c.is_active !== false, sort_order: c.sort_order ?? 0,
+  products_count: store.products.filter((p) => p.category_slug === c.slug).length,
+}));
 ---
 
 <AdminLayout title="دسته‌بندی‌ها" active="/admin/categories">
   <div class="admin-toolbar">
-    <span style="color:var(--ink-500);font-size:13.5px">دسته‌بندی‌های فروشگاه — تغییرات بلافاصله در فروشگاه اعمال می‌شود.</span>
+    <span style="color:var(--ink-500);font-size:13.5px">دسته‌بندی‌ها — فعال/غیرفعال مستقل از حذف؛ دسته غیرفعال در فروشگاه مخفی می‌شود ولی داده‌اش باقی می‌ماند.</span>
     <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ دسته جدید</button>
   </div>
   <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
@@ -16,9 +22,12 @@ const kind = 'category';
     <form id="editForm">
       <div class="field"><label>نام دسته *</label><input class="input" name="name" required /></div>
       <div class="field"><label>اسلاگ (لاتین) *</label><input class="input" name="slug" dir="ltr" required /></div>
+      <div class="field"><label>دسته والد (برای زیردسته — اختیاری)</label>
+        <select class="input" name="parent_id" id="parentId"><option value="">— بدون والد (دسته اصلی) —</option></select>
+      </div>
       <div class="field"><label>توضیح</label><textarea class="input" name="description" rows="2"></textarea></div>
       <div class="field"><label>ترتیب نمایش</label><input class="input" name="sort_order" type="number" value="0" /></div>
-      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" checked /> فعال</label>
+      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_active" checked /> نمایش در فروشگاه</label>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
         <button type="submit" class="btn btn-primary">ذخیره</button>
@@ -27,7 +36,7 @@ const kind = 'category';
   </div></div>
 </AdminLayout>
 
-<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), baseCats: items }}>
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
   function toast(m, k) {
@@ -36,15 +45,19 @@ const kind = 'category';
     document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
   }
 
-  const demoCats = [
-    { id: 1, slug: 'makeup-lips', name: 'آرایشی لب', description: 'رژ لب جامد، مایع، براق‌کننده', is_active: 1, sort_order: 10, products_count: 3 },
-    { id: 2, slug: 'makeup-face', name: 'آرایشی صورت', description: 'پنکیک، کرم پودر، رژگونه', is_active: 1, sort_order: 20, products_count: 4 },
-    { id: 3, slug: 'makeup-eyes', name: 'آرایشی چشم', description: 'ریمل، خط چشم، سایه', is_active: 1, sort_order: 30, products_count: 3 },
-    { id: 4, slug: 'skincare', name: 'مراقبت پوست', description: 'سرم، کرم، ضدآفتاب، ماسک', is_active: 1, sort_order: 40, products_count: 4 },
-    { id: 5, slug: 'haircare', name: 'مراقبت مو', description: 'شامپو، ماسک، روغن', is_active: 1, sort_order: 50, products_count: 3 },
-    { id: 6, slug: 'body-care', name: 'بهداشت و مراقبت بدن', description: 'فوم شست‌وشو', is_active: 1, sort_order: 60, products_count: 1 },
-    { id: 7, slug: 'perfume', name: 'عطر و اسپلش', description: 'بادی اسپلش', is_active: 1, sort_order: 70, products_count: 1 },
-  ];
+  const KEY = 'niliya_category_overrides';
+  function readOv() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function saveOv(ov) { localStorage.setItem(KEY, JSON.stringify(ov)); }
+  // حالت نمایشی: داده پایه + تغییرات پنل + دسته‌های جدید
+  function readStore() {
+    let added = [];
+    try { added = JSON.parse(localStorage.getItem(KEY + '_added') || '[]'); } catch (e) {}
+    const ov = readOv();
+    return baseCats.concat(added).map((c) => {
+      const o = ov[c.slug] || {};
+      return Object.assign({}, c, o, { is_active: o.is_active !== undefined ? o.is_active : c.is_active });
+    });
+  }
 
   async function load() {
     let items;
@@ -55,43 +68,84 @@ const kind = 'category';
         if (!json.ok) throw new Error(json.error);
         items = json.data;
       } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
-    } else { items = demoCats; }
+    } else { items = readStore(); }
+
     document.getElementById('tableRoot').innerHTML = `
-      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 حالت دمو: فعال/غیرفعال بلافاصله روی فروشگاه اعمال می‌شود (localStorage) — دسته غیرفعال حذف نمی‌شود.</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th>نام</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+        <thead><tr><th>نام</th><th>اسلاگ</th><th>والد</th><th>محصولات</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead>
         <tbody>
           ${items.map((c) => `<tr>
             <td><strong>${esc(c.name)}</strong></td>
             <td dir="ltr">${esc(c.slug)}</td>
-            <td>${c.products_count}</td>
-            <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
-            <td>${c.sort_order}</td>
+            <td>${c.parent_id ? esc((items.find((x) => String(x.id) === String(c.parent_id)) || {}).name || 'زیردسته') : '—'}</td>
+            <td>${c.products_count ?? 0}</td>
+            <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'نمایش' : 'مخفی'}</span></td>
+            <td>${c.sort_order ?? 0}</td>
             <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-outline" data-tgl='${encodeURIComponent(JSON.stringify(c))}'>${Number(c.is_active) ? '🚫 عدم نمایش' : '👁 نمایش'}</button>
               <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>
               <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${c.id}">حذف</button>
             </td>
           </tr>`).join('')}
         </tbody>
       </table></div>`;
+
+    // select والد در فرم
+    const sel = document.getElementById('parentId');
+    if (sel) {
+      sel.innerHTML = '<option value="">— بدون والد (دسته اصلی) —</option>';
+      items.forEach((c) => {
+        const o = document.createElement('option');
+        o.value = c.id; o.textContent = c.name;
+        sel.appendChild(o);
+      });
+    }
+
+    document.querySelectorAll('[data-tgl]').forEach((b) => b.addEventListener('click', async () => {
+      const c = JSON.parse(decodeURIComponent(b.dataset.tgl));
+      const newVal = !Number(c.is_active);
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/categories/' + c.id, { method: 'PUT', headers: headers(), body: JSON.stringify(Object.assign({}, c, { is_active: newVal ? 1 : 0 })) });
+          const j = await res.json(); if (!j.ok) throw new Error(j.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      } else {
+        const ov = readOv();
+        ov[c.slug] = Object.assign(ov[c.slug] || {}, { is_active: newVal });
+        saveOv(ov);
+        if (!window.__niliyaVisibilityApplied) window.__niliyaVisibilityApplied = true;
+      }
+      toast(newVal ? 'دسته نمایش داده شد ✓' : 'دسته از فروشگاه مخفی شد (بدون حذف) ✓');
+      load();
+    }));
+
     document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
       const c = JSON.parse(decodeURIComponent(b.dataset.edit));
       const f = document.getElementById('editForm');
       document.getElementById('mTitle').textContent = 'ویرایش دسته';
       f.name.value = c.name; f.slug.value = c.slug; f.description.value = c.description || '';
       f.sort_order.value = c.sort_order || 0; f.is_active.checked = !!Number(c.is_active);
+      f.parent_id.value = c.parent_id ? String(c.parent_id) : '';
       f.dataset.id = c.id;
       document.getElementById('editModal').classList.add('open');
     }));
     document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
-      if (!confirm('حذف دسته؟')) return;
+      if (!confirm('حذف دسته؟ (محصولاتِ آن حذف نمی‌شوند)')) return;
       if (apiBase) {
         try {
           const res = await fetch(apiBase + '/api/v1/admin/categories/' + b.dataset.del, { method: 'DELETE', headers: headers(), body: JSON.stringify({ confirm: 'delete' }) });
           const json = await res.json(); if (!json.ok) throw new Error(json.error);
         } catch (e) { toast(e.message, 'err'); return; }
+      } else {
+        const c = items.find((x) => String(x.id) === b.dataset.del);
+        if (c) {
+          const ov = readOv();
+          ov[c.slug] = Object.assign(ov[c.slug] || {}, { is_active: false });
+          saveOv(ov);
+        }
       }
-      toast('حذف شد (نمایشی)'); load();
+      toast('حذف شد'); load();
     }));
   }
 
@@ -108,13 +162,32 @@ const kind = 'category';
     e.preventDefault();
     const f = e.target;
     const id = f.dataset.id;
-    const payload = { name: f.name.value.trim(), slug: f.slug.value.trim(), description: f.description.value.trim(), sort_order: Number(f.sort_order.value) || 0, is_active: f.is_active.checked ? 1 : 0 };
+    const payload = {
+      name: f.name.value.trim(), slug: f.slug.value.trim(),
+      description: f.description.value.trim(),
+      parent_id: f.parent_id.value || null,
+      sort_order: Number(f.sort_order.value) || 0,
+      is_active: f.is_active.checked ? 1 : 0,
+    };
     try {
       if (apiBase) {
         const res = await fetch(apiBase + '/api/v1/admin/categories' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
         const json = await res.json(); if (!json.ok) throw new Error(json.error);
         toast('ذخیره شد ✓');
-      } else toast('ذخیره نمایشی');
+      } else {
+        const ov = readOv();
+        if (id) {
+          const base = baseCats.concat(JSON.parse(localStorage.getItem(KEY + '_added') || '[]')).find((x) => String(x.id) === id) || { slug: payload.slug };
+          ov[base.slug] = Object.assign(ov[base.slug] || {}, { name: payload.name, description: payload.description, sort_order: payload.sort_order, is_active: !!payload.is_active, parent_id: payload.parent_id });
+          saveOv(ov);
+        } else {
+          const added = JSON.parse(localStorage.getItem(KEY + '_added') || '[]');
+          const nid = added.length + 100;
+          added.push({ id: nid, slug: payload.slug, name: payload.name, description: payload.description, parent_id: payload.parent_id, sort_order: payload.sort_order, is_active: !!payload.is_active, products_count: 0 });
+          localStorage.setItem(KEY + '_added', JSON.stringify(added));
+        }
+        toast('ذخیره شد ✓ — روی فروشگاه اعمال شد');
+      }
       document.getElementById('editModal').classList.remove('open');
       load();
     } catch (err) { toast(err.message, 'err'); }

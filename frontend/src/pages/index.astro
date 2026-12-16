@@ -47,7 +47,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
           </picture>
           <span class="hero-veil" aria-hidden="true"></span>
           <div class="hero-copy">
-            <p class="hero-mark" aria-hidden="true">✦ شاپ نیلا | SHOP NILIYA ✦</p>
+            <p class="hero-mark" aria-hidden="true">✦ نیلیا شاپ | NILIYA SHOP ✦</p>
             <h2 class="hero-title">
               {h.title_top}
               <span class="grad">{h.title_grad}</span>
@@ -82,15 +82,15 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <h2 id="cats-h" style="position:absolute;clip:rect(0 0 0 0)">دسته‌بندی‌ها</h2>
     <div class="cat-cards">
       {catCards.map((c) => (
-        <a class="cat-card" href={u(`/category/${c.slug}`)} aria-label={c.title}>
-          <span class="cc-ring"><img class="cc-img" src={img(c.image)} alt={`دسته ${c.title} — شاپ نیلیا`} loading="lazy" width="300" height="300" /></span>
+        <a class="cat-card" href={u(`/category/${c.slug}`)} aria-label={c.title} data-cat-slug={c.slug}>
+          <span class="cc-ring"><img class="cc-img" src={img(c.image)} alt={`دسته ${c.title} — نیلیا شاپ`} loading="lazy" width="300" height="300" /></span>
           <span class="cc-label">{c.title} <span class="arrow">←</span></span>
         </a>
       ))}
     </div>
   </section>
 
-  <ProductCarousel id="caro-featured" data-sec="featured" promo={{ image: "/images/promo/lead-special.webp", label: "محصولات ویژه", text: "منتخب هفته نیلیا", link: "/shop" }} title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
+  <ProductCarousel id="caro-featured" data-sec="featured" promo={{ image: "/images/promo/lead-special.webp", label: "کرم دست و ناخن مغذی", text: "تغذیه روزانه دست و ناخن — نرمی و استحکام واقعی", link: "/product/hand-nail-cream-tube" }} title="محصولات ویژه" tone="lilac" note="منتخب هفته نیلیا — قیمت‌ها نمایشی است" products={featured} badge="٪" />
 
   <!-- بنرهای لایف‌استایل با مدل -->
   <section class="section container" data-sec="lifestyle" style="padding-top:0" aria-label="کالکشن‌های نیلیا">
@@ -109,7 +109,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
 
   <ProductCarousel id="caro-discount" data-sec="discount" promo={{ image: "/images/promo/lead-sale.webp", label: "شگفت‌انگیز", text: "تخفیف‌های ویژه نیلیا", link: "/shop" }} title="پیشنهادهای شگفت‌انگیز" tone="pink" note="قیمت‌های نمایشی — قیمت واقعی پس از تأیید مدیر ثبت می‌شود" link={u('/shop')} badge="٪" badgeColor="gold" products={discounted} />
 
-  <ProductCarousel id="caro-newest" data-sec="newest" promo={{ image: "/images/promo/lead-new.webp", label: "تازه‌های نیلیا", text: "جدیدترین‌های دنیای زیبایی", link: "/shop" }} title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
+  <ProductCarousel id="caro-newest" data-sec="newest" promo={{ image: "/images/promo/lead-new.webp", label: "شوینده ملایم صورت", text: "پاک‌سازی مینیمال با pH متعادل — تیوبی به‌صرفه", link: "/product/gentle-cleansing-tube" }} title="تازه‌های نیلیا" tone="cream" note="جدیدترین افزوده‌های فروشگاه" products={newest} />
 
   <!-- برندها -->
   <section class="section container" data-sec="brands" style="padding-top:0" aria-label="برندهای منتخب">
@@ -117,7 +117,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <div class="brand-strip">
       {brandStrip.map((b) => (
         <a class="brand-chip" data-brand={b.slug} href={u(`/shop?brand=${b.slug}`)}>
-          <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="72" height="40" />
+          <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="72" height="40" data-brand-name />
           <span>{b.name}</span>
         </a>
       ))}
@@ -127,7 +127,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
 
 
   <!-- مزایای خرید -->
-  <section class="section container" data-sec="perks" style="padding-top:0" aria-label="مزایای خرید از شاپ نیلیا">
+  <section class="section container" data-sec="perks" style="padding-top:0" aria-label="مزایای خرید از نیلیا شاپ">
     <div class="perks">
       <div class="perk"><span class="emoji">🚚</span><strong>ارسال سراسری</strong><p>به تمام نقاط ایران با پست پیشتاز و تیپاکس</p></div>
       <div class="perk"><span class="emoji">✅</span><strong>اصالت کالا</strong><p>تأمین از تأمین‌کنندگان معتبر برندها</p></div>

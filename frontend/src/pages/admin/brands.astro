@@ -71,6 +71,7 @@ const brandRows = store.brands.map((x) => ({
             <td>${c.show_in_shop !== false ? '✓' : '—'}</td>
             <td>${c.sort_order}</td>
             <td style="white-space:nowrap">
+              <button class="btn btn-sm btn-outline" data-tgl="${c.id}" data-act="${Number(c.is_active) ? 0 : 1}">${Number(c.is_active) ? '🚫 عدم نمایش' : '👁 نمایش'}</button>
               <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>
               <button class="btn btn-sm btn-outline" style="color:var(--danger)" data-del="${c.id}">حذف</button>
             </td>
@@ -87,6 +88,21 @@ const brandRows = store.brands.map((x) => ({
       field(f, 'show_in_shop').checked = c.show_in_shop !== false;
       f.dataset.id = c.id;
       document.getElementById('editModal').classList.add('open');
+    }));
+    document.querySelectorAll('[data-tgl]').forEach((b) => b.addEventListener('click', async () => {
+      const show = b.dataset.act === '1';
+      const row = items.find((x) => String(x.id) === b.dataset.tgl);
+      if (!row) return;
+      if (apiBase) {
+        try {
+          const res = await fetch(apiBase + '/api/v1/admin/brands/' + row.id, { method: 'PUT', headers: headers(), body: JSON.stringify({ name: row.name, slug: row.slug, description: row.description || '', sort_order: row.sort_order || 0, logo: row.logo || '', is_featured: Number(row.is_featured) ? 1 : 0, is_active: show ? 1 : 0 }) });
+          const j = await res.json(); if (!j.ok) throw new Error(j.error);
+        } catch (e) { toast(e.message, 'err'); return; }
+      } else {
+        window.saveBrandOverride(row.slug, { is_active: show });
+      }
+      toast(show ? 'برند در فروشگاه نمایش داده می‌شود ✓' : 'برند مخفی شد (بدون حذف اطلاعات) ✓');
+      load();
     }));
     document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
       if (!confirm('حذف برند؟')) return;

@@ -320,7 +320,9 @@ final class AdminContentController
             'site_title', 'site_tagline', 'contact_phone', 'contact_whatsapp', 'contact_instagram',
             'contact_bale', 'contact_hours', 'manager_name', 'shipping_scope', 'currency',
             'torob_city', 'torob_stock_status_instock', 'torob_stock_status_outstock',
-            'torob_feed_enabled', 'payment_default_gateway', 'payment_sandbox_enabled',
+            'torob_feed_enabled', 'torob_enabled', 'emalls_enabled', 'site_url', 'emalls_store_id',
+            'payment_default_gateway', 'payment_sandbox_enabled', 'payment_cod_enabled',
+            'ai_enabled', 'ai_provider', 'ai_model', 'ai_api_base',
             'media_url_base', 'low_stock_threshold',
         ];
         $data = $req->input('settings');
@@ -333,13 +335,53 @@ final class AdminContentController
         Response::ok(['message' => 'تنظیمات ذخیره شد.']);
     }
 
+    /**
+     * FIX-067 — روش‌های ارسال از پنل: فهرست کامل + ذخیره (نام/توضیح/هزینه/رایگان‌از/فعال/ترتیب)
+     */
+    public static function shippingMethodsAdmin(Request $req, array $params): void
+    {
+        AuthService::authenticate($req);
+        $rows = \ShopNiliya\Core\Database::all(
+            "SELECT id, name, description, type, cost, free_above, is_active, sort_order FROM shipping_methods ORDER BY sort_order, id"
+        );
+        foreach ($rows as &$r) {
+            $r['id'] = (int) $r['id'];
+            $r['cost'] = (int) $r['cost'];
+            $r['free_above'] = $r['free_above'] !== null ? (int) $r['free_above'] : null;
+            $r['is_active'] = (int) $r['is_active'];
+            $r['sort_order'] = (int) $r['sort_order'];
+        }
+        Response::ok(['data' => $rows]);
+    }
+
+    public static function saveShippingMethod(Request $req, array $params): void
+    {
+        AuthService::authenticate($req);
+        $d = $req->json;
+        $id = isset($params['id']) ? (int) $params['id'] : (int) ($d['id'] ?? 0);
+        if ($id <= 0) Response::error('شناسه روش ارسال نامعتبر است.', 422);
+        $name = \ShopNiliya\Core\Security::sanitizeText((string) ($d['name'] ?? ''));
+        if ($name === '') Response::error('نام روش ارسال الزامی است.', 422);
+        $cost = max(0, (int) ($d['cost'] ?? 0));
+        $freeAbove = isset($d['free_above']) && $d['free_above'] !== null && $d['free_above'] !== '' ? max(0, (int) $d['free_above']) : null;
+        $active = !empty($d['is_active']) ? 1 : 0;
+        $sort = max(0, (int) ($d['sort_order'] ?? 0));
+        $desc = \ShopNiliya\Core\Security::sanitizeText((string) ($d['description'] ?? ''));
+        \ShopNiliya\Core\Database::run(
+            "UPDATE shipping_methods SET name=?, description=?, cost=?, free_above=?, is_active=?, sort_order=? WHERE id = ?",
+            [$name, $desc, $cost, $freeAbove, $active, $sort, $id]
+        );
+        ActivityLogger::log((int) $admin['id'], 'shipping_method.updated', 'shipping_method', $id, ['active' => $active]);
+        Response::ok(['message' => 'روش ارسال ذخیره شد.']);
+    }
+
     /** ذخیره اطلاعات حساس (کلیدها) — فقط نوشتن؛ خواندن هرگز ممکن نیست */
     public static function saveSecrets(Request $req, array $params): void
     {
         $admin = AuthService::authenticate($req);
         $data = $req->input('secrets');
         if (!is_array($data)) Response::error('بدنه نامعتبر است.');
-        $allowed = ['payment_zarinpal_merchant'];
+        $allowed = ['payment_zarinpal_merchant', 'ai_api_key'];
         foreach ($data as $key => $value) {
             if (!in_array($key, $allowed, true)) continue;
             if (trim((string) $value) !== '') {
@@ -383,6 +425,11 @@ final class AdminContentController
                 }
                 foreach ($val['rates'] as $r) {
                     if (!is_array($r) || !isset($r['city'], $r['base'])) Response::error('سطر تعرفه نامعتبر است.', 422);
+                }
+                if (isset($val['province_rates']) && is_array($val['province_rates'])) {
+                    foreach ($val['province_rates'] as $r) {
+                        if (!is_array($r) || !isset($r['province'], $r['base'])) Response::error('سطر تعرفه استان نامعتبر است.', 422);
+                    }
                 }
             }
             if ($key === 'content_hero' && !is_array($val)) Response::error('هیرو نامعتبر است.', 422);

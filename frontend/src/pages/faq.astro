@@ -20,7 +20,7 @@ const groups = [...new Set(faqs.map((f) => f.category))];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) };
 const apiBase = import.meta.env.PUBLIC_API_BASE || '';
 ---
-<BaseLayout title="سؤالات متداول" description="پاسخ پرسش‌های رایج درباره خرید، ارسال و مرجوعی در شاپ نیلا" canonical="/faq" jsonLd={apiBase ? [] : [faqSchema]}>
+<BaseLayout title="سؤالات متداول" description="پاسخ پرسش‌های رایج درباره خرید، ارسال و مرجوعی در نیلیا شاپ" canonical="/faq" jsonLd={apiBase ? [] : [faqSchema]}>
   <Header active="/faq" />
   <div class="container section" style="max-width:840px">
     <Breadcrumbs items={[{ label: 'سؤالات متداول' }]} />

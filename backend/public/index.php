@@ -46,6 +46,7 @@ $router->get('/api/v1/categories',                    [CatalogController::class,
 $router->get('/api/v1/brands',                        [CatalogController::class, 'brands']);
 $router->get('/api/v1/shipping-methods',              [CatalogController::class, 'shippingMethods']);
 $router->post('/api/v1/cart/validate',                [CatalogController::class, 'cartValidate']);
+$router->get('/api/v1/checkout-options',              [ContentController::class, 'checkoutOptions']);
 $router->get('/api/v1/pages/{slug}',                  [ContentController::class, 'page']);
 $router->get('/api/v1/pages',                         [ContentController::class, 'pages']);
 $router->get('/api/v1/faqs',                          [ContentController::class, 'faqs']);
@@ -92,6 +93,9 @@ $router->post('/api/v1/admin/categories',             [AdminTaxonomyController::
 $router->put('/api/v1/admin/categories/{id}',         [AdminTaxonomyController::class, 'saveCategory']);
 $router->delete('/api/v1/admin/categories/{id}',      [AdminTaxonomyController::class, 'deleteCategory']);
 $router->get('/api/v1/admin/brands',                  [AdminTaxonomyController::class, 'brands']);
+$router->get('/api/v1/admin/shipping-methods',        [AdminContentController::class, 'shippingMethodsAdmin']);
+$router->put('/api/v1/admin/shipping-methods/{id}',   [AdminContentController::class, 'saveShippingMethod']);
+$router->post('/api/v1/admin/shipping-methods/{id}',  [AdminContentController::class, 'saveShippingMethod']);
 $router->post('/api/v1/admin/brands',                 [AdminTaxonomyController::class, 'saveBrand']);
 $router->put('/api/v1/admin/brands/{id}',             [AdminTaxonomyController::class, 'saveBrand']);
 $router->delete('/api/v1/admin/brands/{id}',          [AdminTaxonomyController::class, 'deleteBrand']);
