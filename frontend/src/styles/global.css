@@ -789,7 +789,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 @media (max-width: 400px) { .cat-cards { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
 
 /* ================= FIX-014: شناور اجتماعی بازشدنی (سمت چپ) ================= */
-.social-float { position: fixed; left: 16px; bottom: 92px; z-index: 70; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.social-float { position: fixed; left: 16px; bottom: 92px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .social-float .sf-main {
   width: 52px; height: 52px; border-radius: 999px; border: none; cursor: pointer;
   background: linear-gradient(135deg, #A488D8, #EC4899); color: #fff;
@@ -799,7 +799,8 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .social-float .sf-main:hover { transform: scale(1.07); }
 .social-float .sf-main svg { transition: transform .3s ease; }
 .social-float.open .sf-main svg { transform: rotate(90deg); }
-.social-float .sf-list { display: flex; flex-direction: column; gap: 9px; order: 1; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(8px); transition: max-height .35s ease, opacity .3s ease, transform .3s ease; }
+.social-float .sf-main { order: 2; } /* FIX-065: دکمه اصلی پایین می‌ماند؛ پنل از همان نقطه به سمت بالا باز می‌شود */
+.social-float .sf-list { display: flex; flex-direction: column; gap: 9px; order: 1; max-height: 0; opacity: 0; overflow: hidden; transform: translateY(8px); transform-origin: center bottom; transition: max-height .35s ease, opacity .3s ease, transform .3s ease; }
 .social-float.open .sf-list { max-height: 320px; opacity: 1; transform: translateY(0); }
 .social-float .sf-item {
   display: flex; align-items: center; gap: 8px; background: #fff; color: var(--ink-700);
@@ -816,12 +817,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .social-float .sf-tel { color: #EC4899; }
 .social-float .sf-item { padding: 9px; }
 .social-float .sf-item svg { display: block; }
-@media (max-width: 768px) {
-  .social-float { left: 10px; right: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); padding-inline-start: 0; }
-  .social-float .sf-list { flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 40px); }
-  .social-float.open .sf-list { max-height: 96px; }
-  .social-float .sf-item { padding: 7px 11px; font-size: 11.5px; }
-}
+
 
 /* ================= FIX-021: آیکون‌های هدر با لیبل ================= */
 .header-actions .icon-btn {
@@ -864,9 +860,6 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 }
 .nav-shop:hover .shop-dropdown, .nav-shop:focus-within .shop-dropdown { transform: translateY(0); }
 
-/* فاصله پایین برای بار اجتماعی موبایل */
-body { }
-@media (max-width: 768px) { body { padding-bottom: 60px; } }
 
 
 /* ================= FIX-028: هدر یک‌ردیفی در دسکتاپ ================= */
@@ -892,7 +885,7 @@ body { }
 .read-more { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--pink-600); text-decoration: none; margin-top: 8px; transition: gap .2s, color .2s; }
 .read-more:hover { color: var(--lilac-600); gap: 9px; }
 .to-top {
-  position: fixed; bottom: 20px; right: 18px; width: 44px; height: 44px; border-radius: 999px; border: none;
+  position: fixed; bottom: 26px; left: 16px; right: auto; width: 44px; height: 44px; border-radius: 999px; border: none;
   background: linear-gradient(135deg, #A488D8, #EC4899); color: #fff; font-size: 18px; cursor: pointer;
   box-shadow: 0 8px 22px rgba(164, 136, 216, .4); opacity: 0; visibility: hidden; transform: translateY(8px);
   transition: opacity .25s, transform .25s, visibility .25s; z-index: 70;
@@ -903,7 +896,7 @@ body { }
 
 /* FIX-052: شناور اجتماعی موبایل — چپ صفحه، باز شدن عمودی ستونی نزدیک دکمه اصلی */
 @media (max-width: 760px) {
-  .social-float { left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px); gap: 8px; flex-direction: column; align-items: flex-start; }
+  .social-float { left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 122px); gap: 8px; flex-direction: column; align-items: flex-end; }
   .social-float .sf-main { width: 46px; height: 46px; }
   /* ترتیب عمودی از بالا: اینستاگرام، واتساپ، تلگرام، بله */
   .social-float .sf-list { flex-direction: column; display: flex; }
@@ -1209,7 +1202,7 @@ body { }
   /* شناور اجتماعی در حالت جمع: همیشه سمت چپ نزدیک بدنه، با فاصله کوچک — هیچ قانونی آن را جابه‌جا نکند */
   .social-float {
     left: 10px !important; right: auto !important;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 122px) !important;
     transform: none !important; inset-inline-start: 10px !important; inset-inline-end: auto !important;
   }
   .social-float:not(.open) .sf-list { max-width: 0; padding: 0; }
@@ -1227,7 +1220,7 @@ body { }
   /* شناور اجتماعی در حالت جمع: همیشه سمت چپ نزدیک بدنه، با فاصله کوچک — هیچ قانونی آن را جابه‌جا نکند */
   .social-float {
     left: 10px !important; right: auto !important;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 122px) !important;
     transform: none !important;
   }
   .social-float:not(.open) .sf-list { max-width: 0; padding: 0; }
@@ -1240,4 +1233,41 @@ body { }
 @media (min-width: 761px) and (max-width: 899px) {
   .header-row .main-nav ul { gap: 2px; }
   .header-row .main-nav a { padding: 7px 7px; font-size: 13px; }
+}
+
+
+/* ================= FIX-065: هدر موبایل — همبرگر + لوگو + جست‌وجو ================= */
+@media (max-width: 760px) {
+  .header-row { display: flex; align-items: center; }
+  .header-row .header-actions { display: none; }
+  .header-search { display: block; flex: 1 1 auto; min-width: 0; margin-inline-start: 8px; }
+  .header-search .input { max-width: none; margin: 0; font-size: 13px; padding: 7px 12px; }
+}
+
+/* FIX-065: to-top در موبایل — زیر دکمه اجتماعی، بالای نوار پایینی */
+@media (max-width: 760px) {
+  .to-top { left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+}
+
+/* ================= FIX-065: نوار پایینی فروشگاهی موبایل (طبق نمونه مشتری) ================= */
+.app-tabbar { display: none; }
+@media (max-width: 760px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-tabbar {
+    position: fixed; bottom: 0; inset-inline: 0; z-index: 95;
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+    background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line-100);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 28px rgba(46, 40, 57, .10);
+  }
+  .tb-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; background: none; border: 0; font: inherit; font-size: 10.5px; font-weight: 600;
+    color: var(--ink-500); text-decoration: none; cursor: pointer; padding: 5px 0; border-radius: 12px;
+    text-align: center; transition: transform .15s, color .15s;
+  }
+  .tb-item svg { width: 21px; height: 21px; display: block; }
+  .tb-item:active { transform: scale(.93); color: var(--pink-600); }
+  .tb-item .cart-count { top: -2px; inset-inline-start: calc(50% + 6px); }
 }

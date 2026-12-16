@@ -86,7 +86,7 @@ const links = [
   </nav>
 
     <form class="header-search" role="search" action={u('/shop')} method="get">
-      <input class="input" type="search" name="q" placeholder="جست‌وجوی محصولات…" aria-label="جست‌وجوی محصولات" />
+      <input class="input" type="search" name="q" id="headerSearch" placeholder="جست‌وجوی محصولات…" aria-label="جست‌وجوی محصولات" />
     </form>
 
     <div class="header-actions">
@@ -134,6 +134,7 @@ const links = [
           )}
         </li>
       ))}
+      <li><a href={u('/track')}>📦 پیگیری سفارش</a></li>
     </ul>
   </nav>
 </header>

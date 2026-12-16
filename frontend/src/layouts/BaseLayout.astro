@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import QuickAccess from '../components/QuickAccess.astro';
+import MobileTabBar from '../components/MobileTabBar.astro';
 import { API_BASE } from '../lib/config';
 import u, { img } from '../lib/config';
 import fontRegular from '../assets/fonts/Vazirmatn-Regular.woff2?url';
@@ -74,8 +75,9 @@ const connected = API_BASE !== '';
   <body>
     <slot />
 
-    <!-- دسترسی سریع شناور: فروشگاه، سبد خرید، مشاوره (FIX-007) -->
+    <!-- شناور اجتماعی (FIX-014) + نوار پایینی فروشگاهی موبایل (FIX-065) -->
     <QuickAccess />
+    <MobileTabBar />
 
     <style is:global set:html={`
       @font-face { font-family:'Vazirmatn'; src:url('${fontRegular}') format('woff2'); font-weight:400; font-display:swap; }
@@ -95,7 +97,7 @@ const connected = API_BASE !== '';
 
       function updateBadge() {
         const n = cartCount();
-        document.querySelectorAll<HTMLElement>('#cartCount').forEach((el) => {
+        document.querySelectorAll<HTMLElement>('#cartCount, [data-cart-count]').forEach((el) => {
           el.textContent = String(n);
           el.style.display = n === 0 ? 'none' : '';
         });
