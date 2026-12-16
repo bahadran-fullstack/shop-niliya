@@ -1,11 +1,17 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
-const kind = 'category';
+import store from '../../data/demo/store.json';
+// FIX-064: همان برندهای صفحه فروشگاه — با تعداد محصولات واقعی
+const brandRows = store.brands.map((x) => ({
+  id: x.id, slug: x.slug, name: x.name, description: x.description || '', logo: x.logo || '',
+  sort_order: x.sort_order ?? 0, is_active: x.is_active !== false, is_featured: !!x.is_featured,
+  products_count: store.products.filter((p) => p.brand === x.slug).length,
+})).sort((a, z) => a.sort_order - z.sort_order);
 ---
 
 <AdminLayout title="برندها" active="/admin/brands">
   <div class="admin-toolbar">
-    <span style="color:var(--ink-500);font-size:13.5px">برندهای قابل عرضه — Flormar، Golden Rose و برندهای معتبر دیگر.</span>
+    <span style="color:var(--ink-500);font-size:13.5px">برندهای صفحه فروشگاه — ۶ برند منتخب با محصول، همان‌ها از این‌جا کنترل می‌شوند.</span>
     <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ برند جدید</button>
   </div>
   <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
@@ -29,7 +35,7 @@ const kind = 'category';
   </div></div>
 </AdminLayout>
 
-<script define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || '') }}>
+<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_API_BASE || ''), brandRows }}>
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   const field = (form, name) => form.elements.namedItem(name);
   function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionStorage.getItem('niliya_admin_token') }; }
@@ -39,11 +45,7 @@ const kind = 'category';
     document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
   }
 
-  const demoCats = [
-    { id: 1, slug: 'flormar', name: 'Flormar', description: 'برند آرایشی معتبر ترکیه', is_active: 1, sort_order: 10, products_count: 8 },
-    { id: 2, slug: 'golden-rose', name: 'Golden Rose', description: 'برند آرایشی معتبر', is_active: 1, sort_order: 20, products_count: 10 },
-  ];
-
+  // FIX-064: در حالت دمو، برندهای واقعی فروشگاه (همان ۶ برند صفحه فروشگاه + بقیه) کنترل می‌شوند
   async function load() {
     let items;
     if (apiBase) {
@@ -53,9 +55,9 @@ const kind = 'category';
         if (!json.ok) throw new Error(json.error);
         items = json.data;
       } catch (e) { document.getElementById('tableRoot').innerHTML = '<div class="alert alert-danger">' + esc(e.message) + '</div>'; return; }
-    } else { items = demoCats; }
+    } else { items = brandRows; }
     document.getElementById('tableRoot').innerHTML = `
-      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 دیتای نمایشی</div>'}
+      ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 حالت دمو: تغییرات بلافاصله روی صفحه فروشگاه و صفحه اصلی اعمال می‌شود (localStorage).</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
         <thead><tr><th>برند</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>صفحه اصلی</th><th>ترتیب</th><th>عملیات</th></tr></thead>
         <tbody>
@@ -91,7 +93,11 @@ const kind = 'category';
           const json = await res.json(); if (!json.ok) throw new Error(json.error);
         } catch (e) { toast(e.message, 'err'); return; }
       }
-      toast('حذف شد (نمایشی)'); load();
+      if (!apiBase && window.saveBrandOverride) {
+        const row = items.find((x) => String(x.id) === b.dataset.del);
+        if (row) window.saveBrandOverride(row.slug, { is_active: false });
+      }
+      toast('حذف شد ✓'); load();
     }));
   }
 
@@ -114,7 +120,16 @@ const kind = 'category';
         const res = await fetch(apiBase + '/api/v1/admin/brands' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
         const json = await res.json(); if (!json.ok) throw new Error(json.error);
         toast('ذخیره شد ✓');
-      } else toast('ذخیره نمایشی');
+      } else {
+        // FIX-064: ذخیره دمو → اعمال فوری روی سایت
+        if (window.saveBrandOverride) {
+          window.saveBrandOverride(payload.slug, {
+            name: payload.name, description: payload.description, logo: payload.logo,
+            sort_order: payload.sort_order, is_active: !!payload.is_active, is_featured: !!payload.is_featured,
+          });
+        }
+        toast('ذخیره شد ✓ — روی سایت اعمال شد');
+      }
       document.getElementById('editModal').classList.remove('open');
       load();
     } catch (err) { toast(err.message, 'err'); }

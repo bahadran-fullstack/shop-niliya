@@ -11,7 +11,7 @@ const products = store.products;
 const categories = store.categories;
 const brands = store.brands;
 const filterBrands = brands.filter((brand) => brand.is_active !== false && brand.is_featured === true && products.some((product) => product.brand === brand.slug))
-  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)).slice(0, 5);
+  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)).slice(0, 6);
 ---
 
 <BaseLayout title="فروشگاه" description="همه محصولات آرایشی، بهداشتی و مراقبتی شاپ نیلیا با فیلتر برند، قیمت و موجودی." canonical="/shop">
@@ -206,20 +206,22 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
   const prices = products.map((p) => (p.sale_price && p.sale_price > 0 ? p.sale_price : p.price));
   const PMIN = Math.min(...prices), PMAX = Math.max(...prices);
   const STEP = Math.max(1000, Math.round((PMAX - PMIN) / 200 / 1000) * 1000);
+  // FIX-064: بازه اسلایدر تا مضرب بالاتر از PMAX — snap مرورگر گران‌ترین محصول را از فیلتر نمی‌اندازد
+  const RMIN = PMIN, RMAX = PMIN + Math.ceil((PMAX - PMIN) / STEP) * STEP;
   const rMin = document.getElementById('rMin'), rMax = document.getElementById('rMax');
   const fMin = document.getElementById('fMin'), fMax = document.getElementById('fMax');
   const fill = document.getElementById('rangeFill');
-  rMin.min = PMIN; rMin.max = PMAX; rMin.step = STEP; rMin.value = PMIN;
-  rMax.min = PMIN; rMax.max = PMAX; rMax.step = STEP; rMax.value = PMAX;
+  rMin.min = RMIN; rMin.max = RMAX; rMin.step = STEP; rMin.value = RMIN;
+  rMax.min = RMIN; rMax.max = RMAX; rMax.step = STEP; rMax.value = RMAX;
   function fa(n) { return Number(n).toLocaleString('en-US').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   function fmt(v) { return v ? fa(Number(String(v).replace(/\D/g, ''))) + ' تومان' : ''; }
   function fmtHint(el, out) { document.getElementById(out).textContent = fmt(el.value); }
   function syncFromRange() {
     let lo = +rMin.value, hi = +rMax.value;
     if (lo > hi) [lo, hi] = [hi, lo];
-    fMin.value = lo > PMIN ? lo : '';
-    fMax.value = hi < PMAX ? hi : '';
-    const p0 = ((lo - PMIN) / (PMAX - PMIN)) * 100, p1 = ((hi - PMIN) / (PMAX - PMIN)) * 100;
+    fMin.value = lo > RMIN ? lo : '';
+    fMax.value = hi < RMAX ? hi : '';
+    const p0 = ((lo - RMIN) / (RMAX - RMIN)) * 100, p1 = ((hi - RMIN) / (RMAX - RMIN)) * 100;
     fill.style.insetInlineStart = p0 + '%';
     fill.style.width = (p1 - p0) + '%';
     document.getElementById('rMinLabel').textContent = 'از ' + fa(lo) + ' تومان';
@@ -227,8 +229,8 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
     apply();
   }
   function syncFromInputs() {
-    let lo = Number(fMin.value) || PMIN, hi = Number(fMax.value) || PMAX;
-    lo = Math.min(Math.max(lo, PMIN), PMAX); hi = Math.min(Math.max(hi, PMIN), PMAX);
+    let lo = Number(fMin.value) || RMIN, hi = Number(fMax.value) || RMAX;
+    lo = Math.min(Math.max(lo, RMIN), RMAX); hi = Math.min(Math.max(hi, RMIN), RMAX);
     if (lo > hi) [lo, hi] = [hi, lo];
     rMin.value = lo; rMax.value = hi;
     syncFromRange();

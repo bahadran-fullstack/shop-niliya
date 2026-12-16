@@ -152,7 +152,7 @@ textarea.input { min-height: 110px; resize: vertical; }
   border-radius: 999px; display: flex; align-items: center; justify-content: center;
 }
 .header-search { display: none; }
-@media (min-width: 992px) {
+@media (min-width: 900px) {
   .header-search { display: block; }
   .header-search .input { max-width: 380px; margin-inline: auto; }
 }
@@ -160,7 +160,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .logo-link img { height: 42px; width: auto; }
 
 .main-nav { display: none; }
-@media (min-width: 992px) { .main-nav { display: block; } }
+@media (min-width: 761px) { .main-nav { display: block; } }
 .main-nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .main-nav a {
   display: block; padding: 8px 14px; border-radius: 10px;
@@ -628,7 +628,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 }
 .shop-dropdown a:hover { background: var(--lilac-50); color: var(--pink-600); padding-inline-start: 12px; }
 .sd-cta { border-inline-start: 1px dashed var(--line-200); padding-inline-start: 18px; }
-@media (max-width: 992px) { .shop-dropdown { display: none; } }
+@media (max-width: 760px) { .shop-dropdown { display: none; } }
 
 /* ---------- FIX-006: آکاردئون موبایل ---------- */
 .m-acc-toggle {
@@ -870,7 +870,7 @@ body { }
 
 
 /* ================= FIX-028: هدر یک‌ردیفی در دسکتاپ ================= */
-@media (min-width: 993px) {
+@media (min-width: 761px) {
   .site-header .main-nav { border-top: none; box-shadow: none; }
   .header-row { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); flex-wrap: nowrap; }
   .header-row > .mobile-menu-btn { display: none; }
@@ -880,7 +880,7 @@ body { }
   .header-row .main-nav a { padding: 8px 10px; white-space: nowrap; }
   .header-search { max-width: 300px; flex: 0 1 300px; min-width: 140px; }
 }
-@media (max-width: 992px) {
+@media (max-width: 760px) {
   .header-row .main-nav { display: none; }
 }
 .header-actions .hb-label { font-size: 10.5px; }
@@ -1233,4 +1233,11 @@ body { }
   .social-float:not(.open) .sf-list { max-width: 0; padding: 0; }
   .social-float .sf-main { width: 44px; height: 44px; }
   .social-float .sf-main svg { width: 20px; height: 20px; }
+}
+
+
+/* ================= FIX-064: منوی هدر در عرض ۷۶۱-۹۹۹ (لپ‌تاپ/زوم) ================= */
+@media (min-width: 761px) and (max-width: 899px) {
+  .header-row .main-nav ul { gap: 2px; }
+  .header-row .main-nav a { padding: 7px 7px; font-size: 13px; }
 }

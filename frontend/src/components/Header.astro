@@ -18,6 +18,11 @@ const shopGroups = [
   { title: 'ابزار', slugs: ['tools'] },
 ].map((g) => ({ ...g, cats: g.slugs.map((s) => catMap[s]).filter(Boolean) })).filter((g) => g.cats.length);
 
+// FIX-064: ستون برندهای منتخب در زیرمنوی فروشگاه (فقط دسکتاپ)
+const shopBrands = store.brands
+  .filter((b) => b.is_active !== false && b.is_featured === true && store.products.some((p) => p.brand === b.slug))
+  .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+
 const links = [
   { href: '/', label: 'صفحه اصلی' },
   { href: '/shop', label: 'فروشگاه', shop: true },
@@ -60,6 +65,12 @@ const links = [
                     ))}
                   </div>
                 ))}
+                <div class="sd-col sd-brands">
+                  <p class="sd-title">برندهای منتخب</p>
+                  {shopBrands.map((b) => (
+                    <a href={u(`/shop?brand=${b.slug}`)}>🏷 {b.name}</a>
+                  ))}
+                </div>
                 <div class="sd-col sd-cta">
                   <p class="sd-title">پیشنهادها</p>
                   <a href={u('/shop?sort=bestsell')}>✦ پرفروش‌ترین‌ها</a>
@@ -147,7 +158,7 @@ const links = [
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && nav?.classList.contains('open')) setMenu(false);
   });
-  window.matchMedia('(min-width: 992px)').addEventListener('change', (event) => {
+  window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
     if (event.matches && nav?.classList.contains('open')) setMenu(false);
   });
   // FIX-028: وضعیت ورود مشتری (نمایشی — localStorage)

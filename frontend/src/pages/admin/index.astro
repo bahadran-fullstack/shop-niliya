@@ -17,27 +17,30 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   function fa(n) { return String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-  function renderUnavailable() {
-    // An unavailable source is not the same as a verified zero sale.
-    document.getElementById('dashRoot').innerHTML = `
-      <div class="stat-grid">
-        <div class="stat-card accent"><span class="label">فروش امروز</span><span class="value">—</span><span class="hint">تومان</span></div>
-        <div class="stat-card accent"><span class="label">فروش این ماه</span><span class="value">—</span><span class="hint">تومان</span></div>
-        <div class="stat-card"><span class="label">محصولات منتشرشده</span><span class="value">—</span><span class="hint">قلم</span></div>
-        <div class="stat-card"><span class="label">کل سفارش‌ها</span><span class="value">—</span><span class="hint">سفارش</span></div>
-      </div>
-      <div class="panel"><div class="panel-head"><h3>نمای کلی فروش</h3></div><p style="color:var(--ink-500)">اطلاعات پس از اتصال به سرور نمایش داده می‌شود.</p></div>
-      <div class="panel"><div class="panel-head"><h3>دسترسی سریع</h3></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn btn-soft" href="products">مدیریت محصولات</a>
-          <a class="btn btn-soft" href="orders">سفارش‌ها</a>
-          <a class="btn btn-soft" href="brands">برندها</a>
-        </div>
-      </div>`;
+  // FIX-064: داشبورد همیشه کامل رندر می‌شود — فروش صفر یا نبود سرور = نمایش با مقادیر صفر، بدون خطا
+  function zeroData(reason) {
+    const today = new Date();
+    const chart = Array.from({ length: 14 }, (_, i) => {
+      const dt = new Date(today); dt.setDate(dt.getDate() - (13 - i));
+      return { date: dt.toISOString().slice(0, 10), total: 0, orders: 0 };
+    });
+    return {
+      demo: true, reason,
+      sales_today: { amount: 0, orders: 0 }, sales_month: { amount: 0, orders: 0 },
+      products_count: 0, orders_total: 0, orders_by_status: {},
+      sales_chart: chart, low_stock: [], out_of_stock: [], recent_orders: [], activities: [],
+    };
+  }
+
+  function renderZero(reason) {
+    const note = reason
+      ? 'دیتای زنده در دسترس نیست (' + esc(reason) + ') — داشبورد با مقادیر صفر نمایش داده می‌شود؛ با اتصال بک‌اند آمار واقعی جایگزین می‌شود.'
+      : 'هنوز فروشی ثبت نشده است — به‌محض اولین سفارش، آمار همین‌جا نمایش داده می‌شود.';
+    paintDashboard(Object.assign(zeroData(reason), { demo: true, zeroNote: note }));
   }
 
   async function load() {
-    let d;
+    let d = null;
     if (apiBase) {
       try {
         const res = await fetch(apiBase + '/api/v1/admin/dashboard', {
@@ -48,19 +51,29 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         d = json.data;
       } catch (e) {
         console.error('Dashboard data unavailable', e);
-        renderUnavailable();
+        renderZero(e && e.message ? String(e.message) : 'خطای شبکه');
         return;
       }
     } else {
-      renderUnavailable();
+      renderZero('حالت دمو — بدون اتصال به سرور');
       return;
     }
 
-    if (!d || !d.sales_today || !d.sales_month || !Array.isArray(d.sales_chart) || !d.orders_by_status) { renderUnavailable(); return; }
+    // FIX-064: دیتای ناقص یا فروش صفر هم داشبورد کامل می‌سازد
+    const base = zeroData('');
+    d = Object.assign(base, d || {});
+    d.sales_today = d.sales_today || { amount: 0, orders: 0 };
+    d.sales_month = d.sales_month || { amount: 0, orders: 0 };
+    if (!Array.isArray(d.sales_chart) || !d.sales_chart.length) d.sales_chart = base.sales_chart;
+    if (!d.orders_by_status || typeof d.orders_by_status !== 'object') d.orders_by_status = {};
     d.low_stock = Array.isArray(d.low_stock) ? d.low_stock : [];
     d.out_of_stock = Array.isArray(d.out_of_stock) ? d.out_of_stock : [];
     d.recent_orders = Array.isArray(d.recent_orders) ? d.recent_orders : [];
     d.activities = Array.isArray(d.activities) ? d.activities : [];
+    paintDashboard(d);
+  }
+
+  function paintDashboard(d) {
     const maxVal = Math.max(...d.sales_chart.map((c) => c.total), 1);
     const bars = d.sales_chart.map((c) =>
       `<div class="bar" style="height:${Math.max(3, (c.total / maxVal) * 150)}px"><span class="tip">${c.date} — ${money(c.total)} تومان (${fa(c.orders)} سفارش)</span></div>`
@@ -88,7 +101,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     ).join('');
 
     document.getElementById('dashRoot').innerHTML = `
-      ${d.demo ? '<div class="demo-note" style="margin-bottom:18px">🛈 این داشبورد با <strong>دیتای نمایشی</strong> رندر شده است؛ پس از اتصال به بک‌اند، آمار واقعی نمایش داده می‌شود.</div>' : ''}
+      ${d.zeroNote ? '<div class="demo-note" style="margin-bottom:18px">🛈 ' + d.zeroNote + '</div>' : ''}
       <div class="stat-grid">
         <div class="stat-card accent"><span class="label">فروش امروز</span><span class="value">${money(d.sales_today.amount)}</span><span class="hint">${fa(d.sales_today.orders)} سفارش پرداخت‌شده</span></div>
         <div class="stat-card accent"><span class="label">فروش این ماه</span><span class="value">${money(d.sales_month.amount)}</span><span class="hint">${fa(d.sales_month.orders)} سفارش پرداخت‌شده</span></div>

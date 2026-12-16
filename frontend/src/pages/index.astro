@@ -20,7 +20,7 @@ const catCards = store.categories.map((category) => {
 const brandStrip = [...store.brands]
   .filter((b) => b.is_active !== false && b.is_featured === true && products.some((p) => p.brand === b.slug))
   .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99))
-  .slice(0, 5);
+  .slice(0, 6);
 const lifestyle = store.lifestyle;
 
 const brandLabel = (p: Product) => brandName(brands, p.brand);
