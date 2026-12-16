@@ -4,14 +4,14 @@ import store from '../../data/demo/store.json';
 // FIX-064: همان برندهای صفحه فروشگاه — با تعداد محصولات واقعی
 const brandRows = store.brands.map((x) => ({
   id: x.id, slug: x.slug, name: x.name, description: x.description || '', logo: x.logo || '',
-  sort_order: x.sort_order ?? 0, is_active: x.is_active !== false, is_featured: !!x.is_featured,
+  sort_order: x.sort_order ?? 0, is_active: x.is_active !== false, is_featured: !!x.is_featured, show_in_shop: x.show_in_shop !== false,
   products_count: store.products.filter((p) => p.brand === x.slug).length,
 })).sort((a, z) => a.sort_order - z.sort_order);
 ---
 
 <AdminLayout title="برندها" active="/admin/brands">
   <div class="admin-toolbar">
-    <span style="color:var(--ink-500);font-size:13.5px">برندهای صفحه فروشگاه — ۶ برند منتخب با محصول، همان‌ها از این‌جا کنترل می‌شوند.</span>
+    <span style="color:var(--ink-500);font-size:13.5px">برندها — «نمایش در فیلتر فروشگاه» تعیین می‌کند کدام برند در ستون راست صفحه فروشگاه نمایش داده شود (FIX-066).</span>
     <button class="btn btn-primary" id="addBtn" style="margin-right:auto">＋ برند جدید</button>
   </div>
   <div id="tableRoot"><div class="alert alert-info">در حال بارگذاری…</div></div>
@@ -26,7 +26,8 @@ const brandRows = store.brands.map((x) => ({
       <div class="field"><label>لوگو (مسیر تصویر)</label><input class="input" name="logo" dir="ltr" placeholder="images/brands/x.webp" /></div>
       <div class="field"><label>ترتیب نمایش</label><input class="input" name="sort_order" type="number" value="0" /></div>
       <label class="filter-check" style="margin-bottom:8px"><input type="checkbox" name="is_active" checked /> فعال</label>
-      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="is_featured" checked /> نمایش در صفحه اصلی</label>
+      <label class="filter-check" style="margin-bottom:8px"><input type="checkbox" name="is_featured" checked /> نمایش در صفحه اصلی</label>
+      <label class="filter-check" style="margin-bottom:14px"><input type="checkbox" name="show_in_shop" checked /> نمایش در فیلتر فروشگاه (ستون راست)</label>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button type="button" class="btn btn-outline" id="cancelBtn">انصراف</button>
         <button type="submit" class="btn btn-primary">ذخیره</button>
@@ -59,7 +60,7 @@ const brandRows = store.brands.map((x) => ({
     document.getElementById('tableRoot').innerHTML = `
       ${apiBase ? '' : '<div class="demo-note" style="margin-bottom:14px">🛈 حالت دمو: تغییرات بلافاصله روی صفحه فروشگاه و صفحه اصلی اعمال می‌شود (localStorage).</div>'}
       <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th>برند</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>صفحه اصلی</th><th>ترتیب</th><th>عملیات</th></tr></thead>
+        <thead><tr><th>برند</th><th>اسلاگ</th><th>محصولات</th><th>وضعیت</th><th>صفحه اصلی</th><th>فیلتر فروشگاه</th><th>ترتیب</th><th>عملیات</th></tr></thead>
         <tbody>
           ${items.map((c) => `<tr>
             <td><strong>${esc(c.name)}</strong></td>
@@ -67,6 +68,7 @@ const brandRows = store.brands.map((x) => ({
             <td>${c.products_count}</td>
             <td><span class="badge ${Number(c.is_active) ? 'badge-ok' : 'badge-muted'}">${Number(c.is_active) ? 'فعال' : 'غیرفعال'}</span></td>
             <td>${Number(c.is_featured) ? '✓' : '—'}</td>
+            <td>${c.show_in_shop !== false ? '✓' : '—'}</td>
             <td>${c.sort_order}</td>
             <td style="white-space:nowrap">
               <button class="btn btn-sm btn-soft" data-edit='${encodeURIComponent(JSON.stringify(c))}'>ویرایش</button>
@@ -82,6 +84,7 @@ const brandRows = store.brands.map((x) => ({
       field(f, 'name').value = c.name; field(f, 'slug').value = c.slug; field(f, 'description').value = c.description || '';
       field(f, 'sort_order').value = c.sort_order || 0; field(f, 'is_active').checked = !!Number(c.is_active);
       field(f, 'logo').value = c.logo || ''; field(f, 'is_featured').checked = !!Number(c.is_featured);
+      field(f, 'show_in_shop').checked = c.show_in_shop !== false;
       f.dataset.id = c.id;
       document.getElementById('editModal').classList.add('open');
     }));
@@ -114,7 +117,7 @@ const brandRows = store.brands.map((x) => ({
     e.preventDefault();
     const f = e.target;
     const id = f.dataset.id;
-    const payload = { name: field(f, 'name').value.trim(), slug: field(f, 'slug').value.trim(), description: field(f, 'description').value.trim(), sort_order: Number(field(f, 'sort_order').value) || 0, logo: field(f, 'logo').value.trim(), is_featured: field(f, 'is_featured').checked ? 1 : 0, is_active: field(f, 'is_active').checked ? 1 : 0 };
+    const payload = { name: field(f, 'name').value.trim(), slug: field(f, 'slug').value.trim(), description: field(f, 'description').value.trim(), sort_order: Number(field(f, 'sort_order').value) || 0, logo: field(f, 'logo').value.trim(), is_featured: field(f, 'is_featured').checked ? 1 : 0, is_active: field(f, 'is_active').checked ? 1 : 0, show_in_shop: field(f, 'show_in_shop').checked ? 1 : 0 };
     try {
       if (apiBase) {
         const res = await fetch(apiBase + '/api/v1/admin/brands' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', headers: headers(), body: JSON.stringify(payload) });
@@ -125,7 +128,7 @@ const brandRows = store.brands.map((x) => ({
         if (window.saveBrandOverride) {
           window.saveBrandOverride(payload.slug, {
             name: payload.name, description: payload.description, logo: payload.logo,
-            sort_order: payload.sort_order, is_active: !!payload.is_active, is_featured: !!payload.is_featured,
+            sort_order: payload.sort_order, is_active: !!payload.is_active, is_featured: !!payload.is_featured, show_in_shop: !!payload.show_in_shop,
           });
         }
         toast('ذخیره شد ✓ — روی سایت اعمال شد');

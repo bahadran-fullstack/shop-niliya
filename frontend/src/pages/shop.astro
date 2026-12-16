@@ -10,8 +10,9 @@ import { u } from '../lib/config';
 const products = store.products;
 const categories = store.categories;
 const brands = store.brands;
-const filterBrands = brands.filter((brand) => brand.is_active !== false && brand.is_featured === true && products.some((product) => product.brand === brand.slug))
-  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99)).slice(0, 6);
+// FIX-066: برندهای فیلتر فروشگاه (ستون راست) فقط از انتخاب پنل (show_in_shop) — بدون هاردکد تعداد
+const filterBrands = brands.filter((brand) => brand.is_active !== false && brand.show_in_shop !== false && products.some((product) => product.brand === brand.slug))
+  .sort((a, b) => (a.sort_order ?? 99) - (b.sort_order ?? 99));
 ---
 
 <BaseLayout title="فروشگاه" description="همه محصولات آرایشی، بهداشتی و مراقبتی شاپ نیلیا با فیلتر برند، قیمت و موجودی." canonical="/shop">
@@ -297,7 +298,7 @@ const filterBrands = brands.filter((brand) => brand.is_active !== false && brand
       const slug = el.name === 'brand' ? el.value : el.dataset.filterBrand;
       const o = ov[slug];
       if (!o) return;
-      if (o.is_active === false) { el.closest('label, li, div')?.style.setProperty('display', 'none'); return; }
+      if (o.is_active === false || o.show_in_shop === false) { el.closest('label, li, div')?.style.setProperty('display', 'none'); return; }
       const lbl = el.closest('label, li')?.querySelector('span, label');
       if (o.name && lbl) lbl.textContent = o.name;
     });
