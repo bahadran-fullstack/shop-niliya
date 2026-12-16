@@ -11,7 +11,7 @@ const outOfStock = p.stock_status === 'out_of_stock';
 const payload = JSON.stringify(p).replace(/"/g, '&quot;');
 ---
 
-<article class:list={['product-card', outOfStock && 'out-of-stock']}>
+<article class:list={['product-card', outOfStock && 'out-of-stock']} data-product-slug={p.slug}>
   <a class="product-media" href={u(`/product/${p.slug}`)} aria-label={p.name}>
     <img
       src={img(p.thumb)}
@@ -23,8 +23,8 @@ const payload = JSON.stringify(p).replace(/"/g, '&quot;');
     {off > 0 && (
       <span class="disc-badge"><span>{faNum(off)}</span><small>٪ تخفیف</small></span>
     )}
-    <button class="wish" type="button" aria-label="افزودن به علاقه‌مندی‌ها" tabindex="-1">♡</button>
   </a>
+  <button class="wish" type="button" aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false">♡</button>
   <div class="product-body">
     <div class="product-meta">
       <span class="product-brand">{brandName ?? ''}</span>
@@ -51,9 +51,5 @@ const payload = JSON.stringify(p).replace(/"/g, '&quot;');
       const p = JSON.parse(raw.replace(/&quot;/g, '"'));
       window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: p }));
     });
-  });
-  // قلب علاقه‌مندی (نمایشی)
-  document.querySelectorAll('.product-card .wish').forEach((w) => {
-    w.addEventListener('click', () => w.classList.toggle('active'));
   });
 </script>

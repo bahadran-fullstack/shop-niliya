@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProductCard from '../components/ProductCard.astro';
+import store from '../data/demo/store.json';
+import { u } from '../lib/config';
+
+const products = store.products;
+const brands = store.brands;
+---
+
+<BaseLayout title="علاقه‌مندی‌ها" description="فهرست محصولات ذخیره‌شده در علاقه‌مندی‌های شما در شاپ نیلیا." canonical="/favorites" noindex>
+  <Header />
+  <main class="container section">
+    <Breadcrumbs items={[{ label: 'علاقه‌مندی‌ها' }]} />
+    <h1>علاقه‌مندی‌های من</h1>
+    <p id="favoritesCount" style="color:var(--ink-500);margin-bottom:20px">محصولات ذخیره‌شده</p>
+
+    <div class="product-grid" id="favoritesGrid" style="display:none">
+      {products.map((p) => (
+        <ProductCard product={p} brandName={brands.find((b) => b.slug === p.brand)?.name ?? ''} />
+      ))}
+    </div>
+
+    <div id="favoritesEmpty" style="text-align:center;padding:48px 18px;border:1px dashed var(--line-200);border-radius:18px;background:var(--lilac-50)">
+      <div style="font-size:42px;color:var(--pink-500);line-height:1.5">♡</div>
+      <h2 style="font-size:18px;margin:6px 0">هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید</h2>
+      <p style="color:var(--ink-500);margin:0 0 18px">با انتخاب قلب روی کارت هر محصول، آن را اینجا ذخیره کنید.</p>
+      <a class="btn btn-primary" href={u('/shop')}>مشاهده محصولات فروشگاه</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  const storageKey = 'niliya_favorites';
+  const grid = document.getElementById('favoritesGrid');
+  const empty = document.getElementById('favoritesEmpty');
+  const count = document.getElementById('favoritesCount');
+
+  function getSavedSlugs() {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(value) ? value.filter((slug) => typeof slug === 'string') : [];
+    } catch { return []; }
+  }
+
+  function renderFavorites() {
+    const saved = new Set(getSavedSlugs());
+    let total = 0;
+    grid.querySelectorAll('.product-card[data-product-slug]').forEach((card) => {
+      const visible = saved.has(card.dataset.productSlug || '');
+      card.style.display = visible ? '' : 'none';
+      if (visible) total += 1;
+    });
+    grid.style.display = total ? '' : 'none';
+    empty.style.display = total ? 'none' : '';
+    count.textContent = total ? total.toLocaleString('fa-IR') + ' محصول ذخیره‌شده' : 'فهرست علاقه‌مندی‌های شما خالی است';
+  }
+
+  renderFavorites();
+  window.addEventListener('niliya:favorites-changed', renderFavorites);
+  window.addEventListener('storage', (event) => {
+    if (event.key === storageKey) renderFavorites();
+  });
+</script>

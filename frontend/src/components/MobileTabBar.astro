@@ -1,43 +1,40 @@
 ---
 import u from '../lib/config';
 import { cartCount } from '../lib/cart';
-// FIX-065 — نوار پایینی فروشگاهی موبایل (خانه، منو، سبد، جستجو، داشبورد) — فقط <760px
+
 const n = cartCount();
 ---
 
 <nav class="app-tabbar" aria-label="نوار پایینی فروشگاه">
-  <a class="tb-item" href={u('/')}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
-    <span>خانه</span>
+  <a class="tb-item" href={u('/shop')} aria-label="فروشگاه">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9h18l-1.3-5H4.3L3 9Z" />
+      <path d="M5 9v11h14V9M9 20v-6h6v6" />
+      <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+    </svg>
+    <span>فروشگاه</span>
   </a>
-  <button class="tb-item" type="button" id="tbMenu" aria-label="باز کردن منو">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    <span>منو</span>
-  </button>
+
+  <a class="tb-item" href={u('/favorites')} aria-label="علاقه‌مندی‌ها">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+    </svg>
+    <span>علاقه‌مندی</span>
+  </a>
+
   <a class="tb-item" href={u('/cart')} aria-label="سبد خرید">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.2l2.6 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.5 7H5"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 3h2.2l2.6 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L20.5 7H5" />
+      <circle cx="9" cy="20" r="1.6" /><circle cx="17" cy="20" r="1.6" />
+    </svg>
     <span>سبد خرید</span>
     <span class="cart-count" data-cart-count style={n === 0 ? 'display:none' : ''}>{n}</span>
   </a>
-  <button class="tb-item" type="button" id="tbSearch" aria-label="جست‌وجو">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-    <span>جستجو</span>
-  </button>
-  <a class="tb-item" href={u('/login')} aria-label="داشبورد حساب">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-    <span>داشبورد</span>
+
+  <a class="tb-item" href={u('/login')} aria-label="حساب کاربری">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+    </svg>
+    <span>حساب کاربری</span>
   </a>
 </nav>
-
-<script>
-  // منو: همان کشوی موبایل هدر باز می‌شود
-  document.getElementById('tbMenu')?.addEventListener('click', () => {
-    (document.getElementById('mobileMenuBtn') as HTMLElement | null)?.click();
-  });
-  // جستجو: رفتن بالای صفحه و فوکوس روی فیلد جست‌وجوی هدر
-  document.getElementById('tbSearch')?.addEventListener('click', () => {
-    scrollTo({ top: 0, behavior: 'smooth' });
-    const inp = document.getElementById('headerSearch') as HTMLInputElement | null;
-    setTimeout(() => inp?.focus({ preventScroll: true }), 350);
-  });
-</script>

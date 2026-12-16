@@ -1255,7 +1255,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   .app-tabbar {
     position: fixed; bottom: 0; inset-inline: 0; z-index: 95;
-    display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+    display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch;
     background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px);
     border-top: 1px solid var(--line-100);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));

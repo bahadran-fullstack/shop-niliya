@@ -125,6 +125,7 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
     document.getElementById('emptyState').style.display = current.length === 0 ? 'block' : 'none';
     document.getElementById('loadMore').style.display = current.length > visible ? '' : 'none';
     bindAdd();
+    window.dispatchEvent(new Event('niliya:products-rendered'));
   }
 
   function cardHTML(p) {
@@ -133,12 +134,12 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
     const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
     const imgPath = p.thumb.startsWith('images/') ? base + '/' + p.thumb : p.thumb;
     return `
-    <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}">
+    <article class="product-card${p.stock_status === 'out_of_stock' ? ' out-of-stock' : ''}" data-product-slug="${p.slug}">
       <a class="product-media" href="${base}/product/${p.slug}">
         <img src="${imgPath}" alt="${p.name} — شاپ نیلیا" loading="lazy" width="400" height="500">
         ${off ? `<span class="disc-badge"><span>${fa(off)}</span><small>٪ تخفیف</small></span>` : ''}
-        <button class="wish" type="button" aria-label="علاقه‌مندی">♡</button>
       </a>
+      <button class="wish" type="button" aria-label="افزودن به علاقه‌مندی‌ها" aria-pressed="false">♡</button>
       <div class="product-body">
         <div class="product-meta">
           <span class="product-brand"></span>
@@ -163,9 +164,6 @@ const brandNames = store.brands.filter((b) => brandsInCat.includes(b.slug));
         const p = JSON.parse(decodeURIComponent(btn.dataset.product));
         window.dispatchEvent(new CustomEvent('niliya:add-to-cart', { detail: p }));
       });
-    });
-    grid.querySelectorAll('.product-card .wish').forEach((w) => {
-      w.addEventListener('click', () => w.classList.toggle('active'));
     });
   }
 

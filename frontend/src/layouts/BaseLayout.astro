@@ -110,6 +110,49 @@ const connected = API_BASE !== '';
       });
       updateBadge();
 
+      // علاقه‌مندی‌های مشتری — ذخیره در مرورگر و همگام‌سازی همهٔ کارت‌های محصول
+      const favoritesStorageKey = 'niliya_favorites';
+      function readFavoriteSlugs(): string[] {
+        try {
+          const value = JSON.parse(localStorage.getItem(favoritesStorageKey) || '[]');
+          return Array.isArray(value) ? value.filter((slug): slug is string => typeof slug === 'string') : [];
+        } catch { return []; }
+      }
+      function syncFavoriteButtons() {
+        const saved = new Set(readFavoriteSlugs());
+        document.querySelectorAll<HTMLButtonElement>('.product-card .wish').forEach((button) => {
+          const slug = button.closest<HTMLElement>('.product-card')?.dataset.productSlug;
+          const active = !!slug && saved.has(slug);
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+          button.setAttribute('aria-label', active ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها');
+        });
+      }
+      syncFavoriteButtons();
+      window.addEventListener('niliya:products-rendered', syncFavoriteButtons);
+      window.addEventListener('storage', (event) => {
+        if (event.key !== favoritesStorageKey) return;
+        syncFavoriteButtons();
+        window.dispatchEvent(new CustomEvent('niliya:favorites-changed', { detail: { slugs: readFavoriteSlugs() } }));
+      });
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        const button = target?.closest<HTMLButtonElement>('.product-card .wish');
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const slug = button.closest<HTMLElement>('.product-card')?.dataset.productSlug;
+        if (!slug) return;
+        const saved = new Set(readFavoriteSlugs());
+        if (saved.has(slug)) saved.delete(slug); else saved.add(slug);
+        const slugs = [...saved];
+        try { localStorage.setItem(favoritesStorageKey, JSON.stringify(slugs)); }
+        catch { toast('ذخیره علاقه‌مندی‌ها در این مرورگر در دسترس نیست'); return; }
+        syncFavoriteButtons();
+        window.dispatchEvent(new CustomEvent('niliya:favorites-changed', { detail: { slugs } }));
+        toast(saved.has(slug) ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد');
+      });
+
       // FIX-014/15: اعمال اورراید‌های مدیریت محتوا (ذخیره‌شده از پنل نمایشی) — فقط صفحه اصلی
       try {
         const ovr = JSON.parse(localStorage.getItem('niliya_content_overrides') || 'null');
