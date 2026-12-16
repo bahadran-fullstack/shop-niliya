@@ -21,6 +21,12 @@ const articleSchema = {
   author: { '@type': 'Organization', name: 'نیلیا شاپ' },
   publisher: { '@type': 'Organization', name: 'نیلیا شاپ' },
 };
+// FIX-068 — اسلایدر CTA زیر فهرست مطالب: بنرهای آرایشی/بهداشتی با دکمه «مشاهده محصولات»
+const ctaSlides = [
+  { image: 'images/banners/bn-drops.webp', title: 'روتین پوست، ساده و مؤثر', text: 'سرم و مرطوب‌کنندهٔ مناسب پوست شما', link: '/category/skincare', cta: 'مشاهده محصولات' },
+  { image: 'images/banners/bn-apply.webp', title: 'موهای درخشان، انتخاب درست', text: 'شامپو و ماسک‌های مغذی مو', link: '/category/haircare', cta: 'مشاهده محصولات' },
+  { image: 'images/promo/lead-special.webp', title: 'تازه‌های آرایشی نیلیا', text: 'رژ، کرم پودر و لوازم‌آرایش اصل', link: '/shop', cta: 'مشاهده محصولات' },
+];
 ---
 
 <BaseLayout title={post.title} description={post.excerpt} canonical={`/blog/${post.slug}`} ogImage={post.cover} jsonLd={[articleSchema]}>
@@ -28,7 +34,6 @@ const articleSchema = {
   <div class="container section" style="max-width:1080px">
     <Breadcrumbs items={[{ label: 'وبلاگ', href: '/blog' }, { label: post.title }]} />
     <div class="article-layout">
-      <!-- فهرست مطالب — سمت چپ محتوا (FIX-032) -->
       <div class="page-card prose">
         <span class="badge badge-new">{post.category}</span>
         <h1 style="margin-top:10px">{post.title}</h1>
@@ -38,7 +43,26 @@ const articleSchema = {
       </div>
       <aside class="article-toc" id="articleToc" aria-label="فهرست مطالب">
         <p class="toc-title">فهرست مطالب</p>
-        <nav id="tocList" class="toc-list"></nav>
+        <nav id="tocList" class="toc-list" aria-label="سرتیترهای مقاله"></nav>
+        <!-- FIX-068 — اسلایدر CTA محصولات آرایشی و بهداشتی، زیر فهرست مطالب -->
+        <div class="toc-cta" aria-label="پیشنهاد خرید از نیلیا شاپ">
+          <div class="toc-cta-track" id="ctaTrack">
+            {ctaSlides.map((s) => (
+              <a class="cta-slide" href={u(s.link)}>
+                <img src={img(s.image)} alt={s.title} loading="lazy" width="360" height="200" />
+                <span class="cta-shade" aria-hidden="true"></span>
+                <span class="cta-body">
+                  <strong>{s.title}</strong>
+                  <small>{s.text}</small>
+                  <span class="cta-btn">{s.cta} ←</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <div class="cta-dots" id="ctaDots" aria-hidden="true">
+            {ctaSlides.map((_, i) => <button type="button" data-dot={i} aria-label={`اسلاید ${i + 1}`}></button>)}
+          </div>
+        </div>
       </aside>
     </div>
 
@@ -64,16 +88,16 @@ const articleSchema = {
   <div class="read-progress" id="readProgress" aria-hidden="true"></div>
 
 <style>
-  /* FIX-038: سایدبار ظریف ۱۹۰px — مقاله حدود ۷۵٪ عرض */
-  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 26px; align-items: start; }
-  @media (min-width: 1280px) { .article-layout { grid-template-columns: minmax(0, 1fr) 200px; } }
+  /* FIX-038: سایدبار ظریف — مقاله حدود ۸۰٪ عرض */
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 26px; align-items: start; }
+  @media (min-width: 1280px) { .article-layout { grid-template-columns: minmax(0, 1fr) 210px; } }
   @media (max-width: 960px) {
     .article-layout { grid-template-columns: 1fr; gap: 14px; }
     .article-toc { position: static; border: none; border-block: 1px solid var(--line-100); border-radius: 0; padding: 0 0 4px; }
     .toc-title { cursor: pointer; }
     .toc-title::after { content: ' ▾'; color: var(--ink-300); }
     .article-toc.collapsed .toc-title::after { content: ' ▸'; }
-    .article-toc.collapsed .toc-list { display: none; }
+    .article-toc.collapsed .toc-list, .article-toc.collapsed .toc-cta { display: none; }
   }
   .article-toc {
     position: sticky; top: 88px;
@@ -81,30 +105,103 @@ const articleSchema = {
     border-radius: 0; padding: 2px 14px 2px 0;
   }
   .toc-title { font-weight: 800; font-size: 12.5px; margin: 0 0 8px; color: var(--ink-800); letter-spacing: .2px; }
-  .toc-list { display: flex; flex-direction: column; gap: 2px; }
-  .toc-list a { display: block; font-size: 12px; font-weight: 500; color: var(--ink-400); text-decoration: none; padding: 3px 0; line-height: 1.75; transition: color .18s; }
+  /* FIX-068: فقط سرتیترهای H2 — لیست مرتب با پیمایش ظریف */
+  .toc-list {
+    display: flex; flex-direction: column; gap: 1px;
+    max-height: min(46vh, 340px); overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--lilac-100) transparent;
+    padding-inline-end: 4px; counter-reset: toc;
+  }
+  .toc-list::-webkit-scrollbar { width: 3px; }
+  .toc-list::-webkit-scrollbar-thumb { background: var(--lilac-100); border-radius: 3px; }
+  .toc-list a {
+    display: flex; align-items: baseline; gap: 7px;
+    font-size: 12px; font-weight: 500; color: var(--ink-400);
+    text-decoration: none; padding: 4.5px 0; line-height: 1.7;
+    border-bottom: 1px dashed var(--line-100); transition: color .18s, background .18s;
+  }
+  .toc-list a:last-child { border-bottom: none; }
+  .toc-list a::before {
+    counter-increment: toc; content: counter(toc);
+    flex: 0 0 auto; min-width: 16px; height: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--lilac-100); color: var(--ink-600);
+    border-radius: 5px; font-size: 10px; font-weight: 700;
+  }
   .toc-list a:hover, .toc-list a:focus-visible { color: var(--pink-600); }
-  .toc-list a.toc-h2 { color: var(--ink-600); }
-  .toc-list a.toc-h3 { padding-inline-start: 12px; font-size: 11.5px; }
+  .toc-list a.active { color: var(--pink-600); font-weight: 800; background: var(--bg-50, #faf7fd); }
+  .toc-list a.active::before { background: var(--pink-600); color: #fff; }
+
+  /* FIX-068 — اسلایدر CTA زیر فهرست مطالب */
+  .toc-cta { margin-top: 16px; }
+  .toc-cta-track {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    border-radius: 14px; scrollbar-width: none;
+  }
+  .toc-cta-track::-webkit-scrollbar { display: none; }
+  .cta-slide {
+    position: relative; flex: 0 0 100%; scroll-snap-align: center;
+    display: block; aspect-ratio: 9 / 12; overflow: hidden; text-decoration: none;
+  }
+  .cta-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .cta-slide:hover img { transform: scale(1.05); }
+  .cta-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(46,32,74,0) 18%, rgba(46,32,74,.82) 72%);
+  }
+  .cta-body {
+    position: absolute; inset-inline: 0; bottom: 0; padding: 12px 13px 14px;
+    display: flex; flex-direction: column; gap: 4px; color: #fff;
+  }
+  .cta-body strong { font-size: 13px; font-weight: 800; line-height: 1.55; }
+  .cta-body small { font-size: 10.8px; line-height: 1.7; color: #e7dcf6; }
+  .cta-btn {
+    margin-top: 6px; align-self: flex-start;
+    background: linear-gradient(135deg, var(--lilac-600), var(--pink-600));
+    color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .2px;
+    border-radius: 999px; padding: 6px 14px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .cta-slide:hover .cta-btn { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(236,72,153,.35); }
+  .cta-dots { display: flex; justify-content: center; gap: 5px; margin-top: 8px; }
+  .cta-dots button {
+    width: 6px; height: 6px; border-radius: 50%; border: none; padding: 0;
+    background: var(--lilac-100); cursor: pointer; transition: width .25s, background .25s;
+  }
+  .cta-dots button.on { width: 16px; border-radius: 999px; background: var(--pink-600); }
   .read-progress { position: fixed; top: 0; right: 0; height: 3px; width: 0; background: linear-gradient(90deg, var(--lilac-600), var(--pink-600)); z-index: 90; transition: width .1s linear; }
 </style>
 <script>
-  // FIX-032: فهرست مطالب از h2/h3 + نوار پیشرفت مطالعه
+  // FIX-068: فهرست مطالب فقط از سرتیترهای H2 + اسکرول‌اسپای ظریف
   const prose = document.querySelector('.article-layout .prose');
   const tocList = document.getElementById('tocList');
   if (prose && tocList) {
-    const heads = prose.querySelectorAll('h2, h3');
-    let n = 0;
-    heads.forEach((hd) => {
-      n += 1;
-      hd.id = 'sec-' + n;
+    const h2s = prose.querySelectorAll('h2');
+    h2s.forEach((hd, i) => {
+      hd.id = 'sec-' + (i + 1);
       const link = document.createElement('a');
-      link.href = '#sec-' + n;
+      link.href = '#sec-' + (i + 1);
       link.textContent = hd.textContent || '';
-      link.className = hd.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
+      link.dataset.target = 'sec-' + (i + 1);
       tocList.appendChild(link);
     });
-    if (n === 0) document.getElementById('articleToc').style.display = 'none';
+    if (h2s.length === 0) document.getElementById('articleToc').style.display = 'none';
+
+    // اسکرول‌اسپای: هایلایت بخش فعال با کلیک نرم
+    const links = [...tocList.querySelectorAll('a')];
+    links.forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const t = document.getElementById(a.dataset.target);
+      if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); history.replaceState(null, '', '#' + a.dataset.target); }
+    }));
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          links.forEach((a) => a.classList.toggle('active', a.dataset.target === en.target.id));
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    h2s.forEach((hd) => spy.observe(hd));
   }
   const bar = document.getElementById('readProgress');
   const onScroll = () => {
@@ -120,6 +217,22 @@ const articleSchema = {
   if (window.matchMedia('(max-width: 960px)').matches && tocAside && tocTitle) {
     tocAside.classList.add('collapsed');
     tocTitle.addEventListener('click', () => tocAside.classList.toggle('collapsed'));
+  }
+  // FIX-068: اسلایدر CTA — اسنپ + چرخش خودکار ظریف + دات‌ها
+  const track = document.getElementById('ctaTrack');
+  const dots = [...(document.getElementById('ctaDots')?.querySelectorAll('button') ?? [])];
+  if (track && dots.length) {
+    const n = dots.length;
+    let cur = 0;
+    const go = (i) => { track.scrollTo({ left: -i * track.clientWidth, behavior: 'smooth' }); cur = i; paint(); };
+    const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+    // RTL: اسکرول منفی — موقعیت اسلاید i بر اساس offsetLeft واقعی
+    const goReal = (i) => { const s = track.children[i]; if (s) { track.scrollTo({ left: s.offsetLeft, behavior: 'smooth' }); cur = i; paint(); } };
+    dots.forEach((d, i) => d.addEventListener('click', () => goReal(i)));
+    let timer = setInterval(() => goReal((cur + 1) % n), 5200);
+    track.addEventListener('pointerenter', () => clearInterval(timer));
+    track.addEventListener('pointerleave', () => { clearInterval(timer); timer = setInterval(() => goReal((cur + 1) % n), 5200); });
+    paint();
   }
 </script>
 </BaseLayout>

@@ -414,16 +414,46 @@ textarea.input { min-height: 110px; resize: vertical; }
 .product-actions .btn { width: 100%; }
 .out-of-stock { filter: grayscale(.4); opacity: .82; }
 
-/* ---------- اسلایدر افقی برندها ---------- */
-.brand-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
-.brand-chip { display: inline-flex; align-items: center; gap: 8px; }
-.brand-chip img { height: 26px; width: auto; }
-.brand-chip {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
-  background: var(--white); border: 1px solid var(--line-100); border-radius: var(--radius);
-  padding: 12px 22px; font-weight: 700; color: var(--ink-800); letter-spacing: .5px;
+/* ---------- FIX-068: برندهای منتخب — کارت‌های دایره‌ای ظریف ---------- */
+.brand-strip {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 22px 26px; padding: 18px 6px 4px;
+  background: linear-gradient(180deg, var(--bg-50, #faf7fd), transparent);
+  border-radius: var(--radius-lg);
 }
-.brand-chip:hover { border-color: var(--lilac-300); color: var(--lilac-700); }
+.brand-chip {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 9px;
+  text-decoration: none; color: var(--ink-800);
+}
+.brand-chip .bc-ring {
+  width: 88px; height: 88px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--white);
+  border: 1.5px solid var(--line-100);
+  box-shadow: 0 2px 10px rgba(120, 90, 170, .07);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.brand-chip .bc-ring img { max-width: 52px; max-height: 34px; width: auto; height: auto; object-fit: contain; transition: transform .22s ease; }
+.brand-chip .bc-name {
+  font-size: 11.8px; font-weight: 700; letter-spacing: .4px;
+  color: var(--ink-600); transition: color .22s ease;
+}
+.brand-chip:hover .bc-ring, .brand-chip:focus-visible .bc-ring {
+  transform: translateY(-3px);
+  border-color: var(--lilac-300);
+  box-shadow: 0 10px 22px rgba(164, 136, 216, .22);
+}
+.brand-chip:hover .bc-ring img { transform: scale(1.06); }
+.brand-chip:hover .bc-name, .brand-chip:focus-visible .bc-name { color: var(--pink-600); }
+@media (max-width: 640px) {
+  .brand-strip { gap: 16px 18px; padding-top: 12px; }
+  .brand-chip .bc-ring { width: 74px; height: 74px; }
+  .brand-chip .bc-ring img { max-width: 44px; max-height: 28px; }
+  .brand-chip .bc-name { font-size: 10.8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-chip .bc-ring, .brand-chip .bc-ring img { transition: none; }
+}
 
 /* ---------- مزایای خرید ---------- */
 .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

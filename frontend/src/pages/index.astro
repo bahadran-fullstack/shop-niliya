@@ -117,8 +117,8 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
     <div class="brand-strip">
       {brandStrip.map((b) => (
         <a class="brand-chip" data-brand={b.slug} href={u(`/shop?brand=${b.slug}`)}>
-          <img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="72" height="40" data-brand-name />
-          <span>{b.name}</span>
+          <span class="bc-ring"><img src={img(b.logo)} alt={`لوگوی برند ${b.name}`} loading="lazy" width="72" height="40" /></span>
+          <span class="bc-name" data-brand-name>{b.name}</span>
         </a>
       ))}
     </div>
@@ -168,7 +168,7 @@ const newest = withBrand([...products].sort((a, b) => (b.created_at || '').local
       const o = ov[li.dataset.brand];
       if (!o) return;
       if (o.is_active === false || o.is_featured === false) { li.style.display = 'none'; return; }
-      const nm = li.querySelector('span');
+      const nm = li.querySelector('.bc-name');
       const im = li.querySelector('img');
       if (o.name && nm) nm.textContent = o.name;
       if (o.logo && im) { im.src = o.logo; im.alt = 'لوگوی برند ' + o.name; }
