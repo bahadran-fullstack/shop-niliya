@@ -1198,3 +1198,39 @@ body { }
   }
   .caro-banner .cb-discount { font-size: 10.5px; }
 }
+
+
+/* ================= FIX-062: موبایل تک‌ردیفی کاورسل‌ها + شناور چپ قفل ================= */
+@media (max-width: 760px) {
+  /* کارت سرب حذف — کاورسل فقط یک ردیف کارت با متن مینیمال (مطابق نمونه modiage) */
+  .caro-banner .cb-pinned { display: none !important; }
+  .caro-banner .cb-inner { padding-top: 12px; }
+
+  /* شناور اجتماعی در حالت جمع: همیشه سمت چپ نزدیک بدنه، با فاصله کوچک — هیچ قانونی آن را جابه‌جا نکند */
+  .social-float {
+    left: 10px !important; right: auto !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+    transform: none !important; inset-inline-start: 10px !important; inset-inline-end: auto !important;
+  }
+  .social-float:not(.open) .sf-list { max-width: 0; padding: 0; }
+  .social-float .sf-main { width: 44px; height: 44px; }
+  .social-float .sf-main svg { width: 20px; height: 20px; }
+}
+
+
+/* ================= FIX-062: موبایل تک‌ردیفی کاورسل‌ها + شناور چپ قفل ================= */
+@media (max-width: 760px) {
+  /* کارت سرب حذف — کاورسل فقط یک ردیف کارت با متن مینیمال (مطابق نمونه modiage) */
+  .caro-banner .cb-pinned { display: none !important; }
+  .caro-banner .cb-inner { padding-top: 12px; }
+
+  /* شناور اجتماعی در حالت جمع: همیشه سمت چپ نزدیک بدنه، با فاصله کوچک — هیچ قانونی آن را جابه‌جا نکند */
+  .social-float {
+    left: 10px !important; right: auto !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+    transform: none !important;
+  }
+  .social-float:not(.open) .sf-list { max-width: 0; padding: 0; }
+  .social-float .sf-main { width: 44px; height: 44px; }
+  .social-float .sf-main svg { width: 20px; height: 20px; }
+}
