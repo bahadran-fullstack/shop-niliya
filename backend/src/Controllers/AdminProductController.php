@@ -186,7 +186,7 @@ final class AdminProductController
             'warnings'    => Security::sanitizeHtml((string) ($d['warnings'] ?? '')) ?: null,
             'price'       => (int) $d['price'],
             'sale_price'  => isset($d['sale_price']) && $d['sale_price'] !== null && $d['sale_price'] !== '' ? (int) $d['sale_price'] : null,
-            'stock_status' => in_array($d['stock_status'] ?? 'in_stock', ['in_stock', 'out_of_stock', 'preorder'], true) ? $d['stock_status'] : 'in_stock',
+            'stock_status' => in_array(($d['stock_status'] ?? 'in_stock'), ['in_stock', 'out_of_stock', 'preorder'], true) ? ($d['stock_status'] ?? 'in_stock') : 'in_stock',
             'status'       => $d['status'] ?? 'draft',
             'is_featured'   => !empty($d['is_featured']) ? 1 : 0,
             'is_bestseller' => !empty($d['is_bestseller']) ? 1 : 0,
@@ -220,12 +220,19 @@ final class AdminProductController
 
             // موجودی
             $qty = max(0, (int) ($d['qty'] ?? 0));
-            Database::run(
-                "INSERT INTO inventory (product_id, variant_id, qty, low_stock_threshold)
-                 VALUES (?, NULL, ?, ?)
-                 ON DUPLICATE KEY UPDATE qty = VALUES(qty)",
-                [$id, $qty, (int) ($d['low_stock_threshold'] ?? 3)]
-            );
+            // FIX-069: upsert پرتابل (بدون ON DUPLICATE — سازگار MySQL و حالت تست)
+            $inv = Database::one('SELECT id FROM inventory WHERE product_id = ? AND variant_id IS NULL LIMIT 1', [$id]);
+            if ($inv === null) {
+                Database::run(
+                    'INSERT INTO inventory (product_id, variant_id, qty, low_stock_threshold) VALUES (?, NULL, ?, ?)',
+                    [$id, $qty, (int) ($d['low_stock_threshold'] ?? 3)]
+                );
+            } else {
+                Database::run(
+                    'UPDATE inventory SET qty = ?, low_stock_threshold = ?, updated_at = NOW() WHERE id = ?',
+                    [$qty, (int) ($d['low_stock_threshold'] ?? 3), (int) $inv['id']]
+                );
+            }
             if ($qty === 0) {
                 Database::run("UPDATE products SET stock_status = 'out_of_stock' WHERE id = ? AND stock_status = 'in_stock'", [$id]);
             }
@@ -281,7 +288,7 @@ final class AdminProductController
         } catch (\Throwable $e) {
             Database::rollback();
             error_log('[product-save] ' . $e->getMessage());
-            Response::error('ذخیره محصول ناموفق بود. مقادیر را بررسی کنید.', 500);
+            Response::error(\ShopNiliya\Config\Config::isDebug() ? ('ذخیره محصول ناموفق بود: ' . $e->getMessage()) : 'ذخیره محصول ناموفق بود. مقادیر را بررسی کنید.', 500);
         }
         return $id;
     }

@@ -1,0 +1,59 @@
+# NILIYA SHOP — .htaccess ریشهٔ بستهٔ هاست (FIX-069)
+# ریشهٔ سایت = خروجی استاتیک Astro + پوشه‌های api/ و install/ و storage/ و docs/
+# سازگار با هاست اشتراکی نت‌افراز (Apache + DirectAdmin)
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ---------- اجبار HTTPS (فقط پس از فعال‌شدن SSL و تنظیم force_https در پنل فعال کنید) ----------
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# ---------- API ----------
+# همهٔ /api/... به بک‌اند PHP (api/public/index.php) می‌روند
+RewriteRule ^api(/v\d+)?(/.*)?$ api/public/index.php [QSA,L]
+
+# ---------- نصب‌کننده ----------
+RewriteRule ^install/?$ install/index.php [QSA,L]
+
+# فایل‌های استاتیک موجود مستقیم سرو می‌شوند؛ مسیرهای بدون پسوند → فایل .html (خروجی Astro)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+</IfModule>
+
+# ---------- محافظت از فایل‌های حساس ----------
+<FilesMatch "^\.env$|^\.env\.|^\.htaccess$|\.sql$|\.sqlite$|\.lock$|\.log$|\.md$">
+  Require all denied
+</FilesMatch>
+
+# ---------- هدرهای امنیتی ----------
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ---------- کش فایل‌های استاتیک ----------
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# صفحهٔ خطا
+ErrorDocument 404 /404.html

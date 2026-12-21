@@ -321,6 +321,7 @@ final class AdminContentController
             'contact_bale', 'contact_hours', 'manager_name', 'shipping_scope', 'currency',
             'torob_city', 'torob_stock_status_instock', 'torob_stock_status_outstock',
             'torob_feed_enabled', 'torob_enabled', 'emalls_enabled', 'site_url', 'emalls_store_id',
+            'canonical_base', 'force_https',  // FIX-070 — سایت و دامنه
             'payment_default_gateway', 'payment_sandbox_enabled', 'payment_cod_enabled',
             'ai_enabled', 'ai_provider', 'ai_model', 'ai_api_base',
             'media_url_base', 'low_stock_threshold',
@@ -333,6 +334,34 @@ final class AdminContentController
         }
         ActivityLogger::log((int) $admin['id'], 'settings.updated');
         Response::ok(['message' => 'تنظیمات ذخیره شد.']);
+    }
+
+    /**
+     * FIX-070 — وضعیت دامنه: مقایسهٔ دامنهٔ تنظیم‌شده با درخواست عملی + تشخیص پروتکل
+     */
+    public static function domainStatus(Request $req, array $params): void
+    {
+        AuthService::authenticate($req);
+        $configured = (string) \ShopNiliya\Services\SettingRepository::get('site_url', '');
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $scheme = $https ? 'https' : 'http';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        $detected = $host !== '' ? $scheme . '://' . preg_replace('/^www\./i', '', $host) : '';
+        $confNorm = preg_replace('#^https?://#', '', rtrim($configured, '/'));
+        $detNorm = preg_replace('#^https?://#', '', rtrim((string) $detected, '/'));
+        Response::ok(['data' => [
+            'configured_site_url' => $configured,
+            'canonical_base' => \ShopNiliya\Services\SettingRepository::get('canonical_base', ''),
+            'force_https' => \ShopNiliya\Services\SettingRepository::get('force_https', '0'),
+            'actual_base' => $detected,
+            'actual_scheme' => $scheme,
+            'actual_host' => $host,
+            'match' => $configured !== '' && $confNorm === $detNorm,
+            'suggestion' => $configured === ''
+                ? 'دامنهٔ اصلی هنوز ثبت نشده است؛ پس از مشخص‌شدن دامنه، آدرس کامل (https://DOMAIN.com) را در تنظیمات ذخیره کنید.'
+                : ($confNorm === $detNorm ? 'دامنهٔ تنظیم‌شده با آدرس عملی سایت همخوان است ✓' : 'دامنهٔ تنظیم‌شده با آدرس فعلی متفاوت است؛ اگر دامنه را تغییر داده‌اید مقدار را به‌روز کنید.'),
+            'brand' => 'NILIYA',
+        ]]);
     }
 
     /**
@@ -433,11 +462,19 @@ final class AdminContentController
                 }
             }
             if ($key === 'content_hero' && !is_array($val)) Response::error('هیرو نامعتبر است.', 422);
-            \ShopNiliya\Core\Database::run(
-                "INSERT INTO settings (skey, svalue, sgroup) VALUES (?, ?, 'content')
-                 ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)",
-                [$key, json_encode($val, JSON_UNESCAPED_UNICODE)]
-            );
+            // FIX-069: upsert پرتابل بدون ON DUPLICATE
+            $_ex = \ShopNiliya\Core\Database::one('SELECT skey FROM settings WHERE skey = ? LIMIT 1', [$key]);
+            if ($_ex === null) {
+                \ShopNiliya\Core\Database::run(
+                    "INSERT INTO settings (skey, svalue, sgroup) VALUES (?, ?, 'content')",
+                    [$key, json_encode($val, JSON_UNESCAPED_UNICODE)]
+                );
+            } else {
+                \ShopNiliya\Core\Database::run(
+                    'UPDATE settings SET svalue = ? WHERE skey = ?',
+                    [json_encode($val, JSON_UNESCAPED_UNICODE), $key]
+                );
+            }
             $saved++;
         }
         Response::ok(['message' => 'محتوا ذخیره شد.', 'data' => ['saved' => $saved]]);

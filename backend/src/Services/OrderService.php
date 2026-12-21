@@ -146,7 +146,7 @@ final class OrderService
                 "INSERT INTO orders (order_code, user_id, customer_name, customer_mobile, customer_email, province, city, postal_code,
                                      address_line, recipient_name, recipient_mobile, shipping_method_id, shipping_cost, discount_amount,
                                      coupon_code, subtotal, total, status, payment_status, payment_method, note, ip, placed_at)
-                 VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', 'unpaid', ?, ?, ?, NOW())
+                 VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', 'unpaid', ?, ?, ?, NOW())",
                 [
                     $orderCode,
                     Security::sanitizeText((string) $data['customer_name']),
@@ -197,68 +197,6 @@ final class OrderService
             Response::error('سفارشی با این کد یافت نشد.', 404);
         }
         return self::hydrate($o);
-    }
-
-    /**
-     * FIX-067 — هزینه ارسال از تعرفه پنل: شهر دقیق → استان → سایر شهرها (__other__)
-     * بر اساس همان shipping_config که ContentController::shippingQuote استفاده می‌کند.
-     */
-    public static function shippingCostFor(string $province, string $city, float $subtotal): int
-    {
-        $raw = Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
-        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
-        if (!is_array($cfg) || ($cfg['mode'] ?? 'auto') === 'manual') return 0;
-
-        $rate = null;
-        foreach ($cfg['rates'] ?? [] as $r) {
-            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
-        }
-        if ($rate === null && $province !== '') {
-            foreach ($cfg['province_rates'] ?? [] as $r) {
-                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
-            }
-        }
-        if ($rate === null) {
-            foreach ($cfg['rates'] ?? [] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
-        }
-        if ($rate === null) return 0;
-        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) return 0;
-
-        $km   = max(0.0, (float) ($rate['km'] ?? 0));
-        $cost = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
-        $cost = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
-        return (int) round($cost);
-    }
-
-    /**
-     * FIX-067 — هزینه ارسال از تعرفه پنل: شهر دقیق → استان → سایر شهرها (__other__)
-     * بر اساس همان shipping_config که ContentController::shippingQuote استفاده می‌کند.
-     */
-    public static function shippingCostFor(string $province, string $city, float $subtotal): int
-    {
-        $raw = Database::one("SELECT svalue FROM settings WHERE skey = 'shipping_config' LIMIT 1");
-        $cfg = $raw !== null ? json_decode((string) $raw['svalue'], true) : null;
-        if (!is_array($cfg) || ($cfg['mode'] ?? 'auto') === 'manual') return 0;
-
-        $rate = null;
-        foreach ($cfg['rates'] ?? [] as $r) {
-            if (($r['city'] ?? '') === $city && ($r['active'] ?? true)) { $rate = $r; break; }
-        }
-        if ($rate === null && $province !== '') {
-            foreach ($cfg['province_rates'] ?? [] as $r) {
-                if (($r['province'] ?? '') === $province && ($r['active'] ?? true)) { $rate = $r; break; }
-            }
-        }
-        if ($rate === null) {
-            foreach ($cfg['rates'] ?? [] as $r) { if (($r['city'] ?? '') === '__other__') { $rate = $r; break; } }
-        }
-        if ($rate === null) return 0;
-        if ($subtotal >= (float) ($cfg['free_above'] ?? PHP_FLOAT_MAX)) return 0;
-
-        $km   = max(0.0, (float) ($rate['km'] ?? 0));
-        $cost = (float) ($rate['base'] ?? 0) + $km * (float) ($rate['per_km'] ?? 0);
-        $cost = min(max($cost, (float) ($cfg['min_cost'] ?? 0)), (float) ($cfg['max_cost'] ?? $cost));
-        return (int) round($cost);
     }
 
     /**

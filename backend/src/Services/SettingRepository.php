@@ -27,11 +27,13 @@ final class SettingRepository
 
     public static function set(string $key, string $value, string $group = 'general'): void
     {
-        Database::run(
-            "INSERT INTO settings (skey, svalue, sgroup) VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE svalue = VALUES(svalue)",
-            [$key, $value, $group]
-        );
+        // INSERT-then-UPDATE پرتابل (سازگار MySQL/MariaDB بدون ON DUPLICATE)
+        $exists = Database::one('SELECT skey FROM settings WHERE skey = ? LIMIT 1', [$key]);
+        if ($exists === null) {
+            Database::run('INSERT INTO settings (skey, svalue, sgroup) VALUES (?, ?, ?)', [$key, $value, $group]);
+        } else {
+            Database::run('UPDATE settings SET svalue = ? WHERE skey = ?', [$value, $key]);
+        }
         self::load();
         self::$settings[$key] = $value;
     }

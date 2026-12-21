@@ -22,5 +22,5 @@ interface PaymentGatewayInterface
      * اعتبارسنجی نتیجه بازگشت از درگاه — همیشه سمت سرور با درگاه چک می‌شود.
      * خروجی: ['ok' => bool, 'ref_id' => string|null, 'error' => string|null]
      */
-    public function verify(array $payment, array $callbackParams): array;
+    public function verify(array $payment, array $callbackParams): PaymentResult;
 }

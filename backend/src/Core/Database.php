@@ -21,6 +21,22 @@ final class Database
         if (self::$pdo !== null) {
             return self::$pdo;
         }
+        // FIX-069: DB_DRIVER=sqlite فقط برای تست محلی نصب (روی هاست همیشه mysql)
+        if (Config::get('DB_DRIVER', 'mysql') === 'sqlite') {
+            $path = Config::get('DB_SQLITE_PATH', sys_get_temp_dir() . '/niliya-test.sqlite');
+            self::$pdo = new PDO('sqlite:' . $path, null, null, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+            self::$pdo->exec('PRAGMA foreign_keys = ON');
+            // NOW() برای سازگاری کوئری‌های مشترک در تست محلی
+            self::$pdo->sqliteCreateFunction('NOW', static fn () => date('Y-m-d H:i:s'), 0);
+            self::$pdo->sqliteCreateFunction('CURDATE', static fn () => date('Y-m-d'), 0);
+            self::$pdo->sqliteCreateFunction('YEAR', static fn ($v) => $v !== null ? (int) substr((string) $v, 0, 4) : null, 1);
+            self::$pdo->sqliteCreateFunction('MONTH', static fn ($v) => $v !== null ? (int) substr((string) $v, 5, 2) : null, 1);
+            self::$pdo->sqliteCreateFunction('DAY', static fn ($v) => $v !== null ? (int) substr((string) $v, 8, 2) : null, 1);
+            return self::$pdo;
+        }
         $host   = Config::require('DB_HOST');
         $port   = Config::get('DB_PORT', '3306');
         $name   = Config::require('DB_NAME');

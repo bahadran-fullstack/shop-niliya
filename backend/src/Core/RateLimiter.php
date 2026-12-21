@@ -30,6 +30,6 @@ final class RateLimiter
         }
         Database::insert("INSERT INTO rate_limit_hits (bucket_key, hit_at) VALUES (?, NOW())", [$key]);
         // پاکسازی دوره‌ای
-        Database::run("DELETE FROM rate_limit_hits WHERE hit_at < (NOW() - INTERVAL 1 DAY)");
+        Database::run("DELETE FROM rate_limit_hits WHERE hit_at < ?", [date('Y-m-d H:i:s', time() - 86400)]);
     }
 }

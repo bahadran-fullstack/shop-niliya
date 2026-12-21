@@ -1,7 +1,7 @@
 # PROJECT-ROADMAP — Shop Niliya (فایل داخلی توسعه؛ در رابط کاربری نمایش داده نمی‌شود)
 
 > قاعده: قبل از هر مرحله این فایل را بررسی کن؛ پس از اتمام نتیجه را ثبت کن و ادامه بده.
-> آخرین شماره اصلاح: **FIX-059** — ادامه کار از FIX-060.
+> آخرین شماره اصلاح: **FIX-071** — ادامه کار از FIX-072.
 > هیچ رمز، توکن یا اطلاعات محرمانه‌ای در این فایل ثبت نشده است.
 
 ## ۱) اهداف اصلی و نهایی پروژه
@@ -440,6 +440,25 @@
 - اسلایدر CTA زیر فهرست مطالب (ستون چپ): ۳ اسلاید بنری آرایشی/بهداشتی (مراقبت پوست → skincare، مراقبت مو → haircare، فروشگاه) با تصویر، متن کوتاه، دکمه «مشاهده محصولات»، چرخش خودکار + دات‌ها؛ هماهنگ با هویت بصری نیلیا.
 - برندهای منتخب: بازطراحی به کارت‌های دایره‌ای ظریف (دایره ۸۸px، لوگو در مرکز، نام زیر دایره)، پس‌زمینه ملایم، hover/lift ظریف با سایه لیلکی، تنظیم موبایل (۷۴px) و رعایت prefers-reduced-motion؛ سازگار با toggle پنل و visibility.
 - QC: TOC=H2 فقط (۸/۸)، لینک‌ها سالم، اسلایدر ۳ اسلاید + دکمه «مشاهده محصولات»، برندها دایره‌ای در دسکتاپ/موبایل، بدون اسکرول افقی؛ رگرسیون ۱۰۲/۱۰۲ ✓ — وضعیت: DONE.
+
+### FIX-069 — بستهٔ نصب هاست (PHP/MySQL) + نصب‌کنندهٔ خودکار + امنیت ورود
+- بک‌اند مبنا: رفع ۸ باگ واقعی قدیمی — سینتکس INSERT سفارش‌ها (OrderService)، ۳ کپی تکراری shippingCostFor، ستون تکراری payment_method در schema، حذف ادمین دمو با رمز مشخص از seed، OFF اعلانهای DELIVERY، پورت کردن ON DUPLICATE/DATE_ADD/FOR UPDATE/INTERVAL، سازگاری فیدهای NOW().
+- MigrationRunner نسخه‌بندی‌شده + بکاپ/دامپ DB + Rollback؛ DeployController (status/backup/migrate/rollback) با گارد X-Deploy-Token؛ پشتیبانی تست محلی DB_DRIVER=sqlite با فایل‌های database/sqlite-test.
+- نصب‌کنندهٔ وب ۷مرحله‌ای در `/install` (الزامات→دیتابیس→schema→seed→مدیر و دامنه→مجوزها→اجرا+۳ کد بازیابی+قفل نصب) — بدون رمز پیش‌فرض؛ قفل با storage/installed.lock.
+- احراز هویت: AUTH_MODE=dev (فقط توسعه) در AuthService::authenticate؛ خروجی عملیاتی = رمز+قفل ۱۵ دقیقه‌ای.
+- htaccess ریشهٔ بسته (API rewrite، deny .env/.sql/.lock، کش، امنیت) + .env.example و config.example.
+- E2E کامل بسته در شبیه‌ساز هاست (php -S + sqlite): ۳۵/۳۵ ✓ — نصب، ورود/قفل، داشبورد، محصولات، سفارش/رهگیری/پرداخت sandbox، کدهای بازیابی، deploy، CSRF، قفل نصب، dev mode. وضعیت: DONE.
+
+### FIX-070 — مدیریت دامنه از پنل + راهنمای مدیریت (HTML/PDF)
+- API `GET /api/v1/admin/domain/status`: مقایسهٔ دامنهٔ ثبت‌شده با درخواست عملی، تشخیص پروتکل، پیشنهاد اصلاح؛ تنظیمات site_url/canonical_base/force_https به whitelist اضافه شد.
+- پنل: پنل «🌐 سایت و دامنه» در تنظیمات (ثبت/تغییر دامنه، Canonical، HTTPS، بررسی سازگاری زنده) — بدون ثبت دامنهٔ ثابت در کد؛ تا تعیین دامنه، سایت با آدرس آزمایشی کار می‌کند.
+- راهنمای مدیریت کامل فارسی: `docs/admin-guide.html` + `admin-guide.pdf` (۴ صفحه) + تب «راهنمای مدیریت» در سایدبار پنل (/admin/guide). برند NILIYA حفظ شد. وضعیت: DONE.
+
+### FIX-071 — سیستم به‌روزرسانی گیت‌هاب→هاست (بدون نصب مجدد)
+- `tools/update.py`: SFTP امن (paramiko) + Deploy API؛ --dry-run (پیش‌نمایش تغییرات)، تأیید تعاملی، بکاپ خودکار قبل از انتشار، آپلود فقط فایل‌های تغییر، اجرای Migrationهای در انتظار، گزارش `update-report-*.txt`؛ --status/--rollback/--full.
+- محافظت: هرگز بازنویسی نمی‌شود `api/.env`، `api/storage/**`، `api/public/media/**`، `install/**`؛ رمز SFTP/توکن فقط در متغیر محیطی یا `%USERPROFILE%\.niliya\deploy.env`.
+- `UPDATE-SHOP-NILIYA.bat` (منوی ۵گانه برای ویندوز) + `update.example.ini` + `docs/UPDATE-GUIDE-FA.md`.
+- بستهٔ نهایی `release/shop-niliya-hosting-package.zip` (public_html + tools + docs + README) با اعتبارسنجی محتویات. وضعیت: DONE.
 
 ## ۵) کارهای در حال انجام
 - F-17 Vercel: انتشار روی همان پروژه `shop-niliya.vercel.app` — توکن/اتصال Vercel در محیط اجرایی موجود نیست؛ گزارش داده شد و برای اتصال از مدیر اقدام خواسته می‌شود (بدون ساخت پروژه/آدرس جدید).

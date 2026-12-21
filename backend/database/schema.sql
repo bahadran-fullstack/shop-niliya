@@ -293,8 +293,6 @@ CREATE TABLE IF NOT EXISTS orders (
   status            ENUM('pending_payment','paid','processing','shipped','delivered','cancelled','returned') NOT NULL DEFAULT 'pending_payment',
   payment_status    ENUM('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',
   payment_method    ENUM('online','cod') NOT NULL DEFAULT 'online',
-  payment_method    ENUM('online','cod') NOT NULL DEFAULT 'online',
-  payment_method    ENUM('online','cod') NOT NULL DEFAULT 'online',
   note              VARCHAR(500) NULL,
   admin_note        VARCHAR(500) NULL,
   tracking_code     VARCHAR(64) NULL,

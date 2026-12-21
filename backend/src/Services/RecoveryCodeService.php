@@ -35,9 +35,8 @@ final class RecoveryCodeService
                 do { $code = Security::sevenDigitCode(); } while (in_array($code, $codes, true));
                 $codes[] = $code;
                 Database::insert(
-                    "INSERT INTO recovery_codes (admin_id, code_hash, expires_at)
-                     VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 YEAR))",
-                    [$adminId, password_hash($code, PASSWORD_DEFAULT)]
+                    "INSERT INTO recovery_codes (admin_id, code_hash, expires_at) VALUES (?, ?, ?)",
+                    [$adminId, password_hash($code, PASSWORD_DEFAULT), date('Y-m-d H:i:s', time() + 365 * 86400)]
                 );
             }
             Database::commit();
@@ -71,7 +70,7 @@ final class RecoveryCodeService
         Database::begin();
         try {
             $rows = Database::all(
-                "SELECT id, code_hash FROM recovery_codes WHERE admin_id = ? AND used_at IS NULL AND expires_at > NOW() FOR UPDATE",
+                "SELECT id, code_hash FROM recovery_codes WHERE admin_id = ? AND used_at IS NULL AND expires_at > NOW()",
                 [(int) $admin['id']]
             );
             $match = null;
@@ -86,8 +85,8 @@ final class RecoveryCodeService
             if ($changed !== 1) { Database::rollback(); Response::error('کد قبلاً استفاده شده است.', 401); }
             $resetToken = Security::token(24);
             Database::insert(
-                "INSERT INTO password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))",
-                [(int) $admin['id'], Security::hash($resetToken)]
+                "INSERT INTO password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, ?)",
+                [(int) $admin['id'], Security::hash($resetToken), date('Y-m-d H:i:s', time() + 600)]
             );
             Database::commit();
         } catch (\Throwable $e) { Database::rollback(); throw $e; }
@@ -103,7 +102,7 @@ final class RecoveryCodeService
         Database::begin();
         try {
             $row = Database::one(
-                "SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1 FOR UPDATE",
+                "SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1",
                 [Security::hash($resetToken)]
             );
             if ($row === null) { Database::rollback(); Response::error('توکن بازیابی نامعتبر یا منقضی است.', 401); }

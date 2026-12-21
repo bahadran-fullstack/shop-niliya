@@ -10,13 +10,18 @@ final class StatsService
 {
     public static function dashboard(): array
     {
+        // FIX-069: مرزهای زمانی در PHP محاسبه می‌شود (پرتابل و ایندکس‌پسند)
+        $todayStart = date('Y-m-d 00:00:00');
+        $monthStart = date('Y-m-01 00:00:00');
         $today = Database::one(
             "SELECT COUNT(*) c, COALESCE(SUM(total),0) s FROM orders
-             WHERE payment_status = 'paid' AND created_at >= CURDATE()"
+             WHERE payment_status = 'paid' AND created_at >= ?",
+            [$todayStart]
         );
         $month = Database::one(
             "SELECT COUNT(*) c, COALESCE(SUM(total),0) s FROM orders
-             WHERE payment_status = 'paid' AND YEAR(created_at) = YEAR(CURDATE()) AND MONTH(created_at) = MONTH(CURDATE())"
+             WHERE payment_status = 'paid' AND created_at >= ?",
+            [$monthStart]
         );
         $statusCounts = [];
         foreach (Database::all("SELECT status, COUNT(*) c FROM orders GROUP BY status") as $r) {
@@ -45,9 +50,10 @@ final class StatsService
             $chart[] = ['date' => $d, 'total' => 0, 'orders' => 0];
         }
         foreach (Database::all(
-            "SELECT DATE(created_at) d, COUNT(*) c, COALESCE(SUM(total),0) s
-             FROM orders WHERE payment_status = 'paid' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY)
-             GROUP BY DATE(created_at)"
+            "SELECT substr(created_at, 1, 10) d, COUNT(*) c, COALESCE(SUM(total),0) s
+             FROM orders WHERE payment_status = 'paid' AND created_at >= ?
+             GROUP BY substr(created_at, 1, 10)",
+            [date('Y-m-d 00:00:00', strtotime('-13 day'))]
         ) as $r) {
             foreach ($chart as &$ch) {
                 if ($ch['date'] === $r['d']) { $ch['total'] = (int) $r['s']; $ch['orders'] = (int) $r['c']; }

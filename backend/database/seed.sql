@@ -422,7 +422,6 @@ INSERT INTO settings (skey, svalue, sgroup) VALUES
 -- (فایل کامل توسط اسکریپت gen_seed.py از store.json ساخته می‌شود)
 
 -- مدیر اولیه — رمز موقت فقط در راهنمای خصوصی مدیر است (در مخزن ثبت نمی‌شود)؛ پس از اولین ورود تغییر دهید.
-INSERT INTO admins (username, email, full_name, password_hash, role, is_active) VALUES
-('niliya-admin', 'admin@shopniliya.example', 'نگار راهب', '$2y$10$WeWQH0HbNUUq1yMzzjELBOfpETMV0kilmM7vGh0UPsNW8ihdodX.W', 'super_admin', 1);
+-- مدیر فروشگاه توسط نصب‌کننده ساخته می‌شود (بدون هیچ رمز پیش‌فرض در seed)
 
 -- پایان داده نمایشی

@@ -126,6 +126,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         </div>
 
         <div class="panel">
+          <div class="panel-head"><h3>🌐 سایت و دامنه</h3><span class="badge badge-info">FIX-070</span></div>
+          <div class="form-grid">
+            <div class="field"><label>آدرس اصلی سایت (دامنه — مثلاً https://niliya-shop.ir)</label><input class="input" name="site_url" dir="ltr" value="${esc(s.site_url || '')}" placeholder="https://DOMAIN.com"></div>
+            <div class="field"><label>آدرس Canonical (سئو)</label><input class="input" name="canonical_base" dir="ltr" value="${esc(s.canonical_base || '')}" placeholder="https://DOMAIN.com"></div>
+            <div class="field"><label>اجبار HTTPS</label>
+              <select class="input" name="force_https">
+                <option value="0" ${String(s.force_https) !== '1' ? 'selected' : ''}>غیرفعال</option>
+                <option value="1" ${String(s.force_https) === '1' ? 'selected' : ''}>فعال (پس از نصب SSL)</option>
+              </select>
+            </div>
+          </div>
+          <div id="domainStatus" style="margin-top:12px;font-size:13px;color:var(--ink-500)"></div>
+          <p style="font-size:12.5px;color:var(--ink-300)">تا مشخص‌شدن دامنهٔ نهایی، سایت با آدرس محیط آزمایشی کار می‌کند. تغییر دامنه به‌صورت کنترل‌شده انجام شود: مقدار جدید را ذخیره کنید و «بررسی سازگاری» را بزنید؛ لینک‌ها، تصاویر و API از همین مقدار استفاده می‌کنند.</p>
+        </div>
+
+        <div class="panel">
           <div class="panel-head"><h3>🚚 ارسال و انبار</h3></div>
           <div class="form-grid">
             <div class="field"><label>محدوده ارسال</label><input class="input" name="shipping_scope" value="${esc(s.shipping_scope || '')}"></div>
@@ -198,15 +214,33 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       e.preventDefault();
       const f = e.target;
       const payload = {};
-      ['site_title','site_tagline','manager_name','contact_phone','contact_whatsapp','contact_instagram','contact_bale','contact_hours','shipping_scope','low_stock_threshold','torob_city','torob_stock_status_instock','torob_stock_status_outstock','torob_feed_enabled','payment_default_gateway'].forEach((k) => payload[k] = f[k] ? f[k].value : '');
+      ['site_title','site_tagline','manager_name','contact_phone','contact_whatsapp','contact_instagram','contact_bale','contact_hours','site_url','canonical_base','force_https','shipping_scope','low_stock_threshold','torob_city','torob_stock_status_instock','torob_stock_status_outstock','torob_feed_enabled','payment_default_gateway'].forEach((k) => payload[k] = f[k] ? f[k].value : '');
       try {
         if (apiBase) {
           const res = await fetch(apiBase + '/api/v1/admin/settings', { method: 'POST', headers: headers(), body: JSON.stringify({ settings: payload }) });
           const json = await res.json(); if (!json.ok) throw new Error(json.error);
           toast('تنظیمات ذخیره شد ✓');
+          checkDomain();
         } else toast('ذخیره نمایشی');
       } catch (err) { toast(err.message, 'err'); }
     });
+
+    // FIX-070 — وضعیت دامنه: مقایسهٔ تنظیمات با درخواست عملی
+    async function checkDomain() {
+      const box = document.getElementById('domainStatus');
+      if (!box) return;
+      if (!apiBase) { box.innerHTML = 'حالت نمایشی — پس از اتصال به سرور، سازگاری دامنه همین‌جا بررسی می‌شود.'; return; }
+      try {
+        const j = await (await fetch(apiBase + '/api/v1/admin/domain/status', { headers: headers() })).json();
+        if (!j.ok) throw new Error(j.error);
+        const d = j.data;
+        box.innerHTML = '<div class="alert ' + (d.match ? 'alert-ok' : 'alert-warn') + '" style="margin:0">' +
+          'دامنهٔ ثبت‌شده: <code dir="ltr">' + esc(d.configured_site_url || '—') + '</code> · آدرس عملی: <code dir="ltr">' + esc(d.actual_base || '—') + '</code> · ' +
+          (d.match ? '✓ همخوان' : '⚠ متفاوت') + ' · پروتکل: ' + esc(d.actual_scheme) +
+          '<br><small>' + esc(d.suggestion) + '</small></div>';
+      } catch (e) { box.innerHTML = '<span style="color:var(--ink-300)">بررسی دامنه ناموفق: ' + esc(e.message) + '</span>'; }
+    }
+    checkDomain();
 
     // کلیدهای محرمانه
     document.getElementById('saveSecrets').addEventListener('click', async () => {

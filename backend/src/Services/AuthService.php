@@ -68,7 +68,7 @@ final class AuthService
                 [$identifier, $ip]
             );
         }
-        Database::run("DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 30 DAY)");
+        Database::run("DELETE FROM login_attempts WHERE attempted_at < ?", [date('Y-m-d H:i:s', time() - 30 * 86400)]);
     }
 
     /** ورود با username یا email + password → توکن Bearer */
@@ -110,6 +110,18 @@ final class AuthService
     /** اعتبارسنجی توکن و نشست معتبر */
     public static function authenticate(Request $req): array
     {
+        // FIX-069 — حالت توسعه: ورود بدون رمز فقط با AUTH_MODE=dev در .env
+        // روی نسخهٔ عمومی/عملیاتی مشتری هرگز dev تنظیم نمی‌شود (مستندات نصب).
+        if (\ShopNiliya\Config\Config::get('AUTH_MODE', 'password') === 'dev') {
+            $row = Database::one(
+                'SELECT a.*, NULL AS session_id FROM admins a WHERE a.is_active = 1 ORDER BY a.id LIMIT 1'
+            );
+            if ($row === null) {
+                Response::error('حالت توسعه فعال است ولی هیچ مدیری در دیتابیس نیست — نصب‌کننده را کامل کنید.', 401);
+            }
+            unset($row['password_hash'], $row['session_id']);
+            return $row;
+        }
         $token = $req->bearerToken();
         if ($token === null || !preg_match('/^[a-f0-9]{64}$/', $token)) {
             Response::error('برای این عملیات باید وارد پنل مدیریت شوید.', 401);

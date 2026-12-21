@@ -24,6 +24,7 @@ use ShopNiliya\Controllers\IntegrationController;
 use ShopNiliya\Controllers\OrderController;
 use ShopNiliya\Controllers\PaymentController;
 use ShopNiliya\Controllers\TorobController;
+use ShopNiliya\Controllers\DeployController;
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -32,6 +33,26 @@ try {
     \ShopNiliya\Config\Config::load();
 } catch (\Throwable $e) {
     Response::error('پیکربندی سرور ناقص است (.env).', 500);
+}
+
+// ---------- FIX-069: گارد CSRF مبتنی بر Origin برای متدهای تغییردهنده ----------
+$_method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (!in_array($_method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+    $_host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if ($_host !== '') {
+        foreach (['HTTP_ORIGIN', 'HTTP_REFERER'] as $_key) {
+            $_v = (string) ($_SERVER[$_key] ?? '');
+            if ($_v === '') continue;
+            $_p = parse_url($_v);
+            if (!empty($_p['host']) && strcasecmp($_p['host'], $_host) !== 0) {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['ok' => false, 'error' => 'درخواست بین‌دامنه‌ای مجاز نیست (CSRF).'], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            break;
+        }
+    }
 }
 
 $req    = new Request();
@@ -145,6 +166,15 @@ $router->post('/api/v1/admin/media/reorder',          [AdminMediaController::cla
 $router->get('/api/v1/admin/ai/status',               [AIController::class, 'status']);
 $router->post('/api/v1/admin/ai/{action}',            [AIController::class, 'run']);
 
+// ---------- FIX-070: وضعیت دامنه (سایت و دامنه) ----------
+$router->get('/api/v1/admin/domain/status',          [AdminContentController::class, 'domainStatus']);
+
+// ---------- FIX-071: انتشار (update.py) ----------
+$router->get('/api/v1/deploy/status',                 [DeployController::class, 'status']);
+$router->post('/api/v1/deploy/backup',                [DeployController::class, 'backup']);
+$router->post('/api/v1/deploy/migrate',               [DeployController::class, 'migrate']);
+$router->post('/api/v1/deploy/rollback',              [DeployController::class, 'rollback']);
+
 $router->get('/api/v1/admin/content-bundle',         [AdminContentController::class, 'contentBundle']);
 $router->put('/api/v1/admin/content-bundle',          [AdminContentController::class, 'saveContentBundle']);
 $router->post('/api/v1/admin/content-bundle',         [AdminContentController::class, 'saveContentBundle']);
@@ -153,5 +183,5 @@ try {
     $router->dispatch($req);
 } catch (\Throwable $e) {
     error_log('[api] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-    Response::error('خطای غیرمنتظره در سرور رخ داد.', 500);
+    Response::error(\ShopNiliya\Config\Config::isDebug() ? ('خطای غیرمنتظره: ' . $e->getMessage()) : 'خطای غیرمنتظره در سرور رخ داد.', 500);
 }
